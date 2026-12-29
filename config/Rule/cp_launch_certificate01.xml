@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_launch_certificate01">
+  <Source>
+
+import sailpoint.object.*;
+import sailpoint.api.*;
+import sailpoint.tools.GeneralException;
+import java.util.*;
+ 
+try {
+ 
+    log.error("===== START CERTIFICATION RULE =====");
+ 
+   
+   
+ 
+    Identity requestor = context.getObjectByName(Identity.class, "spadmin");
+    Identity identity = context.getObjectByName(Identity.class, "EMP_5003");
+ 
+    if (identity == null) {
+        log.error("Identity not found");
+        return "failed";
+    }
+ 
+    Identity certifier = identity.getManager();
+ 
+    if (certifier == null) {
+        log.error("Manager is null");
+        return "skipped";
+    }
+ 
+    
+   
+    Identity certGroupOwner = context.getObjectByName(Identity.class, "spadmin");
+ 
+
+    String templateName = "cp Manager Certification";
+ 
+    CertificationDefinition template =
+        context.getObjectByName(CertificationDefinition.class, templateName);
+ 
+    if (template == null) {
+        log.error("Template not found: " + templateName);
+        return "failed";
+    }
+ 
+    CertificationDefinition definition =
+        (CertificationDefinition) template.derive(context);
+ 
+    String certName = "Mover Access Review - " + identityName;
+ 
+ 
+    definition.setNameTemplate(certName);
+    definition.setShortNameTemplate(certName);
+    definition.setName(certName + " [" + new Date() + "]");
+   // definition.setIdentitiesToCertify(identities);
+    definition.setCertifierName(certifier.getName());
+    definition.setCertificationOwner(certGroupOwner);
+    definition.setCertificationNameTemplate(certName);
+    definition.setOwner(certGroupOwner);
+    definition.setDescription("Access review for " + certifier.getName());
+ 
+   
+    context.saveObject(definition);
+    context.commitTransaction();
+ 
+    log.error("Definition saved: " + definition.getId());
+ 
+  
+    CertificationSchedule certSchedule =
+        new CertificationSchedule(context, requestor, definition);
+ 
+    certSchedule.setRunNow(true);
+ 
+    CertificationScheduler scheduler = new CertificationScheduler(context);
+ 
+    TaskSchedule taskSchedule =
+        scheduler.saveSchedule(certSchedule, false);
+ 
+    log.error("Certification triggered successfully");
+ 
+    return "success";
+ 
+} catch (Exception e) {
+    log.error("ERROR in certification rule", e);
+    throw new GeneralException(e);
+}
+
+  </Source>
+</Rule>

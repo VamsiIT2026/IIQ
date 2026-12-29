@@ -1,0 +1,129 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Native Identity Composite Account Rule" type="CompositeAccount">
+  <Description>
+ This is an account rule used by the RuleCompositeConnector that creates
+ composite links if the given Identity has Links for all applications in the
+ "tiers" resource attribute, and all of these links share the same native
+ identity.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="context">
+        <Description>
+           A SailPointContext object used if its necessary
+           to query objects from the database.
+        </Description>
+      </Argument>
+      <Argument name="identity">
+        <Description>
+          The Identity currently being processed.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The composite application.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="compositeLink">
+        <Description>
+          A single composite Link or a Collection of composite Links.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    import sailpoint.object.Application;
+    import sailpoint.object.Identity;
+    import sailpoint.object.Link;
+
+    List composites = null;
+
+    // Get the tiers, the names are passed through the Application.
+    List tiers = application.getAttributeValue("tiers");
+
+    if (tiers == null || tiers.size() &lt; 2) {
+      log.error("Must have two or more application names specified.");
+      return null;
+    }
+
+    // Get links for all tiers.
+    List apps = new ArrayList(tiers.size());
+    Map linksByApp = new HashMap(tiers.size());
+
+    for (Iterator it=tiers.iterator(); it.hasNext(); ) {
+      String appName = (String) it.next();
+      Application app = context.getObject(Application.class, appName);
+      if (null != app) {
+        List links = identity.getLinks(app);
+        if ((null != links) &amp;&amp; !links.isEmpty()) {
+          apps.add(app);
+          linksByApp.put(app, links);
+        }
+      }
+    }
+
+    // if we have at least one account in each tier
+    if (tiers.size() == linksByApp.size()) {
+
+      List topTierLinks = (List) linksByApp.get(apps.get(0));
+
+      // Iterate over all links in the top tier and check if all other tiers
+      // have an account with the same native identity.
+      for (int i = 0 ; i &lt; topTierLinks.size() ; i++) {
+        Link link1 = (Link) topTierLinks.get(i);
+        String id = link1.getNativeIdentity();
+
+        List componentLinks = new ArrayList();
+
+        // Other tiers must have a link with the same name.  We're starting
+        // at index 1 because we're already looking at the top tier app.
+        for (int j = 1 ; j &lt; apps.size() ; j++) {
+          Application app = (Application) apps.get(j);
+          List linksForTier = (List) linksByApp.get(app);
+
+          boolean foundMatchInTier = false;
+          for (Iterator it=linksForTier.iterator(); it.hasNext(); ) {
+            Link link2 = (Link) it.next();
+            if (id.equals(link2.getNativeIdentity())) {
+              componentLinks.add(link2);
+              foundMatchInTier = true;
+              break;
+            }
+          }
+
+          // If we didn't find a match, quit looking.
+          if (!foundMatchInTier) {
+            break;
+          }
+        }
+
+        Link composite = null;
+
+        // If we have components in all tiers, we found a composite account.
+        if (componentLinks.size() == apps.size() - 1) {
+          composite = new Link();
+          composite.setApplication(application);
+          composite.setNativeIdentity(id);
+          composite.addComponent(link1);
+
+          for (Iterator it = componentLinks.iterator(); it.hasNext(); ) {
+            composite.addComponent((Link) it.next());
+          }
+        }
+
+        // outer loop: continue processing top tier accounts in case
+        // we have more than one stack
+        if (composite != null) {
+          if (composites == null)
+            composites = new ArrayList();
+          composites.add(composite);
+        }
+      }
+    }
+
+    return composites;
+  </Source>
+</Rule>

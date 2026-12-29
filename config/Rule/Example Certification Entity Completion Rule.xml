@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Certification Entity Completion Rule" type="CertificationEntityCompletion">
+  <Description>
+   A CertificationEntity completion rule is run when a CertificationEntity is
+   refreshed and has been determined to be otherwise complete (ie - all items on
+   the entity are complete).  This rule determines whether the entity is still
+   missing any information.  For example, the entity may require a "classification"
+   value to be present in a custom field to be complete.  If errors are found,
+   the error messages (either plain-text messages or keys that map to messages
+   in the custom message catalog) are added to a List and returned to the caller.
+  </Description>
+  <Signature returnType="String">
+    <Inputs>
+      <Argument name="context">
+        <Description>
+           A SailPointContext object used if its necessary
+           to query objects from the database.
+        </Description>
+      </Argument>
+      <Argument name="certification">
+        <Description>
+          The sailpoint.object.Certification being refreshed.
+        </Description>
+      </Argument>
+      <Argument name="entity">
+        <Description>
+          The sailpoint.object.CertificationEntity being refreshed.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="messages">
+        <Description>
+        A List of Message objects if errors were found; null otherwise.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+    import java.util.List;
+    import java.util.ArrayList;
+    import java.util.Map;
+    import java.util.HashMap;
+
+    List errors = new ArrayList();
+
+    String e1 = entity.getCustom1();
+    String e2 = entity.getCustom2();
+    String scale = null;
+    int cost = -1;
+
+    Map extendedMap = entity.getCustomMap();
+    if (null != extendedMap) {
+        scale = (String) extendedMap.get("priceScale");
+        Integer costInteger = (Integer) extendedMap.get("cost");
+        if (null != costInteger) {
+            cost = costInteger.intValue();
+        }
+    }
+
+    if ((e1 == null) || (e1.equals(""))) {
+        // plain-text message
+        errors.add("The custom1 field must be filled out in order to complete this item.");
+    }
+
+    if ((e2 == null) || (e2.equals(""))) {
+        // key for the message in the messages catalog
+        errors.add("custom2_missing_info");
+    }
+
+    if (scale == null) {
+        // key for the message in the messages catalog, plus message arguments
+        List list = new ArrayList();
+        list.add("err_missing_custom_cert_info");
+        list.add(entity.getIdentity());
+        list.add(entity.getType());
+        errors.add(list);
+    }
+
+    if ("shave".equals(e1) &amp;&amp; "haircut".equals(e2) &amp;&amp; "bits".equals(scale) &amp;&amp;
+        (2 != cost)) {
+        // can't do this b/c beanShell doesn't support the Java5 elements in the Message object
+        errors.add(new Message(Message.Type.Error, MessageKeys.ERROR_SHAVE_HAIRCUT_PRICE));
+    }
+
+    return errors;
+    
+  </Source>
+</Rule>

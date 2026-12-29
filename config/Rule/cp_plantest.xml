@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_plantest" type="Validation">
+  <Source>
+
+
+ import sailpoint.api.SailPointContext;
+import sailpoint.api.Provisioner;
+import sailpoint.object.Identity;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningProject;
+  import java.util.List;
+
+// 
+Identity identitrequester = context.getObjectByName(Identity.class, "spadmin");
+
+List identity_req = new ArrayList();
+identity_req.add(identitrequester);
+    
+Identity identityObj = context.getObjectByName(Identity.class, "EMP_5002");
+log.debug("Identity name for provisioning: " + identityObj);
+
+if (identityObj == null) {
+    log.error("Identity not found for provisioning");
+    return null;
+}
+
+// Create Provisioning Plan
+ProvisioningPlan provisioningPlan = new ProvisioningPlan();
+provisioningPlan.setIdentity(identityObj);
+provisioningPlan.setRequesters(identity_req);
+AccountRequest acctReq = new AccountRequest();
+acctReq.setOperation(AccountRequest.Operation.Disable);
+acctReq.setApplication("cp_target_git");
+acctReq.setNativeIdentity("EMP_5002");
+
+// Add account request to plan
+provisioningPlan.add(acctReq);
+
+log.debug("Provisioning Plan XML = " + provisioningPlan.toXml());
+
+// Execute using Provisioner
+Provisioner provisioner = new Provisioner(context);
+ProvisioningProject project = provisioner.compile(provisioningPlan);
+
+log.debug("Provisioning Project XML = " + project.toXml());
+
+provisioner.execute(project);
+
+log.debug("Provisioning executed successfully");
+
+return provisioningPlan;
+
+
+        
+  
+
+  
+  
+
+  </Source>
+</Rule>

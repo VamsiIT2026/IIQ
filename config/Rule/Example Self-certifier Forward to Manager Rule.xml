@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Self-certifier Forward to Manager Rule" type="FallbackWorkItemForward">
+  <Description>This example falls back to the owner's manager as the new owner of the work item.  If the owner 
+has no manager, then fall back to the creator of the certification.</Description>
+  <Signature returnType="Object">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="item" type="WorkItem">
+        <Description>The WorkItem being opened. Note that the not all of the WorkItem arguments may be set.</Description>
+      </Argument>
+      <Argument name="owner" type="Identity">
+        <Description>The Identity that currently owns the work item.</Description>
+      </Argument>
+      <Argument name="creator" type="String">
+        <Description>The name of identity that created the certification belonging to the work item.</Description>
+      </Argument>
+      <Argument name="certifiers" type="List&lt;String&gt;">
+        <Description>A list of certifier names for the certification belonging to the work item.</Description>
+      </Argument>
+      <Argument name="name" type="String">
+        <Description>The name of the certification belonging to the work item. It may be null if certification is not created yet.</Description>
+      </Argument>
+      <Argument name="type" type="Certification.Type">
+        <Description>The type of the certification belonging to the work item.</Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="newOwner">
+        <Description>An Identity that should own the work item.  Alternatively, this can be a String that is the name or id of the Identity.</Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import sailpoint.object.Certification;
+  
+System.out.println("Executing Fallback work item forward rule.");
+System.out.println("Owner: " + owner.getName());
+System.out.println("Certification name: " + name);
+System.out.println("Certification creator: " + creator);
+System.out.println("Certification certifiers: " + certifiers);
+
+
+if (Certification.Type.Manager.equals(type) ||
+     Certification.Type.Identity.equals(type)) {
+	if (owner.getManager() != null) {
+	   newOwner = owner.getManager().getName();
+	} else { 
+	   newOwner = creator;
+	}
+} else {
+   newOwner = owner.getName();
+   System.out.println("Keep existing owner for cert type" + type);
+}
+
+System.out.println("Completed Fallback work item forward rule.");
+System.out.println("Forwarding to " + newOwner);
+
+return newOwner;</Source>
+</Rule>

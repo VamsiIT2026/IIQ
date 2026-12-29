@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="AfterCreate-Batch" type="ConnectorAfterCreate">
+  <Attributes>
+    <Map>
+      <entry key="disabled" value="false" />
+      <entry key="timeout" value="10" />
+    </Map>
+  </Attributes>
+  <Description>
+   This example is for IQService Before Script.  This is a sample batch after script which ensures that the request was processed successfully and creates
+home directory at the path specified in the request
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+          The ProvisioningPlan object on its way to the Connector.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The application object that references this before/after script.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+	IF %Result% == SUCCESS md %SP_Set_TS_TerminalServicesHomeDirectory%
+</Source>
+</Rule>

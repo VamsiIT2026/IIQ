@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Policy Notification Rule" type="PolicyNotification">
+  <Description>
+    Example rule that can be used to determine who should be notified
+    if there are policy violations.
+  </Description>
+  <Signature returnType="Map">
+    <Inputs>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object
+        </Description>
+      </Argument>
+      <Argument name="violation">
+        <Description>
+          A sailpoint.object.PolicyViolation object
+        </Description>
+      </Argument>
+      <Argument name="policy">
+        <Description>
+          A sailpoint.object.Policy object
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="identityName">
+        <Description>
+          The name of the identity that should be notified.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+    import sailpoint.object.Identity;
+    import sailpoint.object.PolicyViolation;
+
+    Map returnMap = new HashMap();
+    Identity violationActor = violation.getIdentity();
+    if ( violationActor != null ) {
+        Identity manager = violationActor.getManager();
+        if ( manager != null ) {
+            returnMap.put("identityName", manager.getName());
+        }
+    }
+    return returnMap;
+    
+  </Source>
+</Rule>

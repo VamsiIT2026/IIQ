@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Validation Rule" type="Validation">
+  <Description>
+    This rule is used to validate the Field values on a provisioning plan.
+  </Description>
+  <Signature returnType="Object">
+    <Inputs>
+      <Argument name="identity">
+        <Description>
+            The Identity object being provisioned.
+        </Description>
+      </Argument>
+      <Argument name="app">
+        <Description>
+            The Application object being processed.
+        </Description>
+      </Argument>
+      <Argument name="form">
+        <Description>
+            The Form object being processed.
+        </Description>
+      </Argument>
+      <Argument name="field">
+        <Description>
+            The Field object being validated.
+        </Description>
+      </Argument>
+      <Argument name="value">
+        <Description>
+            The Object representing the field value.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="value">
+        <Description>
+          An Obect (possibly a Collection) of messages resulting from the
+          validation rule.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+      import sailpoint.object.Identity;
+      import java.util.List;
+      import java.util.ArrayList;
+      import java.lang.String;
+
+      List msgs = new ArrayList();
+
+      if (field.getName().equalsIgnoreCase("backupMgr")) {
+          Identity backupMgr= null;
+          if (value instanceof Identity)
+              backupMgr= value;
+          else
+              backupMgr= context.getObjectByName(Identity.class, value.toString());
+
+          if (backupMgr == null)
+              msgs.add("No Identity found for backup manager: " + value);
+
+          if ((backupMgr != null) &amp;&amp; !backupMgr.getManagerStatus())
+              msgs.add("Invalid backup manager - " + backupMgr.getDisplayableName()
+                  + " is not a manager.");
+      }
+
+      return msgs;
+    
+  </Source>
+</Rule>

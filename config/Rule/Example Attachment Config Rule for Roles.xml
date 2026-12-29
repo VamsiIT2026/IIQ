@@ -1,0 +1,139 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Attachment Config Rule for Roles" type="AttachmentConfig">
+  <Description>An attachment config rule that uses various inputs and returns a list of AccessRequestConfigDTO objects.</Description>
+  <Signature returnType="java.util.List">
+    <Inputs>
+      <Argument name="log">
+        <Description>
+        </Description>
+      </Argument>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database.
+        </Description>
+      </Argument>
+      <Argument name="requester" type="sailpoint.object.Identity">
+        <Description>
+            The identity making the request.
+        </Description>
+      </Argument>
+      <Argument name="requestee" type="sailpoint.object.Identity">
+        <Description>
+          The identity the item is being requested for.
+        </Description>
+      </Argument>
+      <Argument name="requestedItem" type="sailpoint.object.SailPointObject">
+        <Description>
+          The requestedItem can be the requested role (Bundle) or entitlement (ManagedAttribute).
+        </Description>
+      </Argument>
+      <Argument name="action">
+        <Description>
+          'add' for add requests and 'remove' for 'remove' requests
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="configList">
+        <Description>
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+import sailpoint.object.*;
+import java.util.*;
+import sailpoint.service.*;
+import sailpoint.tools.Util;
+import sailpoint.web.modeler.RoleUtil;
+import sailpoint.api.ManagedAttributer;
+import sailpoint.tools.xml.XMLObjectFactory;
+
+// Result is always a list of AccessRequestConfigDTOs. The list may be empty but shouldn't be null.
+List result = new ArrayList();
+
+// attachments based on extendedAttribute on Bundle
+if (requestee != null) {
+    if (requestedItem != null &amp;&amp; requestedItem instanceof Bundle) {
+        Bundle requestedBundle = (Bundle)requestedItem;
+        List bundles = new ArrayList();
+        bundles.add(requestedBundle);
+        bundles.addAll(requestedBundle.getRequirements());
+        bundles.addAll(requestedBundle.getInheritance());
+        for (Bundle bundle : bundles) {
+            boolean requiresAttachment = Util.otob(bundle.getAttribute("requiresAttachment"));
+            if (requiresAttachment) {
+                result.add(new AccessRequestConfigDTO(true, "Role request requires an attachment."));
+            }
+        }
+    }
+}
+
+// attachments based on extendedAttribute on ManagedAttribute in Bundle
+if (requestee != null) {
+    if (requestedItem != null &amp;&amp; requestedItem instanceof Bundle) {
+
+        Map managedAttrBundleMap = new HashMap();
+
+        Bundle requestedBundle = (Bundle)requestedItem;
+        // put all the bundles in a Set so we auto-filter out duplicates
+        Set bundles = new HashSet();
+        bundles.add(requestedBundle);
+        bundles.addAll(requestedBundle.getRequirements());
+        bundles.addAll(requestedBundle.getInheritance());
+        for (Bundle bundle : bundles) {
+
+            // For each bundle, find all of the managed attributes. If any MAs match our conditions, put the MA in a map
+            // linking it back to the contributing Bundle(s)
+
+            // Finding out what entitlement a role has is way less direct than it sounds
+            List entitlements = RoleUtil.getAllSimpleEntitlements(bundle, context, null, null, requester);
+
+            // iterate through the List and inspect each Map for an application/property/value match
+            for (Map entitlementMap : entitlements) {
+                String entApp = (String) entitlementMap.get("applicationName");
+                String entProp = (String) entitlementMap.get("property");
+                String entValue = (String) entitlementMap.get("value");
+                Application app = context.getObjectByName(Application.class, entApp);
+                String entAppId = app.getId();
+
+                // let's make sure all three of these aren't null before fetching the MA (otherwise could get false positives)
+                if (Util.isNotNullOrEmpty(entApp) &amp;&amp; Util.isNotNullOrEmpty(entProp) &amp;&amp; Util.isNotNullOrEmpty(entValue) &amp;&amp; Util.isNotNullOrEmpty(entAppId)) {
+                    ManagedAttribute ma = ManagedAttributer.get(context, entAppId, entProp, entValue);
+                    if (ma != null) {
+                        String extAttrBundleMA = ma.getAttribute("entitleAuth");
+                        if (extAttrBundleMA != null &amp;&amp; Util.nullSafeEq(extAttrBundleMA, "High")) {
+                            Set mapBundles = (Set)managedAttrBundleMap.get(ma);
+                            if (mapBundles == null) {
+                                mapBundles = new HashSet();
+                                managedAttrBundleMap.put(ma, mapBundles);
+                            }
+                            mapBundles.add(bundle);
+                        }
+                    }
+                }
+            }
+        }
+
+        // use the map we built to build the attachment configs, being able to still directly reference the bundle and contributing managed attribute
+        if (log.isDebugEnabled()) {
+            log.debug("Final MA-Bundle Map: " + XMLObjectFactory.getInstance().toXml(managedAttrBundleMap));
+        }
+        for (ManagedAttribute maKey : managedAttrBundleMap.keySet()) {
+            Set mapBundles = managedAttrBundleMap.get(maKey);
+            StringBuilder buff = new StringBuilder();
+            for (Bundle mapBundle : mapBundles) {
+                buff.append(mapBundle).append(", ");
+            }
+            buff.delete(buff.length() - 2, buff.length());
+            result.add(new AccessRequestConfigDTO(true, "Bundle(s) " + buff.toString() + " with MA " + maKey + " with extendedAttr needs to show this message."));
+        }
+    }
+}
+
+return result;
+
+  </Source>
+</Rule>

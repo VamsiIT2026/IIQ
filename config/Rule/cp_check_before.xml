@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_check_before" type="BeforeProvisioning">
+  <Description>An IdentityIQ server-side rule that is executed before the connector's provisioning method is called. This gives the customer the ability to customize or react to anything in the ProvisioningPlan BEFORE it is sent to the underlying connectors used in provisioning. 
+
+This rule will be called for any application found in a plan that also has a configured 'beforeProvisioningRule' configured.  
+
+The plan can be updated directly in the rule by reference and does not need to return the plan.</Description>
+  <Signature>
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+          The ProvisioningPlan object on its way to the Connector.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The application object that references this before/after script.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>import sailpoint.object.Identity;
+import sailpoint.object.IdentityEntitlement;
+import sailpoint.object.QueryOptions;
+import sailpoint.object.Filter;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import java.util.List;
+
+log.debug("====== before provisioning rule =======");
+
+if (plan == null) {
+    log.debug("plan is null");
+    return;
+}
+
+try {
+
+    log.debug("before plan is = " + plan.toXml());
+
+    Identity identity = plan.getIdentity();
+    log.debug("Identity from plan = " + identity);
+
+    if (identity != null) {
+
+        QueryOptions qo = new QueryOptions();
+        qo.addFilter(Filter.eq("identity", identity));
+        qo.addFilter(Filter.eq("application", application));
+
+        int countObjects = context.countObjects(IdentityEntitlement.class, qo);
+        log.debug("IdentityEntitlement count = " + countObjects);
+
+        List accountRequests = plan.getAccountRequests();
+
+        if (accountRequests != null &amp;&amp; !accountRequests.isEmpty()) {
+
+            for (AccountRequest accountRequest : accountRequests) {
+
+                log.debug("AccountRequest NativeIdentity = " + accountRequest.getNativeIdentity());
+                log.debug("AccountRequest Operation = " + accountRequest.getOperation());
+
+                List attributeRequests = accountRequest.getAttributeRequests();
+                log.debug("attributeRequests is = " + attributeRequests);
+
+                if (attributeRequests != null &amp;&amp; attributeRequests.size() == countObjects) {
+
+                    accountRequest.setOperation(AccountRequest.Operation.Disable);
+
+                    log.debug("Operation changed to Disable for account = " + accountRequest.getNativeIdentity());
+                }
+            }
+
+        } else {
+            log.debug("No AccountRequests found in plan");
+        }
+
+        log.debug("Plan after modify = " + plan.toXml());
+
+    } else {
+        log.debug("Identity is null in plan");
+    }
+
+} catch (Exception e) {
+    log.error("Error in before provisioning rule", e);
+    throw e;
+}</Source>
+</Rule>

@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Bean Shell Dev Guide - 001 Hello World">
+  <Source>
+  
+  import sailpoint.object.Application;
+  
+ 
+      Application app= context.getObjectByName(Application.class,"cpt_restapi");
+  
+  
+       String decrypt = context.decrypt("1:ACP:OT3Y34e88YwSXgqxLNzpVvfcx63rf8wSsd+t8LHm0/M=");
+     
+       app.setAttribute("password", "1:ACP:OT3Y34e88YwSXgqxLNzpVvfcx63rf8wSsd+t8LHm0/M=");
+  
+       
+    
+      return app.getAttributeValue("password");
+    
+    
+  </Source>
+</Rule>

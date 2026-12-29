@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_test_object" type="CertificationExclusion">
+  <Description>This rule is an example Certification Exclusion rule that removes all of the certifiable items from a certification if the identity being certified is marked as inactive.</Description>
+  <Signature returnType="String" />
+  <Source>log.debug("&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp;&amp; ="+certification);</Source>
+</Rule>

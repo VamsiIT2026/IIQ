@@ -1,0 +1,728 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Application PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Application connector="sailpoint.connector.webservices.WebServicesConnector" featuresString="PROVISIONING, ENABLE, PASSWORD, AUTHENTICATE, UNLOCK, ACCOUNT_ONLY_REQUEST, ADDITIONAL_ACCOUNT_REQUEST" name="KnowBe4" profileClass="" type="Web Services">
+  <Attributes>
+    <Map>
+      <entry key="acctAggregationEnd">
+        <value>
+          <Date>1784096303734</Date>
+        </value>
+      </entry>
+      <entry key="acctAggregationStart">
+        <value>
+          <Date>1784096303313</Date>
+        </value>
+      </entry>
+      <entry key="afterProvisioningRule" value="cpt_after_rule" />
+      <entry key="aggregationPartitioned">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="aggregationType" value="account" />
+      <entry key="authenticationMethod" value="BasicLogin" />
+      <entry key="beforeProvisioningRule" />
+      <entry key="clientCertAuthEnabled">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="compositeDefinition" />
+      <entry key="connectionParameters">
+        <value>
+          <List>
+            <Map>
+              <entry key="afterRule" />
+              <entry key="beforeRule" />
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormData" />
+                    <entry key="bodyFormat" value="raw" />
+                    <entry key="jsonBody" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="contextUrl" value="testConnection" />
+              <entry key="curlCommand" />
+              <entry key="curlEnabled">
+                <value>
+                  <Boolean />
+                </value>
+              </entry>
+              <entry key="customAuthUrl" />
+              <entry key="header" />
+              <entry key="httpMethodType" value="GET" />
+              <entry key="operationType" value="Test Connection" />
+              <entry key="paginationSteps" />
+              <entry key="pagingInitialOffset">
+                <value>
+                  <Integer>0</Integer>
+                </value>
+              </entry>
+              <entry key="pagingSize">
+                <value>
+                  <Integer>50</Integer>
+                </value>
+              </entry>
+              <entry key="parentEndpointName" />
+              <entry key="resMappingObj" />
+              <entry key="rootPath" />
+              <entry key="sequenceNumberForEndpoint" value="1" />
+              <entry key="uniqueNameForEndPoint" value="TestConnection" />
+              <entry key="xpathNamespaces" />
+            </Map>
+            <Map>
+              <entry key="afterRule" />
+              <entry key="beforeRule" />
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormData" />
+                    <entry key="bodyFormat" value="raw" />
+                    <entry key="jsonBody" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="contextUrl" value="users" />
+              <entry key="curlCommand" />
+              <entry key="curlEnabled">
+                <value>
+                  <Boolean />
+                </value>
+              </entry>
+              <entry key="customAuthUrl" />
+              <entry key="header" />
+              <entry key="httpMethodType" value="GET" />
+              <entry key="operationType" value="Account Aggregation" />
+              <entry key="paginationSteps" />
+              <entry key="pagingInitialOffset">
+                <value>
+                  <Integer>0</Integer>
+                </value>
+              </entry>
+              <entry key="pagingSize">
+                <value>
+                  <Integer>50</Integer>
+                </value>
+              </entry>
+              <entry key="parentEndpointName" />
+              <entry key="resMappingObj">
+                <value>
+                  <Map>
+                    <entry key="email" value="email" />
+                    <entry key="employeeNumber" value="employeeNumber" />
+                    <entry key="entitlements" value="entitlements" />
+                    <entry key="firstName" value="firstName" />
+                    <entry key="lastName" value="lastName" />
+                    <entry key="status" value="status" />
+                    <entry key="userId" value="userId" />
+                    <entry key="userName" value="userName" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="responseCode">
+                <value>
+                  <List>
+                    <String>2**</String>
+                  </List>
+                </value>
+              </entry>
+              <entry key="rootPath" value="users[*]" />
+              <entry key="sequenceNumberForEndpoint" value="2" />
+              <entry key="uniqueNameForEndPoint" value="AccountAggregation" />
+              <entry key="xpathNamespaces" />
+            </Map>
+            <Map>
+              <entry key="afterRule" />
+              <entry key="beforeRule" />
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormData" />
+                    <entry key="bodyFormat" value="raw" />
+                    <entry key="jsonBody" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="contextUrl" value="entitlements" />
+              <entry key="curlCommand" />
+              <entry key="curlEnabled">
+                <value>
+                  <Boolean />
+                </value>
+              </entry>
+              <entry key="customAuthUrl" />
+              <entry key="header" />
+              <entry key="httpMethodType" value="GET" />
+              <entry key="operationType" value="Group Aggregation" />
+              <entry key="paginationSteps" />
+              <entry key="pagingInitialOffset">
+                <value>
+                  <Integer>0</Integer>
+                </value>
+              </entry>
+              <entry key="pagingSize">
+                <value>
+                  <Integer>50</Integer>
+                </value>
+              </entry>
+              <entry key="parentEndpointName" />
+              <entry key="resMappingObj">
+                <value>
+                  <Map>
+                    <entry key="description" value="description" />
+                    <entry key="displayName" value="displayName" />
+                    <entry key="entId" value="entId" />
+                    <entry key="name" value="name" />
+                    <entry key="value" value="value" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="responseCode">
+                <value>
+                  <List>
+                    <String>2**</String>
+                  </List>
+                </value>
+              </entry>
+              <entry key="rootPath" value="entitlements[*]" />
+              <entry key="sequenceNumberForEndpoint" value="3" />
+              <entry key="uniqueNameForEndPoint" value="GroupAggregation" />
+              <entry key="xpathNamespaces" />
+            </Map>
+            <Map>
+              <entry key="afterRule" />
+              <entry key="beforeRule" />
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormData" />
+                    <entry key="bodyFormat" value="raw" />
+                    <entry key="jsonBody" value="{&#xD;&#xA;&quot;entitlementName&quot;: &quot;$plan.entitlements$&quot;&#xD;&#xA;}" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="contextUrl" value="user/$plan.nativeIdentity$/entitlement/add" />
+              <entry key="curlCommand" />
+              <entry key="curlEnabled">
+                <value>
+                  <Boolean />
+                </value>
+              </entry>
+              <entry key="customAuthUrl" />
+              <entry key="header">
+                <value>
+                  <Map>
+                    <entry key="Content-Type " value="application/json" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="httpMethodType" value="POST" />
+              <entry key="operationType" value="Add Entitlement" />
+              <entry key="paginationSteps" />
+              <entry key="pagingInitialOffset">
+                <value>
+                  <Integer>0</Integer>
+                </value>
+              </entry>
+              <entry key="pagingSize">
+                <value>
+                  <Integer>50</Integer>
+                </value>
+              </entry>
+              <entry key="parentEndpointName" />
+              <entry key="resMappingObj" />
+              <entry key="responseCode">
+                <value>
+                  <List>
+                    <String>2**</String>
+                  </List>
+                </value>
+              </entry>
+              <entry key="rootPath" value="$" />
+              <entry key="sequenceNumberForEndpoint" value="4" />
+              <entry key="uniqueNameForEndPoint" value="AddEntitlement" />
+              <entry key="xpathNamespaces" />
+            </Map>
+            <Map>
+              <entry key="afterRule" />
+              <entry key="beforeRule" value="Testrule" />
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormData" />
+                    <entry key="bodyFormat" value="raw" />
+                    <entry key="jsonBody" value="{&#xD;&#xA;  &quot;userName&quot;: &quot;$plan.nativeIdentity$&quot;,&#xD;&#xA;  &quot;employeeNumber&quot;: &quot;$plan.empNumber$&quot;,&#xD;&#xA;  &quot;email&quot;: &quot;$plan.Email$&quot;,&#xD;&#xA;  &quot;firstName&quot;: &quot;$plan.firstName$&quot;,&#xD;&#xA;  &quot;lastName&quot;: &quot;$plan.lastName$&quot;,&#xD;&#xA;  &quot;status&quot;: &quot;$plan.status$&quot;,&#xD;&#xA;  &quot;entitlements&quot;: $plan.entitlements$&#xD;&#xA;}&#xD;&#xA;" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="contextUrl" value="user/create" />
+              <entry key="curlCommand" />
+              <entry key="curlEnabled">
+                <value>
+                  <Boolean />
+                </value>
+              </entry>
+              <entry key="customAuthUrl" />
+              <entry key="header" />
+              <entry key="httpMethodType" value="POST" />
+              <entry key="operationType" value="Create Account" />
+              <entry key="paginationSteps" />
+              <entry key="pagingInitialOffset">
+                <value>
+                  <Integer>0</Integer>
+                </value>
+              </entry>
+              <entry key="pagingSize">
+                <value>
+                  <Integer>50</Integer>
+                </value>
+              </entry>
+              <entry key="parentEndpointName" />
+              <entry key="resMappingObj" />
+              <entry key="responseCode">
+                <value>
+                  <List>
+                    <String>2**</String>
+                  </List>
+                </value>
+              </entry>
+              <entry key="rootPath" value="$" />
+              <entry key="sequenceNumberForEndpoint" value="5" />
+              <entry key="uniqueNameForEndPoint" value="createAccount" />
+              <entry key="xpathNamespaces" />
+            </Map>
+            <Map>
+              <entry key="afterRule" />
+              <entry key="beforeRule" />
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormData" />
+                    <entry key="bodyFormat" value="raw" />
+                    <entry key="jsonBody" value="{&#xD;&#xA;&quot;entitlementName&quot;: &quot;$plan.entitlements$&quot;&#xD;&#xA;}" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="contextUrl" value="user/$plan.nativeIdentity$/entitlement/remove" />
+              <entry key="curlCommand" />
+              <entry key="curlEnabled">
+                <value>
+                  <Boolean />
+                </value>
+              </entry>
+              <entry key="customAuthUrl" />
+              <entry key="header" />
+              <entry key="httpMethodType" value="POST" />
+              <entry key="operationType" value="Remove Entitlement" />
+              <entry key="paginationSteps" />
+              <entry key="pagingInitialOffset">
+                <value>
+                  <Integer>0</Integer>
+                </value>
+              </entry>
+              <entry key="pagingSize">
+                <value>
+                  <Integer>50</Integer>
+                </value>
+              </entry>
+              <entry key="parentEndpointName" />
+              <entry key="resMappingObj" />
+              <entry key="rootPath" />
+              <entry key="sequenceNumberForEndpoint" value="6" />
+              <entry key="uniqueNameForEndPoint" value="RemoveEntitlement" />
+              <entry key="xpathNamespaces" />
+            </Map>
+            <Map>
+              <entry key="afterRule" />
+              <entry key="beforeRule" />
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormData" />
+                    <entry key="bodyFormat" value="raw" />
+                    <entry key="jsonBody" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="contextUrl" value="user/$plan.nativeIdentity$/enable" />
+              <entry key="curlCommand" />
+              <entry key="curlEnabled">
+                <value>
+                  <Boolean />
+                </value>
+              </entry>
+              <entry key="customAuthUrl" />
+              <entry key="header" />
+              <entry key="httpMethodType" value="POST" />
+              <entry key="operationType" value="Enable Account" />
+              <entry key="paginationSteps" />
+              <entry key="pagingInitialOffset">
+                <value>
+                  <Integer>0</Integer>
+                </value>
+              </entry>
+              <entry key="pagingSize">
+                <value>
+                  <Integer>50</Integer>
+                </value>
+              </entry>
+              <entry key="parentEndpointName" />
+              <entry key="resMappingObj" />
+              <entry key="rootPath" />
+              <entry key="sequenceNumberForEndpoint" value="7" />
+              <entry key="uniqueNameForEndPoint" value="EnableAccount" />
+              <entry key="xpathNamespaces" />
+            </Map>
+            <Map>
+              <entry key="afterRule" />
+              <entry key="beforeRule" />
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormData" />
+                    <entry key="bodyFormat" value="raw" />
+                    <entry key="jsonBody" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="contextUrl" value="user/$plan.nativeIdentity$/disable" />
+              <entry key="curlCommand" />
+              <entry key="curlEnabled">
+                <value>
+                  <Boolean />
+                </value>
+              </entry>
+              <entry key="customAuthUrl" />
+              <entry key="header" />
+              <entry key="httpMethodType" value="POST" />
+              <entry key="operationType" value="Disable Account" />
+              <entry key="paginationSteps" />
+              <entry key="pagingInitialOffset">
+                <value>
+                  <Integer>0</Integer>
+                </value>
+              </entry>
+              <entry key="pagingSize">
+                <value>
+                  <Integer>50</Integer>
+                </value>
+              </entry>
+              <entry key="parentEndpointName" />
+              <entry key="resMappingObj" />
+              <entry key="rootPath" />
+              <entry key="sequenceNumberForEndpoint" value="8" />
+              <entry key="uniqueNameForEndPoint" value="DisableAccount" />
+              <entry key="xpathNamespaces" />
+            </Map>
+            <Map>
+              <entry key="afterRule" />
+              <entry key="beforeRule" />
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormData" />
+                    <entry key="bodyFormat" value="raw" />
+                    <entry key="jsonBody" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="contextUrl" value="user/$plan.nativeIdentity$" />
+              <entry key="curlCommand" />
+              <entry key="curlEnabled">
+                <value>
+                  <Boolean />
+                </value>
+              </entry>
+              <entry key="customAuthUrl" />
+              <entry key="header" />
+              <entry key="httpMethodType" value="DELETE" />
+              <entry key="operationType" value="Delete Account" />
+              <entry key="paginationSteps" />
+              <entry key="pagingInitialOffset">
+                <value>
+                  <Integer>0</Integer>
+                </value>
+              </entry>
+              <entry key="pagingSize">
+                <value>
+                  <Integer>50</Integer>
+                </value>
+              </entry>
+              <entry key="parentEndpointName" />
+              <entry key="resMappingObj" />
+              <entry key="rootPath" />
+              <entry key="sequenceNumberForEndpoint" value="9" />
+              <entry key="uniqueNameForEndPoint" value="DeleteAccount" />
+              <entry key="xpathNamespaces" />
+            </Map>
+            <Map>
+              <entry key="afterRule" />
+              <entry key="beforeRule" />
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormData" />
+                    <entry key="bodyFormat" value="raw" />
+                    <entry key="jsonBody" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="contextUrl" value="users/$response.userName$/metadata" />
+              <entry key="curlCommand" />
+              <entry key="curlEnabled">
+                <value>
+                  <Boolean />
+                </value>
+              </entry>
+              <entry key="customAuthUrl" />
+              <entry key="header" />
+              <entry key="httpMethodType" value="GET" />
+              <entry key="operationType" value="Account Aggregation" />
+              <entry key="paginationSteps" />
+              <entry key="pagingInitialOffset">
+                <value>
+                  <Integer>0</Integer>
+                </value>
+              </entry>
+              <entry key="pagingSize">
+                <value>
+                  <Integer>50</Integer>
+                </value>
+              </entry>
+              <entry key="parentEndpointName" value="AccountAggregation" />
+              <entry key="resMappingObj">
+                <value>
+                  <Map>
+                    <entry key="city" value="city" />
+                    <entry key="contactNumber" value="contactNumber" />
+                    <entry key="location" value="location" />
+                    <entry key="salary" value="salary" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="responseCode">
+                <value>
+                  <List>
+                    <String>2**</String>
+                  </List>
+                </value>
+              </entry>
+              <entry key="rootPath" value="$" />
+              <entry key="sequenceNumberForEndpoint" value="10" />
+              <entry key="uniqueNameForEndPoint" value="AccountAggregation2" />
+              <entry key="xpathNamespaces" />
+            </Map>
+            <Map>
+              <entry key="afterRule" />
+              <entry key="beforeRule" />
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormData" />
+                    <entry key="bodyFormat" value="raw" />
+                    <entry key="jsonBody" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="contextUrl" value="user/$plan.nativeIdentity$" />
+              <entry key="curlCommand" />
+              <entry key="curlEnabled">
+                <value>
+                  <Boolean />
+                </value>
+              </entry>
+              <entry key="customAuthUrl" />
+              <entry key="header" />
+              <entry key="httpMethodType" value="GET" />
+              <entry key="operationType" value="Get Object" />
+              <entry key="paginationSteps" />
+              <entry key="pagingInitialOffset">
+                <value>
+                  <Integer>0</Integer>
+                </value>
+              </entry>
+              <entry key="pagingSize">
+                <value>
+                  <Integer>50</Integer>
+                </value>
+              </entry>
+              <entry key="parentEndpointName" />
+              <entry key="resMappingObj">
+                <value>
+                  <Map>
+                    <entry key="email" value="email" />
+                    <entry key="employeeNumber" value="employeeNumber" />
+                    <entry key="entitlements" value="entitlements" />
+                    <entry key="firstName" value="firstName" />
+                    <entry key="lastName" value="lastName" />
+                    <entry key="status" value="userStatus" />
+                    <entry key="userId" value="userId" />
+                    <entry key="userName" value="userName" />
+                  </Map>
+                </value>
+              </entry>
+              <entry key="responseCode">
+                <value>
+                  <List>
+                    <String>2**</String>
+                  </List>
+                </value>
+              </entry>
+              <entry key="rootPath" />
+              <entry key="sequenceNumberForEndpoint" value="11" />
+              <entry key="uniqueNameForEndPoint" value="getObject" />
+              <entry key="xpathNamespaces" />
+            </Map>
+          </List>
+        </value>
+      </entry>
+      <entry key="createAccountWithEntReq">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="enableHasMore" value="true" />
+      <entry key="enableStatus" />
+      <entry key="encrypted" value="accesstoken,refresh_token,oauth_token_info,client_secret,private_key,private_key_password,clientCertificate,clientKeySpec,resourceOwnerPassword,custom_auth_token_info" />
+      <entry key="fixedPlanMultivaluedAttribute" value="true" />
+      <entry key="genericWebServiceBaseUrl" value="http://localhost:8080/cpt-restapi/api/" />
+      <entry key="httpCookieSpecsStandard" value="true" />
+      <entry key="isGetObjectRequiredForPTA">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="lastAggregationDate_account" value="2026-07-15T06:18:23Z" />
+      <entry key="lastAggregationDate_group" value="2026-06-18T12:02:17Z" />
+      <entry key="nativeChangeDetectionAttributeScope" value="entitlements" />
+      <entry key="nativeChangeDetectionAttributes" />
+      <entry key="nativeChangeDetectionEnabled">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="nativeChangeDetectionOperations" />
+      <entry key="oAuthJwtHeader">
+        <value>
+          <Map>
+            <entry key="alg" value="RS256" />
+          </Map>
+        </value>
+      </entry>
+      <entry key="oAuthJwtPayload">
+        <value>
+          <Map>
+            <entry key="aud" />
+            <entry key="exp" value="15f" />
+            <entry key="iss" />
+            <entry key="sub" />
+          </Map>
+        </value>
+      </entry>
+      <entry key="password" value="1:ACP:rjHu/rQreUctFSi4q0Nh2J44vQFnWXTk0i9Qywpc8jo=" />
+      <entry key="private_key_to_update" />
+      <entry key="saml_assertion_url" />
+      <entry key="saml_request_body" />
+      <entry key="sysDescriptions">
+        <value>
+          <Map>
+            <entry key="en_US" />
+          </Map>
+        </value>
+      </entry>
+      <entry key="templateApplication" value="Web Services" />
+      <entry key="throwProvAfterRuleException">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="throwProvBeforeRuleException">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="timeoutInSeconds" />
+      <entry key="username" value="cpt" />
+      <entry key="version" value="v2" />
+    </Map>
+  </Attributes>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <ProvisioningForms>
+    <Form name="dddgdgdd" objectType="account" type="Create">
+      <Attributes>
+        <Map>
+          <entry key="pageTitle" value="dddgdgdd" />
+        </Map>
+      </Attributes>
+      <Section name="UserDetails">
+        <Field displayName="userName" name="userName" type="string">
+          <Script>
+            <Source>return identity.getName();</Source>
+          </Script>
+        </Field>
+        <Field displayName="empNumber" name="empNumber" type="string">
+          <Script>
+            <Source>return identity.getStringAttribute("EmployeeID");</Source>
+          </Script>
+        </Field>
+        <Field displayName="Email" name="Email" type="string">
+          <Script>
+            <Source>if(identity != null){
+return identity.getEmail();
+}
+return null;</Source>
+          </Script>
+        </Field>
+        <Field displayName="firstName" name="firstName" type="string">
+          <Script>
+            <Source>if(identity != null){
+return identity.getFirstname();
+}
+return null;</Source>
+          </Script>
+        </Field>
+        <Field displayName="lastName" name="lastName" type="string">
+          <Script>
+            <Source>if(identity != null){
+return identity.getLastname();
+}
+return null;</Source>
+          </Script>
+        </Field>
+        <Field displayName="status" name="status" type="string">
+          <Script>
+            <Source>return identity.getAttribute("Status");</Source>
+          </Script>
+        </Field>
+      </Section>
+    </Form>
+  </ProvisioningForms>
+  <Schemas>
+    <Schema displayAttribute="userName" groupAttribute="" identityAttribute="userName" instanceAttribute="" nativeObjectType="user" objectType="account">
+      <AttributeDefinition name="userId" type="string" />
+      <AttributeDefinition name="userName" type="string" />
+      <AttributeDefinition name="employeeNumber" type="string" />
+      <AttributeDefinition name="email" type="string" />
+      <AttributeDefinition name="firstName" type="string" />
+      <AttributeDefinition name="lastName" type="string" />
+      <AttributeDefinition name="status" type="string" />
+      <AttributeDefinition entitlement="true" managed="true" multi="true" name="entitlements" schemaObjectType="group" type="string" />
+      <AttributeDefinition name="location" type="string" />
+      <AttributeDefinition name="city" type="string" />
+      <AttributeDefinition name="contactNumber" type="string" />
+      <AttributeDefinition name="salary" type="string" />
+    </Schema>
+    <Schema descriptionAttribute="" displayAttribute="name" identityAttribute="name" instanceAttribute="" nativeObjectType="group" objectType="group">
+      <AttributeDefinition name="entId" type="string" />
+      <AttributeDefinition name="name" type="string" />
+      <AttributeDefinition name="displayName" type="string" />
+      <AttributeDefinition name="value" type="string" />
+      <AttributeDefinition name="description" type="string" />
+    </Schema>
+  </Schemas>
+  <ApplicationScorecard />
+</Application>

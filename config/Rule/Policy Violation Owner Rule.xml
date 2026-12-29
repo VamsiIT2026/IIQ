@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Policy Violation Owner Rule" type="IdentitySelector">
+  <Description>
+  An example rule that can be called to assign a default owner for a policy violation.
+  </Description>
+  <Signature returnType="Identity">
+    <Inputs>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to
+          access the database.
+        </Description>
+      </Argument>
+      <Argument name="identity" type="Identity">
+        <Description>
+          The identity that is the violator.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    
+
+    import sailpoint.object.Identity;
+
+    return context.getObjectByName(Identity.class, "spadmin");
+
+    
+  </Source>
+</Rule>

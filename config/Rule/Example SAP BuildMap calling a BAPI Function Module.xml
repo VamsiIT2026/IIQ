@@ -1,0 +1,128 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example SAP BuildMap calling a BAPI Function Module" type="SAPBuildMap">
+  <Description>
+     This is an example of a buildMap rule for SAP that uses a BAPI call to
+     add additional information to the ResourceObjects built by the default
+     SAP Connector implementation.
+
+     The rule gets a Map named 'object' that holds all of the attributes
+     we've built up using the default SAP implementation.  The object can
+     be modified/added to here to help support customer customizations and
+     transformations that require the SAP system.
+
+     In this example rule we call the BAPI_USER_GET_DETAIL function module
+     and adorn the LASTMODIFIED attributes to our object because they are
+     not part of the base implementation.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="destination">
+        <Description>
+          A connected/ready to use com.sap.conn.jco.JCoDestination object that can
+          be used to call bapi, function modules and call to SAP tables. This
+          is the main object used in making BAPI calls using the JCo interface.
+          This destination object is shared with the connector implementation and the
+          connector controls the destination's lifecycle.
+         </Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>
+          The schema that represents the object we are building.
+        </Description>
+      </Argument>
+      <Argument name="connector">
+        <Description>
+         The SAP connector that is being used to communicate with SAP.
+         This class is here for convenience as there are many utility methods
+         that make calling Function Modules and doing table lookup easier
+         </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The SAP application object being used to connect to the SAP system.
+        </Description>
+      </Argument>
+      <Argument name="state">
+        <Description>
+          A map object that can be used to store data during the iteration process.
+        </Description>
+      </Argument>
+      <Argument name="object">
+        <Description>
+          A map object that holds the attributes that have been built up by the
+          default connector implementation. Any attributes built by this rule
+          should be added to this object. This object is handed by reference,
+          so it can be used directly.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    
+      import com.sap.conn.jco.JCoDestination;
+      import com.sap.conn.jco.JCoException;
+      import com.sap.conn.jco.JCoFunction;
+      import com.sap.conn.jco.JCoParameterList;
+      import com.sap.conn.jco.JCoRecordField;
+      import com.sap.conn.jco.JCoRecordFieldIterator;
+      import com.sap.conn.jco.JCoStructure;
+      import com.sap.conn.jco.JCoTable;
+
+      import sailpoint.connector.Connector;
+      import sailpoint.connector.SAPConnector;
+      import sailpoint.tools.xml.XMLObjectFactory;
+
+      if ( !Connector.TYPE_ACCOUNT.equals(schema.getObjectType()) ) {
+          // this example is specific to the account type so just return
+          // for group aggregations
+          return;
+      }
+
+      // First get a JCoFunction object, this will throw if there are issues resolving
+      // the function module/BAPI function
+      JCoFunction getDetail = connector.getFunction(destination, "BAPI_USER_GET_DETAIL");
+
+      String id = object.getString("User Name");
+//System.out.println("Customizing ["+id+"]");
+
+      // Next fill out the parameters that are necessary to execute the funciton
+      // in this case is the username for the user we want the details collected
+      getDetail.getImportParameterList().setValue(SAPConnector.ATTR_USERNAME, id);
+
+      // Next fill out which of the resulting tables/structures we want to be
+      // returned when the function is executed. ALL results are ON by default
+      // so anything we aren't interested in has to be disabled
+      // this stuff can be skipped if you want EVERYTHING the BAPI returns.
+      // NOTE: The less data we return the more efficient the call is.
+      getDetail.getExportParameterList().setActive("ISLOCKED", false);
+
+      // Next, execute the function and check for exceptions
+      getDetail.execute(destination);
+      connector.checkForExceptions(getDetail);
+
+      // After the function has been executed, get the structure that holds the data you are
+      // trying to adorn.
+      JCoStructure lastModifiedData = getDetail.getExportParameterList().getStructure("LASTMODIFIED");
+
+      // turn the JCO structure into a map then adorn the data to the object
+      // that has already been built by the default connector implementation
+      Map lastModifiedAttrs = connector.buildAttributesFromStructure(lastModifiedData);
+      if ( lastModifiedAttrs != null ) {
+          //
+          // This will add two new attributes they will be named MODDATE and MODTIME
+          // as those are the default names returned from the JCO side.
+          //
+          // The names can be changed here just make sure the Schema includes any new
+          // attributes added to the object or they will be filtered out of the
+          // attributes when we build a ResourceObject later in the process
+          //
+          // For MODDATE and MODTIME to show up in Links returned from SAP they both
+          // must be added to the application's account schema.
+          //
+          object.putAll(lastModifiedAttrs);
+      }
+//System.out.println("Resulting object ["+XMLObjectFactory.getInstance().toXml(object)+"]");
+    
+  </Source>
+</Rule>

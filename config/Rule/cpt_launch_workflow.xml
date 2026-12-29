@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cpt_launch_workflow" type="Validation">
+  <Source>
+  import sailpoint.object.Identity;
+import sailpoint.object.Workflow;
+import sailpoint.object.Attributes;
+import sailpoint.object.Request;
+import sailpoint.object.RequestDefinition;
+import sailpoint.api.RequestManager;
+import sailpoint.workflow.StandardWorkflowHandler;
+  import sailpoint.tools.Util;
+  
+  
+
+ public void launchDelayedWorkflow(String requester, String identityName, String applicationName, String nativeIdentity) throws Exception {
+
+    Identity ide = context.getObjectByName(Identity.class, requester);
+    Workflow wf = context.getObjectByName(Workflow.class, "cp_test_workflow_launch");
+    String caseName = "Removing entitlements - Provisioning Request - " + ide.getName();
+
+    Attributes reqArgs = new Attributes();
+    reqArgs.put(StandardWorkflowHandler.ARG_REQUEST_DEFINITION, sailpoint.request.WorkflowRequestExecutor.DEFINITION_NAME);
+    reqArgs.put(StandardWorkflowHandler.ARG_WORKFLOW, wf.getName());
+    reqArgs.put(StandardWorkflowHandler.ARG_REQUEST_NAME, caseName);
+
+    reqArgs.put("identityName", identityName);
+    reqArgs.put("applicationName", applicationName);
+    reqArgs.put("nativeIdentity", nativeIdentity);
+    
+
+    Request req = new Request();
+    RequestDefinition reqDef = context.getObjectByName(RequestDefinition.class, "Workflow Request");
+
+    req.setDefinition(reqDef);
+    req.setOwner(ide);
+    req.setName(caseName + "_" + System.currentTimeMillis());
+    req.setEventDate( Util.incrementDateByDays(new Date(), 7) );
+    req.setAttributes(reqArgs);
+
+  
+    RequestManager.addRequest(context, req);
+    context.commitTransaction();
+
+    log.debug("Workflow request created successfully for workflow = ");
+}
+  </Source>
+</Rule>

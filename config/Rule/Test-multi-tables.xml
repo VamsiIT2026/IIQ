@@ -1,0 +1,183 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Test-multi-tables" type="Validation">
+  <Source>
+
+
+ 
+  
+import sailpoint.object.*;
+  
+  import java.sql.Connection;
+  import sailpoint.object.*;
+  import java.sql.DriverManager;
+  import java.sql.PreparedStatement;
+  import java.sql.SQLException;
+  import sailpoint.object.ProvisioningResult;import sailpoint.api.IdentityService;
+  import sailpoint.tools.Util;
+  import java.util.*;
+  import java.text.SimpleDateFormat;
+   import java.io.File;
+  
+  
+
+
+import sailpoint.object.Identity;
+import sailpoint.object.Bundle;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Iterator;
+  import java.nio.file.Files;
+  
+import sailpoint.object.Identity;
+import java.util.List;
+  
+  
+  
+  QueryOptions qoo = new QueryOptions();
+  qoo.addFilter(Filter.eq("name","EMP_5000"));
+  
+qoo.addFilter(Filter.eq("identityEntitlement.application.type","JDBC" ));
+  
+  
+  List identities =
+        context.getObjects(Identity.class, qoo);
+  
+  return identities;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+ //Application appp= context.getObjectByName(Application.class, "cp_target_git");
+  
+   QueryOptions qoo = new QueryOptions();
+qoo.addFilter(Filter.eq("application.type","Web Services" ));
+  
+  
+  List identities =
+        context.getObjects(ManagedAttribute.class, qoo);
+  
+  return identities;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+   QueryOptions qoo = new QueryOptions();
+qoo.addFilter(Filter.eq("managerStatus", true));
+
+List identities =
+        context.getObjects(Identity.class, qoo);
+    
+
+List filters = new ArrayList();
+
+for (Identity ide : identities) {
+
+    filters.add(
+        Filter.eq("owner", ide)
+    );
+}
+
+QueryOptions wiQO = new QueryOptions();
+
+if (!filters.isEmpty()) {
+
+    wiQO.addFilter(Filter.or(filters));
+
+    wiQO.addFilter(
+        Filter.eq("workflowCase.complete", false)
+    );
+}
+
+List workItems =
+        context.getObjects(WorkItem.class, wiQO);
+  
+  List owners=new ArrayList();
+  
+  for(WorkItem we:workItems){
+  
+  owners.add(we.getOwner().getName());
+  
+  
+  }
+  
+  
+
+return owners;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+ QueryOptions qo = new QueryOptions();
+qo.addFilter(Filter.eq("type", "JDBC"));
+
+List apps =
+        context.getObjects(Application.class, qo);
+
+List addList = new ArrayList();
+
+for (Application app : apps) {
+    addList.add(
+        Filter.eq("links.application.name",
+                  app.getName())
+    );
+}
+
+QueryOptions qoo = new QueryOptions();
+
+if (!addList.isEmpty()) {
+    qoo.addFilter(Filter.or(addList));
+}
+
+List ides =
+        context.getObjects(Identity.class, qoo);
+
+return ides.toString();
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+ 
+  
+
+  </Source>
+</Rule>

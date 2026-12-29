@@ -1,0 +1,210 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp selt certify" type="CertificationPreDelegation">
+  <Description>A pre-delegation rule that is run on every CertificationEntity when the certification is generated in order to cause some entities to be pre-delegated.  As an example, a manager certification could pre-delegate the certification responsibility to each employee that reports to the manager.  This would allow each subordinate to first determine what they need access to, then allow the manager to review their decision.</Description>
+  <Signature returnType="Map">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="certification">
+        <Description>
+          The sailpoint.object.Certification being created.
+        </Description>
+      </Argument>
+      <Argument name="entity">
+        <Description>
+          The sailpoint.object.CertificationEntity to possibly pre-delegate.
+        </Description>
+      </Argument>
+      <Argument name="certContext">
+        <Description>
+          The sailpoint.api.CertificationContext generating this certification.
+        </Description>
+      </Argument>
+      <Argument name="state">
+        <Description>
+          A Map containing state information.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="recipientName">
+        <Description>
+        The name of the Identity that should certify this entity.  Either
+        this or 'recipient' should be non-null if pre-delegation should be
+        performed.
+        </Description>
+      </Argument>
+      <Argument name="recipient">
+        <Description>
+        The Identity that should certify this entity.  Either this or
+        'recipientName' should be non-null if pre-delegation should be
+        performed.
+        </Description>
+      </Argument>
+      <Argument name="description">
+        <Description>
+        Optional description to set on the delegation WorkItem.  If null, a
+        default description of 'Certify [entity name]' is used.
+        </Description>
+      </Argument>
+      <Argument name="comments">
+        <Description>
+        Optional comments to set on the delegation WorkItems.
+        </Description>
+      </Argument>
+      <Argument name="reassign">
+        <Description>
+        Optional boolean to specify to reassign rather than delegate.
+        </Description>
+      </Argument>
+      <Argument name="certificationName">
+        <Description>
+        Optional String to specify the name for the reassignment certification
+        if creating a new certification for reassignment.  This is ignored for
+        delegations.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import sailpoint.object.Identity;
+import sailpoint.object.Application;
+import sailpoint.object.CertificationItem;
+import sailpoint.object.CertificationEntity;
+import sailpoint.object.ManagedAttribute;
+import sailpoint.object.QueryOptions;
+import sailpoint.object.Filter;
+
+import java.util.Map;
+import java.util.HashMap;
+import java.util.List;
+import java.util.ArrayList;
+
+Application app = null;
+Identity owner = null;
+List reassignItems = new ArrayList();
+log.debug("rntity is ="  +entity);
+
+
+log.debug("Initializing variables");
+
+log.debug("entity is = " + entity.toXml());
+
+String application = entity.getApplication();
+log.debug("Application name from entity: " + application);
+
+String value = entity.getNativeIdentity();
+log.debug("Native identity value: " + value);
+
+Identity requester = certification.getCreator(context);
+log.debug("Requester identity: " + requester);
+
+String description = "Pre-Delegation for Entitlement Owner Certification";
+log.debug("Description set: " + description);
+
+// Fetch Application
+if (application != null) {
+    log.debug("Application is NOT NULL, fetching Application object");
+    app = context.getObjectByName(Application.class, application);
+    log.debug("Application object: " + app);
+} else {
+    log.debug("Application is NULL");
+}
+
+// Fetch Managed Attribute Owner
+if (value != null) {
+
+    log.debug("Value is NOT NULL, creating QueryOptions");
+
+    QueryOptions queryOptions = new QueryOptions();
+    log.debug("QueryOptions object created");
+
+    queryOptions.addFilter(Filter.eq("value", value));
+    log.debug("Added filter: value = " + value);
+
+    queryOptions.addFilter(Filter.eq("application", app));
+    log.debug("Added filter: application = " + app);
+
+    log.debug("QueryOptions filters added");
+
+    List managedAttributes = context.getObjects(ManagedAttribute.class, queryOptions);
+    log.debug("ManagedAttributes fetched: " + managedAttributes);
+
+    if (managedAttributes != null) {
+        for (ManagedAttribute ma : managedAttributes) {
+            log.debug("Processing ManagedAttribute: " + ma);
+            owner = ma.getOwner();
+            log.debug("Owner fetched from ManagedAttribute: " + owner);
+        }
+    } else {
+        log.debug("No ManagedAttributes found");
+    }
+} else {
+    log.debug("Value is NULL, skipping ManagedAttribute lookup");
+}
+
+// Process Certification Items
+List items = entity.getItems();
+log.debug("Certification items fetched: " + items);
+
+if (items != null) {
+    for (CertificationItem it : items) {
+
+        log.debug("Processing CertificationItem: " + it);
+
+        String targetName = it.getTargetName();
+        log.debug("Target name: " + targetName);
+
+        if (targetName.equalsIgnoreCase(owner.getName())) {
+
+            log.debug("Target matches owner, adding item for reassignment");
+
+            reassignItems.add(it);
+            log.debug("Item added to reassignItems list");
+
+            Identity target = context.getObjectByName(Identity.class, targetName);
+            log.debug("Target identity fetched: " + target);
+
+            if (target != null) {
+                Identity manager = target.getManager();
+                log.debug("Manager fetched: " + manager);
+
+                String comments = "This certification is re-assigned to you to prevent self certification";
+                log.debug("Comments set: " + comments);
+
+                if (manager != null ) {
+
+                    log.debug("Reassigning items to manager");
+
+                    certification.bulkReassign(
+                        requester,
+                        reassignItems,
+                        manager,
+                        description,
+                        comments,
+                        context.getConfiguration()
+                    );
+
+                    log.debug("Bulk reassignment completed");
+                } else {
+                    log.debug("Manager is NULL or reassignItems is empty");
+                }
+            } else {
+                log.debug("Target identity is NULL");
+            }
+        } else {
+            log.debug("Target does not match owner or owner is NULL");
+        }
+    }
+} else {
+    log.debug("No certification items found");
+}</Source>
+</Rule>

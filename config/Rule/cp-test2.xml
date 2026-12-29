@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp-test2" type="Validation">
+  <Source>
+  
+import sailpoint.object.*;
+import sailpoint.tools.*;
+import java.util.*;
+import org.apache.log4j.Logger;
+  
+  
+  public List getUsers(String user){
+    
+    //TO DO
+    
+    String email = "jdoe@company.com";
+
+QueryOptions qu = new QueryOptions();
+qu.addFilter(Filter.eq("name", user));
+
+List identities = context.getObjects(Identity.class, qu);
+  
+  log.debug("enter the application");
+
+for (Identity identity : identities) {
+    log.debug("Identity names: " + identity.getName());
+}
+
+return identities;
+    
+   // return user;
+    
+  }
+   Logger log = Logger.getLogger("sailpoint.run rule.rules");
+   log.debug("application starting by sailpoint");
+
+
+
+
+
+  
+    
+  </Source>
+</Rule>

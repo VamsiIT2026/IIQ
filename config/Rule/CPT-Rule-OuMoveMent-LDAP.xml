@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-OuMoveMent-LDAP" type="Validation">
+  <Source>
+
+
+  package org.example;
+
+import javax.naming.Context;
+import javax.naming.NamingException;
+import javax.naming.directory.DirContext;
+import javax.naming.directory.InitialDirContext;
+import java.util.Hashtable;
+
+
+        Hashtable environment = new Hashtable();
+        environment.put(Context.INITIAL_CONTEXT_FACTORY, "com.sun.jndi.ldap.LdapCtxFactory");
+        environment.put(Context.SECURITY_AUTHENTICATION, "simple");
+      //  environment.put(Context.REFERRAL, "follow");
+        environment.put(Context.PROVIDER_URL, "ldap://localhost:10389");
+        environment.put(Context.SECURITY_PRINCIPAL, "uid=admin,ou=system");
+        environment.put(Context.SECURITY_CREDENTIALS, "secret");
+
+        DirContext ctx = null;
+        try {
+            ctx = new InitialDirContext(environment);
+            String oldCn = "uid=PRNA,ou=users,ou=system";
+            String newCn = "uid=PRNA1,ou=users,ou=system";
+            ctx.rename(oldCn, newCn);
+        } catch (NamingException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                ctx.close();
+            } catch (NamingException e) {
+                e.printStackTrace();
+            }
+        }
+    
+
+
+
+  
+  
+
+  </Source>
+</Rule>

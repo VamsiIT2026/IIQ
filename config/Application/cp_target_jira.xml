@@ -1,0 +1,242 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Application PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Application connector="sailpoint.connector.JDBCConnector" featuresString="DISCOVER_SCHEMA, PROVISIONING, SYNC_PROVISIONING, DIRECT_PERMISSIONS, SEARCH, ENABLE, UNLOCK, ACCOUNT_ONLY_REQUEST" icon="databaseIcon" name="cp_target_jira" profileClass="" type="JDBC">
+  <Attributes>
+    <Map>
+      <entry key="SQL" value="select&#xD;&#xA; a.account_id,&#xD;&#xA;  a.email,&#xD;&#xA;a.status,&#xD;&#xA;a.username,&#xD;&#xA;a.firstname,&#xD;&#xA;a.lastname,&#xD;&#xA;a.groups,&#xD;&#xA;ae.entitlementname&#xD;&#xA;from accounts a&#xD;&#xA;left join account_entitlement ae&#xD;&#xA;   on a.account_id=ae.account_id&#xD;&#xA;LEFT JOIN entitlements e&#xD;&#xA;   on  ae.entitlementname=e.entitlementname;" />
+      <entry key="acctAggregationEnd">
+        <value>
+          <Date>1780403729255</Date>
+        </value>
+      </entry>
+      <entry key="acctAggregationStart">
+        <value>
+          <Date>1780403728779</Date>
+        </value>
+      </entry>
+      <entry key="afterProvisioningRule" />
+      <entry key="aggregationMode">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="aggregationPartitioned">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="aggregationType" value="account" />
+      <entry key="beforeProvisioningRule" value="TEST" />
+      <entry key="compositeDefinition" />
+      <entry key="connMaxRetry" value="3" />
+      <entry key="connRetryEnable">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="connWaitTimeForRetry" value="2" />
+      <entry key="deltaTable" />
+      <entry key="driverClass" value="com.mysql.cj.jdbc.Driver" />
+      <entry key="getDeltaSQL" />
+      <entry key="group.SQL" value="select * from entitlements;" />
+      <entry key="group.aggregationMode">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.deltaTable" />
+      <entry key="group.driverClass" value="com.mysql.cj.jdbc.Driver" />
+      <entry key="group.getDeltaSQL" />
+      <entry key="group.isPermissionEnabled">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.mergeRows">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.password" value="1:ACP:cXti4uz+yO2PnDXCSX4pJU2am2Ymo0TFnGNwXokifHo=" />
+      <entry key="group.url" value="jdbc:mysql://localhost:3306/cp_target_jira" />
+      <entry key="group.useExecuteQuery">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.useStoredProcedureDelta">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.useStoredProcedureDirectPermission">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.useStoredProcedureGetObject">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.useStoredProcedureSqlStmt">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.user" value="root" />
+      <entry key="indexColumns">
+        <value>
+          <List>
+            <String>account_id</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="isPermissionEnabled">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="jdbcExceptionBucketing">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="jdbcProvisionRule" value="CP Global Rule" />
+      <entry key="mergeColumns">
+        <value>
+          <List>
+            <String>entitlementname</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="mergeRows">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="nativeChangeDetectionAttributeScope" value="entitlements" />
+      <entry key="nativeChangeDetectionAttributes" />
+      <entry key="nativeChangeDetectionEnabled">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="nativeChangeDetectionOperations" />
+      <entry key="noPermissions" value="false" />
+      <entry key="operations" value="Create, Modify, Delete, Enable, Disable, Unlock" />
+      <entry key="partitionMode">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="partitionStatements" />
+      <entry key="password" value="1:ACP:gZf549pAcBpyQ8FpNybSrLNaH40Atrn9OaLgTKLesqw=" />
+      <entry key="provisionRule" value="operationRule" />
+      <entry key="sysDescriptions">
+        <value>
+          <Map>
+            <entry key="en_US" />
+          </Map>
+        </value>
+      </entry>
+      <entry key="templateApplication" value="JDBC Template" />
+      <entry key="testConnSQL" />
+      <entry key="url" value="jdbc:mysql://localhost:3306/cp_target_jira" />
+      <entry key="useExecuteQuery">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureDelta">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureDirectPermission">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureGetObject">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedurePartition">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureSqlStmt">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureTestConn">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="user" value="root" />
+    </Map>
+  </Attributes>
+  <CorrelationRule>
+    <Reference class="sailpoint.object.Rule" name="cp_correlation_rule" />
+  </CorrelationRule>
+  <CustomizationRule>
+    <Reference class="sailpoint.object.Rule" name="cp_test_customization_rule" />
+  </CustomizationRule>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <ProvisioningForms>
+    <Form name="disable_account" objectType="account" type="Disable">
+      <Attributes>
+        <Map>
+          <entry key="pageTitle" value="disable_account" />
+        </Map>
+      </Attributes>
+      <Section name="Section 1">
+        <Field name="status" required="true" type="string" />
+      </Section>
+    </Form>
+  </ProvisioningForms>
+  <Schemas>
+    <Schema displayAttribute="" identityAttribute="account_id" instanceAttribute="" nativeObjectType="account" objectType="account" permissionsRemediationModificationType="None">
+      <AttributeDefinition name="account_id" type="string">
+        <Description />
+      </AttributeDefinition>
+      <AttributeDefinition name="email" type="string">
+        <Description />
+      </AttributeDefinition>
+      <AttributeDefinition name="status" type="string">
+        <Description />
+      </AttributeDefinition>
+      <AttributeDefinition name="username" type="string">
+        <Description />
+      </AttributeDefinition>
+      <AttributeDefinition name="firstname" type="string">
+        <Description />
+      </AttributeDefinition>
+      <AttributeDefinition name="lastname" type="string">
+        <Description />
+      </AttributeDefinition>
+      <AttributeDefinition name="groups" type="string">
+        <Description />
+      </AttributeDefinition>
+      <AttributeDefinition entitlement="true" managed="true" multi="true" name="entitlementname" schemaObjectType="group" type="string">
+        <Description />
+      </AttributeDefinition>
+    </Schema>
+    <Schema descriptionAttribute="" displayAttribute="" identityAttribute="entitlementname" instanceAttribute="" nativeObjectType="group" objectType="group" permissionsRemediationModificationType="None">
+      <AttributeDefinition name="entitlementname" type="string">
+        <Description />
+      </AttributeDefinition>
+      <AttributeDefinition name="entitlement_description" type="string">
+        <Description />
+      </AttributeDefinition>
+    </Schema>
+  </Schemas>
+  <ApplicationScorecard />
+</Application>

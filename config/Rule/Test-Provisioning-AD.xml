@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Test-Provisioning-AD" type="Validation">
+  <Source>
+
+
+ import sailpoint.api.Provisioner;
+import sailpoint.object.Application;
+import sailpoint.object.Identity;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+import sailpoint.object.ProvisioningProject;
+  import sailpoint.object.Attributes;
+
+// Get Identity
+ 
+Identity identity = context.getObjectByName(Identity.class, "AKKU");
+
+ProvisioningPlan plan = new ProvisioningPlan();
+plan.setIdentity(identity);
+
+ProvisioningPlan.AccountRequest accountRequest =
+    new ProvisioningPlan.AccountRequest();
+
+accountRequest.setApplication("CP OneTrust");
+accountRequest.setOperation(AccountRequest.Operation.Lock);
+
+accountRequest.setNativeIdentity("CN=AKKU,OU=vamsi_users,DC=cp,DC=local");
+  
+long lockoutTime = (System.currentTimeMillis() + 11644473600000L) * 10000L;
+ 
+accountRequest.add(new AttributeRequest( "LockedOut",ProvisioningPlan.Operation.Set,true));
+accountRequest.add(new AttributeRequest( "lockoutTime",ProvisioningPlan.Operation.Set,String.valueOf(lockoutTime) ));
+    
+//accountRequest.add(new AttributeRequest( "dn",ProvisioningPlan.Operation.Set, "CN=MAMA,OU=vamsi_users,DC=cp,DC=local"));
+//accountRequest.add(new AttributeRequest("givenName",ProvisioningPlan.Operation.Set,"maki"));
+//accountRequest.add(new AttributeRequest("sn", ProvisioningPlan.Operation.Set, "marian"));
+//accountRequest.add(new AttributeRequest("sAMAccountName", ProvisioningPlan.Operation.Set,"MAMA"));
+//accountRequest.add(new AttributeRequest("userPrincipalName", ProvisioningPlan.Operation.Set,"MAMA@cp.local"));
+//accountRequest.add(new AttributeRequest( "mail", ProvisioningPlan.Operation.Set, "MAMA@cp.com"));
+//accountRequest.add(new AttributeRequest("password",ProvisioningPlan.Operation.Set,"MAMA@123"));
+
+plan.add(accountRequest);
+
+// Execute Provisioning
+Provisioner provisioner = new Provisioner(context);
+provisioner.setNoLocking(true);
+
+// Compile
+ProvisioningProject project = provisioner.compile(plan);
+
+if (project == null) {
+    return "ProvisioningProject is NULL.\n\nPlan:\n" + plan.toXml();
+}
+
+// Execute
+provisioner.execute(project);
+
+// Return Result
+return project.toXml();
+ 
+  
+  
+  
+
+  </Source>
+</Rule>

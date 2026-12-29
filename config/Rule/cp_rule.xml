@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_rule" type="Policy">
+  <Description>This rule is used to determine if a Policy has been violated.</Description>
+  <Signature returnType="PolicyViolation">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="identity">
+        <Description>
+          The Identity being inspected.
+        </Description>
+      </Argument>
+      <Argument name="policy">
+        <Description>
+          The Policy being evaluated.
+        </Description>
+      </Argument>
+      <Argument name="constraint">
+        <Description>
+          The Constraint being evaluated.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="violation">
+        <Description>
+          The PolicyViolation object.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import sailpoint.object.*;
+
+log.debug("cp_creation of advanced policy rule by pavan");
+
+PolicyViolation polVil = null;
+boolean voilation = true;
+
+if (identity != null) {
+
+    log.debug("Identity XML = " + identity.toXml());
+
+    // ===== SNAPSHOT LINKS =====
+    List&lt;Link&gt; links = identity.getLinks();
+
+    log.debug("snapshot links  = " + links.size());
+
+    Link snap=null;
+    Link  db=null;
+
+    if (links != null) {
+        for (Link l : links) {
+
+             if(l.getApplicationName().equalsIgnoreCase("cp_target_db")){
+                  snap=l;
+               }
+
+            log.debug("SNAPSHOT Link Application : " + l.getApplicationName());
+            log.debug("SNAPSHOT Link Native ID  : " + l.getNativeIdentity());
+            log.debug("SNAPSHOT Link Details    : " + l.toString());
+        }
+    }
+    log.debug("SNAPSHOT target    : " + snap);
+    // ===== DB QUERY LINKS =====
+    Identity dbidentity = context.getObjectByName(Identity.class, identity.getName());
+
+    List&lt;Link&gt; dbLinks = dbidentity.getLinks();
+    log.debug("db links size of = " + dbLinks.size());
+
+    if (dbLinks != null) {
+        for (Link lin : dbLinks) {
+             if(lin.getApplicationName().equalsIgnoreCase("cp_target_db")){
+                  cus=lin;
+               }
+
+            log.debug("dbLink Application : " + lin.getApplicationName());
+            log.debug("dbLink Native ID  : " + lin.getNativeIdentity());
+            log.debug("dbLink Details    : " + lin.toString());
+        }
+    }
+      log.debug("DB target    : " + cus);
+
+    if (cus==null &amp;&amp;  snap!=null) {
+            
+        log.debug("Policy violation object creation baes on application");
+         log.debug("cus 123 ="+cus +"snap ="+snap);
+       
+       polVil = new PolicyViolation(); 
+       polVil.setActive(true); 
+       polVil.setIdentity(identity); 
+       polVil.setPolicy(policy); 
+       polVil.setDescription("there is no account present in the target system");
+
+         log.debug("Policy violation object ="+polVil.toXml());
+    }
+}
+
+
+return polVil ;</Source>
+</Rule>

@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Create Account Name" type="FieldValue">
+  <Description>
+    Example rule that can be used to generate an account name for an identity
+    when creating a new account.
+
+    Attempt to use the fullname. If it's null, then use the identity's name,
+    which is guaranteed to be non-null.
+  </Description>
+  <Signature returnType="String">
+    <Inputs>
+      <Argument name="context">
+        <Description>
+           A SailPointContext object used if its necessary
+           to query objects from the database.
+        </Description>
+      </Argument>
+      <Argument name="identity">
+        <Description>
+           The Identity object that represents the user
+           that the account is being created for.
+        </Description>
+      </Argument>
+      <Argument name="accountRequest">
+        <Description>
+           The account request within the provisioning plan that is being compiled.
+        </Description>
+      </Argument>
+      <Argument name="field">
+        <Description>
+           The field within the provisioning policy that is being processed.
+        </Description>
+      </Argument>
+      <Argument name="[field values]">
+        <Description>
+           This is not the name of an actual argument.  It means that the values
+           of all fields that appear before this field will be included as
+           arguments.  The names of the arguments will be the names of the
+           previous fields.
+        </Description>
+      </Argument>
+      <Argument name="[workflow arguments]">
+        <Description>
+           This is not the name of an actual argument.  It means that when the
+           field is being processed within a workflow, the values of the
+           step arguments will be passed as arguments to any rules or scripts
+           evaluated within the step.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="accountName">
+        <Description>
+          The string value of the new account name (first initial and last name).
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+      String accountName = null;
+      String firstName = identity.getFirstname();
+      String lastName = identity.getLastname();
+      if(firstName !=null &amp;&amp; lastName!=null) {
+        accountName = new String(firstName.charAt(0) + lastName);
+      }
+      return accountName;
+    
+  </Source>
+</Rule>

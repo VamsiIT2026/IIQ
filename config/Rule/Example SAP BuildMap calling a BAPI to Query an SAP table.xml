@@ -1,0 +1,127 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example SAP BuildMap calling a BAPI to Query an SAP table" type="SAPBuildMap">
+  <Description>
+     This is an example of a buildMap rule for SAP that uses a BAPI call to
+     add additional information to the ResourceObjects built by the default
+     SAP Connector implementation.
+
+     The rule gets a Map named 'object' that holds all of the attributes
+     we've built up using the default SAP implementation.  The object can
+     be modified/added to here to help support customer customizations and
+     transformations that require the SAP system.
+
+     In this example rule we call to the ARG_TEXTS table to get the long
+     description for a role object during group aggregation. By default
+     the connector puts this value in a multi-valued "Long Description"
+     field, but here we concatenate all of the lines together into a single
+     value and put it in the Description field.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="destination">
+        <Description>
+          A connected/ready to use com.sap.conn.jco.JCoDestination object that can
+          be used to call bapi, function modules and call to SAP tables. This
+          is the main object used in making BAPI calls using the JCo interface.
+          This destination object is shared with the connector implementation and the
+          connector controls the destination's lifecycle.
+         </Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>
+          The schema that represents the object we are building.
+        </Description>
+      </Argument>
+      <Argument name="connector">
+        <Description>
+         The SAP connector that is being used to communicate with SAP.
+         This class is here for convenience as there are many utility methods
+         that make calling Function Modules and doing table lookup easier
+         </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The SAP application object being used to connect to the SAP system.
+        </Description>
+      </Argument>
+      <Argument name="state">
+        <Description>
+          A map object that can be used to store data during the iteration process.
+        </Description>
+      </Argument>
+      <Argument name="object">
+        <Description>
+          A map object that holds the attributes that have been built up by the
+          default connector implementation. Any attributes built by this rule
+          should be added to this object. This object is handed by reference,
+          so it can be used directly.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    
+      import com.sap.conn.jco.JCoDestination;
+      import com.sap.conn.jco.JCoException;
+      import com.sap.conn.jco.JCoFunction;
+      import com.sap.conn.jco.JCoParameterList;
+      import com.sap.conn.jco.JCoRecordField;
+      import com.sap.conn.jco.JCoRecordFieldIterator;
+      import com.sap.conn.jco.JCoStructure;
+      import com.sap.conn.jco.JCoTable;
+
+      import sailpoint.connector.Connector;
+      import sailpoint.connector.SAPConnector;
+      import sailpoint.tools.xml.XMLObjectFactory;
+      import sailpoint.tools.Util;
+
+      if ( !Connector.TYPE_GROUP.equals(schema.getObjectType()) ) {
+          // this example is specific to the group type when building
+          // account groups for the Role objects in SAP
+          return;
+      }
+
+      String id = object.getString("Name");
+      // build a list of the fields we want returned from the table
+      // the "select" part of the query
+      List fields = new ArrayList();
+      fields.add("TEXT");
+
+      // Build up the conditions that will be used to query the table
+      // In this case AGR_NAME (roleName) is equal to our roleName
+      // AND the SPRAS flag is set to E.
+      List conditions = new ArrayList();
+      conditions.add("AGR_NAME = '"+id+"'");
+      conditions.add("SPRAS = 'E'");
+
+      // Make the query and get back the result
+      // This helper method calls RFC_READ_TABLE and builds the query then extracts the result
+      // This method is helpful when you want to get back a single column from a table
+      // more complex queries will need to call RFC_READ_TABLE directly
+      //
+      // In this query we are querying the ARG_TEXTS table, querying by nameand requesting
+      // one field named TEXT.  TEXT holds the long description for each role.
+      // The last parameter is they key should be used to get each value from the row returned
+      // from RFC_READ_TABLE
+      //
+      List lines = connector.querySAPTable(destination, "AGR_TEXTS", conditions, fields, "DATA");
+      if ( Util.size(lines) &gt; 0  ) {
+          // Take the lines and build just a single string
+          StringBuffer sb = new StringBuffer();
+          for ( int i=0; i&lt;lines.size(); i++ ) {
+              String line = (String)lines.get(i);
+              if ( Util.getString(line) == null )
+                 line = " ";
+
+              sb.append(line);
+          }
+          if ( sb.length() &gt; 0 ) {
+              object.put(SAPConnector.ATTR_DESCRIPTION, sb.toString());
+              object.remove(SAPConnector.ATTR_LONG_DESCRIPTION);
+          }
+      }
+//System.out.println("Resulting object ["+XMLObjectFactory.getInstance().toXml(object)+"]");
+    
+  </Source>
+</Rule>

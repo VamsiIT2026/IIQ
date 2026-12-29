@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Generate User Report">
+  <Source>
+
+  import sailpoint.object.*;
+  import sailpoint.api.*;
+  import org.apache.log4j.Level;
+  import org.apache.log4j.Logger;
+  import sailpoint.tools.*;
+  import java.io.File;
+  import java.io.FileInputStream;
+  import java.io.FileOutputStream;
+  import java.io.IOException;
+  import org.apache.commons.io.IOUtils;
+  import sailpoint.reporting.ReportingUtil;
+  import sailpoint.reporting.datasource.DelimitedFileDataSource;
+  import sailpoint.reporting.datasource.TaskResultDataSource;
+  import sailpoint.object.Signature;
+  import sailpoint.object.TaskDefinition;
+
+  Logger logger = Logger.getLogger("com.example.log.userreport");
+
+  //Counter to be updated in task result
+  int totalUserProcessed = 0;
+
+
+  //Report Data
+  List reportColumn = new ArrayList();
+  reportColumn.add("eid");
+  reportColumn.add("displayName");
+  reportColumn.add("firstName");
+  reportColumn.add("lastName");
+  reportColumn.add("managerEid");
+
+  List reportData =  new ArrayList();
+
+
+  private void generateTaskReport(List reportData)
+  {
+    String tmpDir = ObjectUtil.getTempDir(context);
+    long currMillis = System.currentTimeMillis();
+    String fileName = tmpDir + "/CustomUserReport_"+currMillis + ".csv";
+    File reportfile = new File(fileName);
+    Writer fw = new FileWriter(reportfile);
+
+    for(int i=0;i&lt;reportData.size();i++)
+    {
+      String errorLine = reportData.get(i);
+      fw.write(errorLine);
+      fw.write("\n");
+      fw.flush();
+    }
+
+    if(fw != null)
+      fw.close();
+
+    DelimitedFileDataSource ds = new DelimitedFileDataSource(reportfile.getAbsolutePath(), reportColumn);
+    TaskDefinition taskDef = context.getObjectById(TaskDefinition.class,taskResult.getDefinition().getId());
+    Signature sig = taskDef.getEffectiveSignature();
+    HashMap params = new HashMap();
+    params.put("taskResultDataSource",new TaskResultDataSource(sig != null ? sig.getReturns() : null, taskResult.getAttributes()));
+    JasperResult reportResult = ReportingUtil.fillReport(context, "CustomUserReport", ds, params);
+
+    context.startTransaction();
+    context.saveObject(reportResult);
+    taskResult.setReport(reportResult);
+    context.saveObject(taskResult);
+    context.commitTransaction();
+    System.out.println("Report file saved successfully!!");
+    //Delete the report file from temp location
+    if(reportfile != null &amp;&amp; reportfile.exists())
+      reportfile.delete();
+    System.out.println("Report file saved successfully!!");
+  }
+
+  //Start of main body
+  QueryOptions qo =  new QueryOptions();
+  qo.addFilter(Filter.eq("correlated",true));
+  List users =  context.getObjects(Identity.class, qo);
+
+  if(users != null &amp;&amp; !users.isEmpty())
+  {
+    for (int i=0;i&lt; users.size();i++)
+    {
+      Identity user = (Identity)users.get(i);
+      String lineItem = user.getName()+","+user.getDisplayableName()+","+user.getFirstname()+","+user.getLastname()+","+"vamsi";
+      reportData.add(lineItem);
+    }
+  }
+
+  System.out.println("config:"+config);
+  //System.out.println("Task Result Attributes:"+taskResult.getAttributes());
+  System.out.println("Report Data:"+reportData);
+  String taskResultName = "cp-jasper-report";
+  TaskResult taskResult = context.getObjectByName(TaskResult.class,taskResultName);
+  if(taskResult == null)
+    throw new GeneralException("TaskResult Object:" +taskResultName +" not found!!");
+
+  if(reportData != null &amp;&amp; !reportData.isEmpty())
+    generateTaskReport(reportData);
+
+  // taskResult.setAttribute("totalUserProcessed",users.size());
+
+  //taskResult.setCompletionStatus(TaskResult.CompletionStatus.Success);
+  return "Success";
+
+  </Source>
+</Rule>

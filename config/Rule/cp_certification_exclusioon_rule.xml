@@ -1,0 +1,152 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_certification_exclusioon_rule" type="CertificationExclusion">
+  <Description>This rule is an example Certification Exclusion rule that removes all of the certifiable items from a certification if the identity being certified is marked as inactive.</Description>
+  <Signature returnType="String" />
+  <Source>import sailpoint.object.Identity;
+import sailpoint.object.Application;
+import sailpoint.object.Link;
+import sailpoint.object.Certifiable;
+import sailpoint.object.Entitlements;
+import sailpoint.api.IdentityService;
+import sailpoint.api.certification.DataOwnerCertificationBuilder.DataOwnerCertifiable;
+import sailpoint.tools.GeneralException;
+
+log.debug("=== Targeted Certification Exclusion Rule START ===");
+
+log.debug("entity is ="+entity.toString());
+
+log.debug("certification is ="+certification.toXml());
+
+log.debug("items is ="+items.toString());
+
+log.debug("itemsToExclude is="+itemsToExclude);
+
+Identity currentUser = (Identity) entity;
+log.debug("Entity object received: " + entity);
+
+if (currentUser != null) {
+    log.debug("Current User Name: " + currentUser.getName());
+    log.debug("Current User Display Name: " + currentUser.getDisplayName());
+} else {
+    log.debug("Current User is NULL");
+}
+
+if (items != null) {
+    log.debug("Items collection is NOT NULL");
+    log.debug("Total items before filtering: " + items.size());
+
+    Iterator it = items.iterator();
+
+    while (it.hasNext()) {
+        log.debug("--------------------------------------------------");
+        log.debug("Starting next iteration in items loop");
+      
+ 
+        Certifiable certifiable = (Certifiable) it.next();
+        log.debug("Certifiable object: " + certifiable.toXml());
+
+        Entitlements ents = null;
+        Identity identity = null;
+
+        if (certifiable instanceof Entitlements) {
+            log.debug("Certifiable is instance of Entitlements");
+            ents = (Entitlements) certifiable;
+log.debug("Entitlement object is= "+ents .toXml());
+
+            log.debug("Entitlements object assigned directly");
+
+        }
+
+        else if (certifiable instanceof DataOwnerCertifiable) {
+            log.debug("Certifiable is instance of DataOwnerCertifiable");
+            ents = certifiable.getEntitlements();
+            log.debug("Entitlements fetched from DataOwnerCertifiable: " + ents);
+        }
+
+        else {
+            log.debug("Certifiable is NOT Entitlements and NOT DataOwnerCertifiable");
+        }
+
+        if (ents != null) {
+            log.debug("Entitlements is NOT NULL");
+
+            String nativeIdentity = ents.getNativeIdentity();
+            log.debug("Native Identity: " + nativeIdentity);
+
+            String appName = ents.getApplicationName();
+            log.debug("Application Name: " + appName);
+
+            Application app = context.getObjectByName(Application.class, appName);
+            log.debug("Application Object: " + app);
+
+            if (app != null) {
+                log.debug("Application Name from object: " + app.getName());
+            } else {
+                log.debug("Application is NULL");
+            }
+
+            IdentityService ids = new IdentityService(context);
+            log.debug("IdentityService object created");
+
+            Link link = null;
+
+            try {
+                log.debug("Trying to fetch link using currentUser, app, nativeIdentity");
+                link = ids.getLink(currentUser, app, null, nativeIdentity);
+                log.debug("Fetched Link: " + link);
+            } catch (Exception e) {
+                log.debug("Exception while fetching Link: " + e.getMessage(), e);
+            }
+
+            if (link != null) {
+                log.debug("Link is NOT NULL");
+
+                Object statusObj = link.getAttribute("status");
+                log.debug("Raw status attribute object: " + statusObj);
+
+                String status = null;
+                if (statusObj != null) {
+                    status = statusObj.toString();
+                    log.debug("Status converted to String: " + status);
+                } else {
+                    log.debug("Status attribute is NULL");
+                }
+
+                if ("inactive".equalsIgnoreCase(status)) {
+                    log.debug("Status matched INACTIVE. Adding item to exclusion list.");
+                    itemsToExclude.add(certifiable);
+                    explanation = "Exclude inactive accounts.";
+                    log.debug("Item added to itemsToExclude");
+                    log.debug("Explanation set to: " + explanation);
+                } else {
+                    log.debug("Status is not inactive. Item will NOT be excluded.");
+                }
+
+            } else {
+                log.debug("Link is NULL for nativeIdentity: " + nativeIdentity);
+            }
+
+        } else {
+            log.debug("Entitlements is NULL, skipping this certifiable");
+        }
+
+        log.debug("Finished processing current certifiable item");
+    }
+
+    log.debug("Loop completed");
+    log.debug("Total items to exclude: " + itemsToExclude.size());
+
+    items.removeAll(itemsToExclude);
+    log.debug("Removed excluded items from original items collection");
+    log.debug("Total items after filtering: " + items.size());
+
+} else {
+    log.debug("Items collection is NULL");
+}
+
+log.debug("Final explanation returned: " + explanation);
+log.debug("=== Targeted Certification Exclusion Rule END ===");
+
+return explanation;</Source>
+</Rule>

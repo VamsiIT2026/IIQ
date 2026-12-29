@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="JDBC Unlock Provision Rule" type="JDBCOperationProvisioning">
+  <Description>
+     An example Provisioning rule for the JDBC Connector that
+     unlocks the Account(s) in the database.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to
+          query the database to aid in provisioning.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The Application the account is being provisioned for.
+        </Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>
+          Schema representing the data being provisioned.
+        </Description>
+      </Argument>
+      <Argument name="connection">
+        <Description>
+          Connection to the application database.
+        </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+          The ProvisioningPlan created against the application.
+        </Description>
+      </Argument>
+      <Argument name="log">
+        <Description>
+          log for debugging
+        </Description>
+      </Argument>
+      <Argument name="request">
+        <Description>
+        request for specific operation
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    
+	import java.sql.*;
+import java.sql.Statement;
+import sailpoint.object.ProvisioningResult;  
+ ProvisioningResult result = new ProvisioningResult();
+ result.setStatus(ProvisioningResult.STATUS_COMMITTED); 
+ Statement stmt=null;
+ String user = request.getNativeIdentity();           
+  try{
+      String query = "UPDATE openconntest.accounts SET islock='N' where userid='" + user + "'";
+        stmt = connection.createStatement();
+        stmt.execute(query);
+	 }catch(Exception e){
+	    result.addError(e.getMessage());
+        result.setStatus(ProvisioningResult.STATUS_FAILED);   
+    }finally{
+	if(stmt!=null)
+	    stmt.close();
+	}
+	return result;
+    
+  </Source>
+</Rule>

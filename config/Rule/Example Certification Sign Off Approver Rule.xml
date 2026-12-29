@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Certification Sign Off Approver Rule" type="CertificationSignOffApprover">
+  <Description>
+   This rule is run when the certification is signed off to determine who
+   (if anyone) needs to approve the certification decisions.  If this returns
+   a non-null identity, the certification is forwarded to the returned identity.
+  </Description>
+  <Signature returnType="Map">
+    <Inputs>
+      <Argument name="context">
+        <Description>
+           A SailPointContext object used if its necessary
+           to query objects from the database.
+        </Description>
+      </Argument>
+      <Argument name="certification">
+        <Description>
+          The sailpoint.object.Certification that was signed.
+        </Description>
+      </Argument>
+      <Argument name="certifier">
+        <Description>
+          The sailpoint.object.Identity that signed the certification.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="identityName">
+        <Description>
+        The name of the Identity that should approve the certification.  Either
+        this or 'identity' should be non-null if certification sign off approval
+        is desired.
+        </Description>
+      </Argument>
+      <Argument name="identity">
+        <Description>
+        The Identity that should approve the certification.  Either this or
+        'identityName' should be non-null if certification sign off approval
+        is desired.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+    import sailpoint.object.Identity;
+
+    // This requires approval all the up the manager hierarchy.  Once we get to
+    // the most senior manager, approvals stop.
+    Identity identity = certifier.getManager();
+
+    Map results = new HashMap();
+    results.put("identity", identity);
+    return results;
+    
+  </Source>
+</Rule>

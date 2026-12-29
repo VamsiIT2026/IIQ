@@ -1,0 +1,100 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example PeopleSoft HRMS BuildMap Rule" type="PeopleSoftHRMSBuildMap">
+  <Description>
+    This is an example of a buildMap rule for PeopleSoft HRMS  that uses a SQL Query call to
+    add additional information to the ResourceObjects built by the default
+    PeopleSoft HRMS Connector implementation.
+
+    The rule gets a Map named as map from the buildMap that holds all of the attributes
+    on PeopleSoft HRMS aggregation.  The object can
+    be modified/added here to help support customizations and
+    transformations that require PeopleSoft HRMS  system.
+  </Description>
+  <Signature returnType="map">
+    <Inputs>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to
+          query the database to aid in provisioning.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The Application the account is being provisioned for.
+        </Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>
+          Schema representing the data being provisioned.
+        </Description>
+      </Argument>
+      <Argument name="connection">
+        <Description>
+          Connection to the application database.
+        </Description>
+      </Argument>
+      <Argument name="state">
+        <Description>
+          The state.
+        </Description>
+      </Argument>
+      <Argument name="identity">
+        <Description>
+          An identity.
+        </Description>
+      </Argument>
+      <Argument name="connector">
+        <Description>
+          An connector instance.
+        </Description>
+      </Argument>
+      <Argument name="map">
+        <Description>
+          An connector resorce object  map.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    
+    import java.sql.Statement;
+    import java.sql.ResultSet;
+    import java.util.HashMap;
+    import java.util.Map;
+    import sailpoint.connector.JDBCConnector;
+    import sailpoint.connector.PeopleSoftHRMSConnector;
+    import sailpoint.connector.PeopleSoftDirectConnector;
+    
+    Statement statement=null;
+    ResultSet resultSet = null;
+
+    String type = schema.getObjectType();
+
+    // Return the map with all attribute values which are present in the schema. The connector object 
+   // will call the buildMap method which contains the resource object. The type will be account.
+
+   // The query retrieve the Network ID of the PeopleSoft HR record which has primary flag as 'Y'. The Network ID is a collection
+   // attribute defined in PeopleSof HRMS. Table for accessing the Network ID is PS_PERSON_IMCHAT and MCF_IMUSERID is the attribute which 
+   // is mapped as NetworkID in PeopleSoft portal.
+   String query = "select MCF_IMUSERID from PS_PERSON_IMCHAT where PREF_CHATID_FLAG = 'Y' and EMPLID ='" + identity + "'";
+
+   //The connection object is in context ,and executing the above query.The result will return the data of the field .
+    statement = connection.createStatement();
+    resultSet = statement.executeQuery(query);
+    if (resultSet.next()) {
+      String networkIDValue = resultSet.getObject(1);
+        map.put("MCF_IMUSERID",networkIDValue);
+   }else{
+        if(log.isDebugEnabled()){
+             log.debug("No NetworkID exist for user:"+ identity );
+        }
+      }
+    statement.close();
+    resultSet.close();
+
+    //Return the map of which contains the final resource object map with the new field value.
+    return map;
+    
+  </Source>
+</Rule>

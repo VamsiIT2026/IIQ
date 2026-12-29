@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Post Lifecycle Rule" type="PostLifecycle">
+  <Source>
+  
+    /*
+     * Example of a PostLifecycle Rule.  
+     * Params passed into the rule are:
+     *    identityName - String - name of the identity that was processed
+     *    requestType - String - type of the request (for example, joiner, mover or leaver)
+     *    project - ProvisioningProject - ProvisioningProject for for this request (may be null 
+     *              if no provisioning plans were run immediately)
+     */
+    print("This is a test Post Joiner Rule");
+    print("IdentityName:  " + identityName);
+    print("RequestType:  " + requestType);
+    print("ProvisioningProject Identity:  " + ((project == null) ? "&lt;project is null&gt;" : project.getIdentity()));
+  
+  </Source>
+</Rule>

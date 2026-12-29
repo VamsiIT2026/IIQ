@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example WSAfterRl DropboxPaging" type="WebServiceAfterOperationRule">
+  <Description>
+    This rule is used by the  Web Services connector to update parsed resource object. 
+	Create List of Objects which will later converted to Resource object.
+  </Description>
+  <Signature returnType="Object">
+    <Inputs>
+      <Argument name="log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>The application whose data file is being processed.</Description>
+      </Argument>
+      <Argument name="requestEndPoint">
+        <Description>The current request information contain header, body ,response object</Description>
+      </Argument>
+      <Argument name="processedResponseObject">
+        <Description>Response Object processed by the Web services connector</Description>
+      </Argument>
+      <Argument name="rawResponseObject">
+        <Description>Response Object returned from the end system</Description>
+      </Argument>
+      <Argument name="restClient">
+        <Description>REST Client Object</Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="Update Account/Group List">
+        <Description>Update information Map contains parsed list of accounts</Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+  
+  import com.google.gson.Gson;
+  import com.google.gson.JsonElement;
+  import com.google.gson.JsonObject;
+  import com.google.gson.JsonParser;
+  import sailpoint.tools.Util;
+
+  //In case of Dropbox, Dropbox V2 REST APIs for team membership response contains two elements, 
+  //namely "cursor" and "has_more", along with other elements. The "cursor" is an encrypted token 
+  //which represents the next page to be fetched, if any, and will form part of the subsequent API calls. 
+  //Whereas, "has_more" is a boolean value which explicitly indicates whether more records are 
+  //available for fetching.
+  //
+  //This After Rule stores the "cursor" and "has_more" values, from the response, in a map named 
+  //'transientValues' in the Application object. This map will store the necessary information which 
+  //will be used by the BEFORE RULE	to manipulate the next API call.
+  //
+  //Please note that the flag indicating whether the managed system contains more records is stored 
+  //by the key named "hasMore". This field is MANDATORY as it will the deciding factor for aborting the pagination requests.
+
+  Gson gson = new Gson();
+  JsonObject jsonObject = JsonParser.parseString(rawResponseObject).getAsJsonObject();
+  String cursor = jsonObject.get("cursor").getAsString();
+  boolean hasMore = jsonObject.get("has_more").getAsBoolean();
+
+  if(Util.isNotNullOrEmpty(cursor)) {
+    Map transientValues = application.getAttributeValue("transientValues");
+    if(transientValues == null) {
+      transientValues = new HashMap();
+      application.setAttribute("transientValues", transientValues);
+    }
+    transientValues.put("cursor", cursor);
+    transientValues.put("hasMore", hasMore);
+  }
+  
+  </Source>
+</Rule>

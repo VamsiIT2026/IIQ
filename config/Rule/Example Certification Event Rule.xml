@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Certification Event Rule" type="IdentityTrigger">
+  <Description>
+  This rule can be used for Certification Events that use rule triggers.
+  The previousIdentity and newIdentity hold a snapshot of the identity before
+  the update has occurred and the current state of the identity (after the
+  update), respectively.  In this example, we create a new certification for
+  the identity if the composite risk score goes over a threshold of 700.
+  </Description>
+  <Signature returnType="boolean">
+    <Inputs>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="previousIdentity">
+        <Description>
+          The identity before the refresh/aggregation (this will be null when an
+          identity is created).
+        </Description>
+      </Argument>
+      <Argument name="newIdentity">
+        <Description>
+          The identity after the refresh/aggregation (this will be null when an
+          identity is deleted).
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    
+    // Make sure that this is a modification.
+    if ((void == previousIdentity) || (void == newIdentity)) {
+        return false;
+    }
+
+    int threshold = 700;
+    int oldScore = 0;
+    int newScore = 0;
+
+    if (null != previousIdentity.getScorecard()) {
+        oldScore = previousIdentity.getScorecard().getCompositeScore();
+    }
+    if (null != newIdentity.getScorecard()) {
+        newScore = newIdentity.getScorecard().getCompositeScore();
+    }
+
+    // Return true if the old score was under the threshold and the new
+    // score has exceeded the threshold.
+    return ((oldScore &lt; threshold) &amp;&amp; (newScore &gt;= threshold));
+    
+  </Source>
+</Rule>

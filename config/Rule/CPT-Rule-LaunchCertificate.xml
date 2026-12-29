@@ -1,0 +1,174 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-LaunchCertificate" type="Validation">
+  <Source>
+
+
+  import sailpoint.object.*;
+
+import sailpoint.api.*;
+
+import sailpoint.tools.GeneralException;
+
+import java.util.*;
+
+try {
+
+    Identity requestor = context.getObjectByName(Identity.class, "spadmin");
+
+    Identity identity = context.getObjectByName(Identity.class, identityName);
+
+    if (identity == null) {
+
+        log.error("Identity not found");
+
+        return "failed";
+
+    }
+
+    Identity certifier = identity.getManager();
+
+    //  Owner (use valid identity/workgroup)
+
+    Identity certGroupOwner = context.getObjectByName(Identity.class, "spadmin");
+
+    //  Template (VERY IMPORTANT → must exist in UI)
+
+    String templateName = "Mover";
+
+    CertificationDefinition template =
+
+        context.getObjectByName(CertificationDefinition.class, templateName);
+
+    if (template == null) {
+
+        log.error("Template not found: " + templateName);
+
+        return "failed";
+
+    }
+
+    CertificationDefinition definition =
+
+        (CertificationDefinition) template.derive(context);
+
+    String certName = "Mover Access Review - " + identityName;
+
+    //  Configure definition
+
+    definition.setNameTemplate(certName);
+
+    definition.setShortNameTemplate(certName);
+
+    definition.setName(certName + " [" + new Date() + "]");
+
+    definition.setCertifierName(certifier.getName());
+
+    definition.setCertificationOwner(certGroupOwner);
+
+    definition.setCertificationNameTemplate(certName);
+
+    definition.setOwner(certGroupOwner);
+
+    definition.setDescription("Access review for " + certifier.getName());
+ 
+
+
+    context.saveObject(definition);
+
+    context.commitTransaction();
+
+    log.error("Definition saved: " + definition.getId());
+ 
+
+
+    CertificationSchedule certSchedule =
+
+        new CertificationSchedule(context, requestor, definition);
+
+    certSchedule.setRunNow(true);
+
+    CertificationScheduler scheduler = new CertificationScheduler(context);
+
+    TaskSchedule taskSchedule =
+
+        scheduler.saveSchedule(certSchedule, false);
+
+    log.error("Certification triggered successfully");
+
+    return "success";
+
+} catch (Exception e) {
+
+    log.error("ERROR in certification rule", e);
+
+    throw new GeneralException(e);
+
+}
+ 
+sailpoint.object.Link;
+
+import java.util.List;
+
+import org.apache.log4j.Logger;
+ 
+Logger log = Logger.getLogger("rule.accountSelector.numericIdentity");
+ 
+Link selectedLink = null;
+ 
+log.debug("---- Account Selector Rule Started ----");
+ 
+if (links != null) {
+
+    log.debug("Total links: " + links.size());
+ 
+    for (Link link : links) {
+ 
+        String nativeId = link.getNativeIdentity();
+
+        log.debug("Evaluating nativeIdentity: " + nativeId);
+ 
+        if (nativeId != null &amp;&amp; nativeId.length() &gt; 0 &amp;&amp; Character.isDigit(nativeId.charAt(0))) {
+ 
+            log.debug("Numeric account found: " + nativeId);
+ 
+            if (selectedLink != null) {
+
+                log.debug("Multiple numeric accounts found → returning null");
+
+                return null;
+
+            }
+ 
+            selectedLink = link;
+
+        } else {
+
+            log.debug("Skipped (not numeric): " + nativeId);
+
+        }
+
+    }
+
+} else {
+
+    log.debug("Links list is null");
+
+}
+ 
+if (selectedLink != null) {
+
+    log.debug("Final selected account: " + selectedLink.getNativeIdentity());
+
+} else {
+
+    log.debug("No numeric account found");
+
+}
+ 
+log.debug("---- Account Selector Rule Ended ----");
+ 
+return selectedLink;
+ 
+  </Source>
+</Rule>

@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example SAP HR Custom Manager Model Rule" type="SAPHRManagerRule">
+  <Description>
+        Rule to aggregate the supervisor of the employee using custom code. Use this if there is a need to customize determining the supervisor of employees in SAP HR i.e. if the out-of-box supported OOSP and SS models are not in use in SAP-HR. The arguments "employeeID" and "position" can be used to determine the supervisor of the employee.
+    </Description>
+  <Signature returnType="String">
+    <Inputs>
+      <Argument name="destination">
+        <Description>A connected and ready to use com.sap.conn.jco.JCoDestination object that can be used to invoke SAP BAPIs using JCo Interface. Use it to call SAP BAPIs and Function Modules. This destination object is shared with the connector implementation and the connector controls the destination's lifecycle.</Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>The schema that represents the object.</Description>
+      </Argument>
+      <Argument name="connector">
+        <Description>The SAP connector object being used to communicate with SAP HR target system. The SAPHR Connector Class has many public utility methods which help in invoking SAP Function Modules and lookup SAP tables.</Description>
+      </Argument>
+      <Argument name="application">
+        <Description>The SAP application object being used to connect to the SAP system.</Description>
+      </Argument>
+      <Argument name="state">
+        <Description>A map object that can be used to store data during the iteration process.</Description>
+      </Argument>
+      <Argument name="employeeID">
+        <Description>Employee ID of the employee.</Description>
+      </Argument>
+      <Argument name="objectType">
+        <Description>Object type of the schema(i.e. account).</Description>
+      </Argument>
+      <Argument name="position">
+        <Description>Position ID of the employee.</Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="supervisor">
+        <Description>Supervisor ID of the employee.</Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+      
+      import java.util.*;
+      import com.sap.conn.jco.JCoDestination;
+      import com.sap.conn.jco.JCoException;
+      import com.sap.conn.jco.JCoFunction;
+      import com.sap.conn.jco.JCoTable;
+      String supervisor = null;
+      
+      //Either a custom BAPI or the HRP1001 table  can be used to determine the supervisor id of an employee
+      //For example,if there exists a remote function module ZGETSUPERVISORID which requires input as position id ,employee id to 
+      //determine the supervisor the below code can be used
+      //JCoFunction getDetail = connector.getFunction(destination, "ZGETSUPERVISORID");
+      //getDetail.getImportParameterList().setValue("POSITION", position); 
+      //getDetail.getImportParameterList().setValue("EMPLOYEEID", employeeID);
+      //executeFunction(destination, getDetail);
+      //Object supervisorId = getDetail.getExportParameterList().getValue("SUPERVISOR");
+      //supervisor = (String)supervisorId;
+      
+      return supervisor;      
+       
+    </Source>
+</Rule>

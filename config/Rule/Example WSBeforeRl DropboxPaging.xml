@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example WSBeforeRl DropboxPaging" type="WebServiceBeforeOperationRule">
+  <Description>
+    This rule is used by the  Web Services connector before performing any operation like testconnection,
+	aggregation etc.
+  </Description>
+  <Signature returnType="Object">
+    <Inputs>
+      <Argument name="log">
+        <Description>The log object associated with the SailPointContext.
+                </Description>
+      </Argument>
+      <Argument name="context">
+        <Description>A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+                </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>The application whose data file is being processed.</Description>
+      </Argument>
+      <Argument name="requestEndPoint">
+        <Description>The current request information contain header, body, context url, method type, response attribute map, 
+                successful response code
+                </Description>
+      </Argument>
+      <Argument name="oldResponseMap">
+        <Description>earlier response object </Description>
+      </Argument>
+      <Argument name="restClient">
+        <Description>REST Client Object</Description>
+      </Argument>
+      <Argument name="provisioningPlan">
+        <Description>provisioningPlan can be used to update the payload of the http request. Provisioning Plan has an account request which defines the operation to be performed on the account.
+                 An account request can contain multiple attributes requests and each attribute request represents an operation on a single account attribute.
+                </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="Endpoint or Updated Map which contains requestEndPoint and connectorStateMap">
+        <Description>Updated Endpoint or information Map which contains endpoint and connectorStateMap</Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+  
+  import com.google.gson.Gson;
+  import sailpoint.tools.Util;
+  
+  //In case of Dropbox V2, the 'cursor' returned from the previous team membership listing API is expected to be stored 
+  //in a map named 'transientValues' in the application by the Web Service After Rule.
+  //
+  //When the cursor value exists, the REST API url is modified to direct to the paging API and the cursor is sent 
+  //as part of the form data.
+  //
+  //Please note that the flag "hasMore" must be already from by the earlier reuqest's AFTER RULE as this field is MANDATORY 
+  //and acts as the deciding factor for aborting the pagination requests. If "hasMore" is not set or is set to FALSE, 
+  //the pagination request will be terminated.
+  
+  Map obj = (Map) application.getAttributeValue("transientValues");
+  if(null != obj) {
+    String cursor = obj.get("cursor");
+    if(Util.isNotNullOrEmpty(cursor)) {
+      Map postBodyMap = (Map) requestEndPoint.getBody();
+      postBodyMap.put("jsonBody", "{\"cursor\":\"" + cursor + "\"}");
+      requestEndPoint.setFullUrl(requestEndPoint.getFullUrl() + "/continue");
+    }
+  }
+  return requestEndPoint;
+  
+  </Source>
+</Rule>

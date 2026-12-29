@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp-test3" type="Validation">
+  <Source>
+
+import sailpoint.object.*;
+import java.util.*;
+  
+  QueryOptions qo = new QueryOptions();
+   qo.addFilter(Filter.eq("value", "E1"));
+   
+   List objects2 = context.getObjects(ManagedAttribute.class,qo);
+  
+ // return objects2;
+   
+   List  members=new ArrayList();
+   
+  
+for(ManagedAttribute ma : objects2) {
+  
+ // return ma.getMemberAttribute();
+	
+return ma.getAttributes();
+	
+	
+	   
+   }
+  
+  
+  return members;
+
+
+       
+
+  
+  
+  
+
+  </Source>
+</Rule>

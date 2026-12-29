@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Workflow Approval Owner Rule" type="Workflow">
+  <Description>
+    Workflow rules can be called in a variety of places within the workflow to
+    do a number of different things.  This one uses a WorkflowContext variable
+    called "identityName" to find the identity's manager and return the 
+    manager's name as the approval owner. 
+  </Description>
+  <Signature returnType="Object">
+    <Inputs>
+      <Argument name="wfcontext">
+        <Description>
+          The current WorkflowContext.
+        </Description>
+      </Argument>
+      <Argument name="handler">
+        <Description>
+          The workflow handler associated with the current WorkflowContext.
+        </Description>
+      </Argument>
+      <Argument name="workflow">
+        <Description>
+          The current Workflow definition.
+        </Description>
+      </Argument>
+      <Argument name="step">
+        <Description>
+          The current Step.
+        </Description>
+      </Argument>
+      <Argument name="approval">
+        <Description>
+          The current Approval.
+        </Description>
+      </Argument>
+      <Argument name="item">
+        <Description>
+          The WorkItem being processed.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="Object">
+        <Description>
+          The result of the workflow rule; dependent on the rule itself.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+      import sailpoint.object.Identity;
+
+      String approvalOwner = null;
+      Identity identity = context.getObjectByName(Identity.class, identityName);
+      if (identity != null) {
+          Identity mgr = identity.getManager();
+          if (mgr != null)
+              approvalOwner =  mgr.getDisplayableName();
+      }
+          
+      return approvalOwner;
+    
+  </Source>
+</Rule>

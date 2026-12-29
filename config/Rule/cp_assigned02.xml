@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_assigned02">
+  <Source>
+  
+
+
+
+  import sailpoint.object.IdentityEntitlement;
+  import sailpoint.api.Terminator;
+  import sailpoint.object.Filter;
+  import sailpoint.object.QueryOptions;
+
+
+  // Create QueryOptions object to build filter criteria
+  QueryOptions queryOptions = new QueryOptions();
+
+  // Add filter to fetch only disconnected entitlements from aggregation_state( sticky entitlments)
+  queryOptions.addFilter(Filter.eq("aggregationState", "Disconnected"));
+
+
+  // Create Terminator object for bulk deletion
+  Terminator term = new Terminator(context);
+
+  // Delete all IdentityEntitlement objects matching the filter
+  term.deleteObjects(IdentityEntitlement.class, queryOptions);
+
+
+  return "success";
+
+
+
+  </Source>
+</Rule>

@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Email Recipient Rule" type="EmailRecipient">
+  <Description>
+      This rule is used to select an identity or a list of identities who will receive email.
+      In this case the manager of work item owner is selected to be notified.
+  </Description>
+  <Signature returnType="String or List of Strings">
+    <Inputs>
+      <Argument name="item">
+        <Description>
+          The sailpoint.object.Notifiable Interface for objects that can be reminded, escalated, and expired. 
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="identity name or names">
+        <Description>
+        You can return an identity name or a list of identity names.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+
+    return item.getOwner().getManager().getName();
+
+    
+  </Source>
+</Rule>

@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_test_provisioning">
+  <Source>
+  
+import sailpoint.object.AbstractChangeEvent;
+import sailpoint.api.SailPointContext;
+import sailpoint.object.Identity;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.api.Provisioner;
+
+  import sailpoint.object.ProvisioningProject;
+
+String name = "EMP_5004";
+
+Identity new_Ide = context.getObjectByName(Identity.class, name);
+
+
+ProvisioningPlan provisioningPlan = new ProvisioningPlan();
+provisioningPlan.setIdentity(new_Ide);
+
+AccountRequest acctReq = new AccountRequest();
+acctReq.setOperation(AccountRequest.Operation.Modify);
+acctReq.setApplication("Test Application");
+acctReq.setNativeIdentity("pnasPGE_ept");
+
+acctReq.add(new AttributeRequest(
+        "groups",
+        ProvisioningPlan.Operation.Add,
+        "TestApp2_PGE"
+));
+
+provisioningPlan.add(acctReq);
+
+Provisioner provisioner = new Provisioner(context);
+ // return provisioningPlan.toXml();
+ ProvisioningProject project = provisioner.compile(provisioningPlan);
+  provisioner.execute(project);
+  
+  return project.toXml();
+
+
+
+
+
+  </Source>
+</Rule>

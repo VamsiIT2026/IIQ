@@ -1,0 +1,220 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-IdentityWareHouse" type="Validation">
+  <Source>
+
+
+  import java.sql.Connection;
+  import sailpoint.object.*;
+  import java.sql.DriverManager;
+  import java.sql.PreparedStatement;
+  import java.sql.SQLException;
+  import sailpoint.object.ProvisioningResult;import sailpoint.api.IdentityService;
+  import sailpoint.tools.Util;
+  import java.util.*;
+  import java.text.SimpleDateFormat;
+   import java.io.File;
+
+  import java.util.ArrayList;
+import java.util.List;
+ 
+import sailpoint.api.Provisioner;
+import sailpoint.object.Identity;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+
+  
+     QueryOptions query= new QueryOptions();
+  
+  query.addFilter(Filter.eq("action","identityLifecycleEvent"));
+  query.addFilter(Filter.eq("target","Identity:EMP_2345"));
+  
+  List ae1=context.getObjects(AuditEvent.class,query);
+
+return ae1;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  String encryptedPassword = "1:ACP:8pLo7qmg0nzSBAdMh+KjGlxMw38r4L1u9+f8yCpvMZw=";
+String plainPassword = context.decrypt(encryptedPassword);
+
+return plainPassword;
+  
+  
+   Identity ide =context.getObjectByName(Identity.class,"EMP_5000");
+   Application app =context.getObjectByName(Application.class,"EPT");
+  
+  return ide.getLink(app);
+  	
+
+  
+   QueryOptions query= new QueryOptions();
+  
+  query.addFilter(Filter.eq("identity",ide));
+  query.addFilter(Filter.ne("name","assignedRoles"));
+   query.addFilter(Filter.ne("name","detectedRoles"));
+  
+   List isc=  context.getObjects(IdentityEntitlement.class ,query);
+                  
+                  return isc;
+  
+  // get assigned roles 
+  
+// List Bundles= identity.getAssignedRoles();
+  
+  
+  
+  
+  
+    
+  //create identity using plan
+ 
+//List subType = new ArrayList();
+//subType.add("MTM");
+ 
+// Create new identity object
+Identity newIdentity = new Identity();
+newIdentity.setName("OG");   // must match native identity + name attribute
+ 
+// Create provisioning plan
+ProvisioningPlan plan = new ProvisioningPlan();
+plan.setIdentity(newIdentity);
+ 
+// Create account request
+AccountRequest accReq = new AccountRequest();
+accReq.setOperation(AccountRequest.Operation.Create);
+accReq.setApplication(ProvisioningPlan.APP_IIQ);
+//accReq.setNativeIdentity("Dragon");
+ 
+// Add account request to plan
+
+ 
+// Add attributes
+accReq.add(new AttributeRequest(
+    "name",
+    ProvisioningPlan.Operation.Set,
+    "OG"
+));
+ 
+accReq.add(new AttributeRequest(
+    "firstname",
+    ProvisioningPlan.Operation.Set,
+    "TestPP"
+));
+ 
+accReq.add(new AttributeRequest(
+    "lastname",
+    ProvisioningPlan.Operation.Set,
+    "TestLastPP"
+));
+ 
+
+ 
+
+  plan.add(accReq);
+ return plan.toXml();
+// Execute provisioning
+Provisioner provisioner = new Provisioner(context);
+provisioner.execute(plan);
+ 
+return "Identity Created Successfully";
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  //get Preferences
+  
+   Identity ides =context.getObjectByName(Identity.class,"EMP_5000");
+  
+  Object obj=ides.getPreference("forward");
+  
+  return  obj.toString();
+  
+  
+  
+  
+  
+  //set prefernces
+  
+  Identity ide =context.getObjectByName(Identity.class,"EMP_5000");
+  Map newMap=new HashMap();
+  newMap.put("forward","spadmin");
+   newMap.put("forwardStartDate",new Date());
+ 
+   newMap.put("forwardEndDate","spadmin");
+  
+  ide.setPreferences(newMap);
+  
+ context.saveObject(ide);
+context.commitTransaction();
+ 
+return "Forwarding set successfully";
+
+  
+  
+  
+    
+  //PolicyViolation
+  
+  Identity ide =context.getObjectByName(Identity.class,"spadmin");
+  
+   QueryOptions query= new QueryOptions();
+  
+  query.addFilter(Filter.eq("identity_id",ide));
+ 
+  List  policy =context.getObjects(PolicyViolation.class,query);
+  return  policy;
+  
+  
+  
+  //IdentityHistoryItem
+  
+  Identity ide =context.getObjectByName(Identity.class,"EMP_5000");
+  
+   QueryOptions query= new QueryOptions();
+  
+  query.addFilter(Filter.eq("identity",ide));
+  
+   IdentityHistoryItem isc=  context.getObject(IdentityHistoryItem.class ,query);
+                  
+                  return isc.toXml();
+  
+  
+  
+  
+  
+  
+  //identitysnapshot
+  
+  QueryOptions query= new QueryOptions();
+  
+  query.addFilter(Filter.eq("identityName","EMP_5000"));
+                  
+         IdentitySnapshot isc=  context.getObject(IdentitySnapshot.class ,query);
+                  
+                  return isc.toXml();
+  
+  
+
+  
+  </Source>
+</Rule>

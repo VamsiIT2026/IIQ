@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Custom PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Custom name="FDOT-Custom">
+  <Attributes>
+    <Map>
+      <entry key="Districts">
+        <value>
+          <List>
+            <String>E1</String>
+            <String>E2</String>
+          </List>
+        </value>
+      </entry>
+    </Map>
+  </Attributes>
+</Custom>

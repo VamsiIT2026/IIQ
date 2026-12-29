@@ -1,0 +1,139 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_test_account_disable" type="JDBCOperationProvisioning">
+  <Description>This rule is used by the JDBC connector to do provisioning of the data .</Description>
+  <Signature returnType="ProvisioningResult">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>The application whose data file is being processed.</Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>The Schema currently in use.</Description>
+      </Argument>
+      <Argument name="connection">
+        <Description>A connection object to connect to database.</Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>The ProvisioningPlan created against the JDBC application.</Description>
+      </Argument>
+      <Argument name="request">
+        <Description>The ProvisioningRequest created against the JDBC application.</Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>A Provisioning Result object is desirable to return the status.IT can be a new object or part of  Provisioning Plan</Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+import sailpoint.object.ProvisioningResult;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+
+ProvisioningResult result = new ProvisioningResult();
+PreparedStatement ps = null;
+
+log.info("========== JDBC PROVISION RULE START ==========");
+log.info("Application Name      : " + application.getName());
+log.info("Provisioning Plan XML : " + (plan != null ? plan.toXml() : "NULL"));
+
+try {
+
+    // Safety check
+    if (plan == null || plan.getAccountRequests() == null || plan.getAccountRequests().isEmpty()) {
+        log.warn("No AccountRequests found in provisioning plan.");
+        result.setStatus(ProvisioningResult.STATUS_COMMITTED);
+        plan.setResult(result);
+        return result;
+    }
+
+    log.info("Total AccountRequests received: " + plan.getAccountRequests().size());
+
+    // Loop through all AccountRequests
+    for (int i = 0; i &lt; plan.getAccountRequests().size(); i++) {
+
+        AccountRequest acctReq = (AccountRequest) plan.getAccountRequests().get(i);
+
+        log.info("--------------------------------------------------");
+        log.info("Processing AccountRequest");
+        log.info("Application (Request) : " + acctReq.getApplication());
+        log.info("Operation             : " + acctReq.getOperation());
+        log.info("Native Identity       : " + acctReq.getNativeIdentity());
+
+        // Skip if request not for this application
+        if (!application.getName().equalsIgnoreCase(acctReq.getApplication())) {
+            log.info("Skipping request - does not belong to this application.");
+            continue;
+        }
+
+        String accountId = acctReq.getNativeIdentity();
+
+        if (accountId == null) {
+            log.warn("AccountRequest skipped - nativeIdentity is NULL");
+            continue;
+        }
+       
+
+        log.info("Status value to update : " + statusValue);
+        log.info("Updating accounts table for account_id: " + accountId);
+
+        ps = connection.prepareStatement(
+            "UPDATE accounts SET status = ? WHERE account_id = ?"
+        );
+        ps.setString(1, "inactive");
+        ps.setString(2, accountId);
+
+        int rowsAccount = ps.executeUpdate();
+        log.info("Accounts table updated successfully. Rows affected: " + rowsAccount);
+
+        ps.close();
+        ps = null;
+
+        // Mark this AccountRequest successful
+        result.setStatus(ProvisioningResult.STATUS_COMMITTED);
+        acctReq.setResult(result);
+
+        log.info("AccountRequest processed successfully for account_id: " + accountId);
+    }
+
+    plan.setResult(result);
+    log.info("Provisioning plan executed successfully.");
+    log.info("Final Plan Result XML: " + plan.getResult().toXml());
+
+} catch (Exception e) {
+
+    log.error("JDBC Provisioning FAILED for application: " + application.getName(), e);
+    result.addError(e);
+    result.setStatus(ProvisioningResult.STATUS_FAILED);
+    plan.setResult(result);
+
+} finally {
+
+    try {
+        if (ps != null) {
+            ps.close();
+            log.debug("PreparedStatement closed successfully.");
+        }
+    } catch (SQLException e) {
+        log.error("Error while closing PreparedStatement", e);
+    }
+}
+
+log.info("========== JDBC PROVISION RULE END ==========");
+
+return result;</Source>
+</Rule>

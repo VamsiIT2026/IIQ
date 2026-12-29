@@ -1,0 +1,204 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Post Joiner Rule - Create PAM Container" type="PostLifecycle">
+  <Description>
+        This is an example of how to create a PAM container
+    </Description>
+  <Source>
+    
+    import java.util.HashMap;
+    import java.util.Map;
+    import sailpoint.api.Workflower;
+    import sailpoint.api.WorkflowSession;
+    import sailpoint.object.Attributes;
+    import sailpoint.object.Identity;
+    import sailpoint.object.ProvisioningPlan;
+    import sailpoint.object.ProvisioningPlan.AttributeRequest;
+    import sailpoint.object.Source;
+    import sailpoint.object.WorkflowLaunch;
+    import java.util.ArrayList;
+    import java.util.List;
+    import java.util.Set;
+    import sailpoint.api.TaskManager;
+    import sailpoint.object.Target;
+    import sailpoint.object.RapidSetupConfigUtils;
+    import sailpoint.tools.GeneralException;
+    import sailpoint.object.Application;
+    import org.apache.log4j.Logger;
+
+    /*
+     * This is an example of how to create a PAM container and add identity to container
+     * from a post lifecycle rule.
+     * Params passed into the rule are:
+     *    identityName - String - name of the identity that added by jointer process
+     *    requestType - String - type of the request (for example, joiner, mover or leaver)
+     *    project - ProvisioningProject - ProvisioningProject for for this request (may be null
+     *              if no provisioning plans were run immediately)
+     */
+
+
+    /**
+     * Convenience method to create new provisioning plan for container
+     * @param pamAppName - The PAM App
+     * @param containerDisplayName - The Container display name
+     * @param containerName - The container name
+     */
+    private ProvisioningPlan createContainerPlan(String pamAppName, String containerDisplayName, String containerName) {
+        log.debug("Starting createContainerPlan for " + containerName);
+        Map attributeMap = new HashMap();
+
+        // iiq container attributes
+        attributeMap.put("application", pamAppName);
+        attributeMap.put("sysDisplayName", containerDisplayName);
+
+        // PAM container attributes
+        attributeMap.put("name", identityName + "Container");
+        attributeMap.put("displayName", containerDisplayName);
+        if (containerOwner != null &amp;&amp; !containerOwner.equals("")) {
+          Identity owner = null;
+          try {
+            owner = context.getObjectByName(Identity.class, containerOwner);
+          } catch (GeneralException e) {
+            log.error("Error adding the container owner", e);
+          }
+          if (owner != null) {
+            attributeMap.put("sysOwner", owner.getId());
+            attributeMap.put("owner.value", containerOwner);
+            log.debug("Identity "+ containerOwner + " was added as container owner.");
+          }
+        }
+
+        //object request for the new container
+        ProvisioningPlan.ObjectRequest objectRequest = new ProvisioningPlan.ObjectRequest();
+        objectRequest.setApplication(pamAppName);
+        objectRequest.setType("Container");
+        objectRequest.setOp(ProvisioningPlan.ObjectOperation.Create);
+
+        List attributeRequests = new ArrayList();
+        Set keySet = attributeMap.keySet();
+        for (Object objectKey : keySet) {
+            String key = (String)objectKey;
+            attributeRequests.add(new ProvisioningPlan.AttributeRequest(key, ProvisioningPlan.Operation.Set, attributeMap.get(key)));
+        }
+
+        objectRequest.addAll(attributeRequests);
+        ProvisioningPlan containerPLan = new ProvisioningPlan();
+        containerPLan.setSource(Source.RapidSetup);
+        containerPLan.addRequester(launcher);
+        containerPLan.addRequest(objectRequest);
+
+        log.debug("Finishing createContainerPlan for " + containerName);
+
+        return containerPLan;
+    }
+
+    /**
+     * Convenience method to launch the container creation workflow
+     * @param plan
+     * @param workflowName
+     * @param pamAppName
+     * @param caseName
+     */
+    private void launchContainerWorkflow(ProvisioningPlan plan, String workflowName, String pamAppName, String caseName) {
+        log.debug("Starting launchContainerWorkflow " + workflowName);
+
+        WorkflowLaunch wfl = new WorkflowLaunch();
+        wfl.setSessionOwner(launcherName);
+        wfl.setWorkflowRef(workflowName);
+        wfl.setCaseName(caseName);
+
+        Attributes vars = new Attributes();
+        vars.put("plan", plan);
+        vars.put("applicationName", pamAppName);
+        vars.put("pamContainersToAggregate", containerDisplayName);
+        if (generateApprovals) {
+          vars.put("approver", approver);
+        }
+
+        wfl.setVariables(vars);
+        // launch a session
+        Workflower wf = new Workflower(context);
+        try {
+          WorkflowSession session = wf.launchSession(wfl);
+          if (generateApprovals) {
+            log.debug("An approval was generated for "+ approver);
+          } else {
+            containerCreated = true;
+            log.debug("Container "+ containerName + " was created.");
+          }
+        } catch(GeneralException e) {
+          log.error("Error when creating a container", e);
+        }
+
+        log.debug("Finishing launchContainerWorkflow " + workflowName);
+    }
+
+    /**
+     * Convenience method to launch a task
+     * @param taskName
+     * @param taskAttr
+     */
+    private void runTask(String taskName, Attributes taskAttr) {
+        log.debug("Starting task " + taskName);
+
+        TaskManager tm = new TaskManager(context);
+        tm.setLauncher(launcherName);
+        tm.runSync(taskName, taskAttr);
+
+        log.debug("Finishing task " + taskName);
+    }
+
+    private void runTaskPAMDemodataTargetAggregation(String taskName) {
+        Attributes taskAttr = new Attributes();
+        taskAttr.put("targetSource", "PAMTargetSource");
+        taskAttr.put("taskCompletionEmailNotify", "Disabled");
+        taskAttr.put("TaskDefinition.runLengthAverage", "24");
+        runTask(taskName, taskAttr);
+    }
+
+    private void createContainer() {
+        ProvisioningPlan containerPlan = createContainerPlan(pamAppName, containerDisplayName, containerName);
+        String workflowName = "Entitlement Update";
+        String caseName = "Create PAM Container " + containerDisplayName;
+
+        launchContainerWorkflow(containerPlan, workflowName, pamAppName, caseName);
+
+        //we need to run the following task to reflect the new container to
+        //IIQ PAM Console aka "Privileged Account Management" otherwise
+        //we can run into issues when loading a Target aka "Container"
+        runTaskPAMDemodataTargetAggregation("PAMDemodataTargetAggregation");
+    }
+
+    Logger log = Logger.getLogger("sailpoint.rapidsetup");
+
+    log.debug("new identity joined: " + identityName);
+
+    // the next two lines set the application name, and the name of the container to create.
+    String pamAppName = "PAM Demodata";
+    String containerDisplayName = "Container for " + identityName;
+    String containerName = identityName + "Container";
+
+    //we are pulling the Business Process Requestor from Rapidsetup
+    String launcherName = RapidSetupConfigUtils.getString("workflow,requester");
+    Identity launcher = context.getObject(Identity.class, launcherName);
+
+    //containerOwner : it is used to add an owner to the new container.
+    //You have to specify a valid user name, otherwise no owner will be added.
+    String containerOwner = "Alice.Ford";
+
+    //we can create an approval for the creation of the container only if Rapidsetup
+    //approvals are turn on.
+    //if launcher and approver are the same, approvals are not generated.
+    String approver = "James.Smith";
+    boolean generateApprovals = RapidSetupConfigUtils.shouldGenerateApprovals("joiner");
+
+    //flag to know if the container was created
+    boolean containerCreated = false;
+
+    //let's call the method to create the container
+    createContainer();
+
+    System.out.println("Happy coding!!!!!");
+    
+  </Source>
+</Rule>

@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_sent_email_succ_for _ent_add" type="JDBCOperationProvisioning">
+  <Description>An IdentityIQ server-side rule that is executed after the connector's provisioning method is called. This gives the customer the ability to customize or react to anything in the ProvisioningPlan AFTER it has been sent out to the specific applications. 
+
+This rule will be called for any application found in a plan that also has a configured 'afterProvisioningRule' configured.</Description>
+  <Signature returnType="ProvisioningResult">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>The application whose data file is being processed.</Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>The Schema currently in use.</Description>
+      </Argument>
+      <Argument name="connection">
+        <Description>A connection object to connect to database.</Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>The ProvisioningPlan created against the JDBC application.</Description>
+      </Argument>
+      <Argument name="request">
+        <Description>The ProvisioningRequest created against the JDBC application.</Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>A Provisioning Result object is desirable to return the status.IT can be a new object or part of  Provisioning Plan</Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import sailpoint.object.*;
+import sailpoint.api.*;
+import java.util.*;
+
+// Get provisioning result status
+String provisioningStatus = null;
+
+if (result != null) {
+    provisioningStatus = result.getStatus();
+
+   log.debu
+}
+
+// Load Email Template
+EmailTemplate emailTemplate = context.getObjectByName(
+        EmailTemplate.class,
+        "cp_Custom_email_not_for_web"
+);
+
+// Check required objects
+if (emailTemplate != null &amp;&amp; identity != null &amp;&amp; identity.getEmail() != null) {
+
+    Map&lt;String, Object&gt; args = new HashMap&lt;String, Object&gt;();
+
+    // Check provisioning result
+    if ("SUCCESS".equalsIgnoreCase(provisioningStatus) ||
+        "COMMITTED".equalsIgnoreCase(provisioningStatus)) {
+
+        args.put("customMessage", "Entitlement added successfully.");
+    } 
+    else {
+
+        args.put("customMessage", "Entitlement provisioning failed.");
+    }
+
+    args.put("result", provisioningStatus);
+
+    // Prepare Email Options
+    EmailOptions options = new EmailOptions();
+    options.setTo(identity.getEmail());
+    options.setVariables(args);
+
+    // Send Email
+    context.sendEmailNotification(emailTemplate, options);
+
+    log.debug("Custom email triggered successfully ");
+}
+else {
+
+    log.debug("Custom email NOT triggered. Template or identity email missing.");
+}</Source>
+</Rule>

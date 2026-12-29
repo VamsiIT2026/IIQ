@@ -1,0 +1,183 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Targeted Certification Primary Certifier" type="Certifier">
+  <Description>
+      A rule used to assign certifiers to entities in a Targeted certification.
+      In this example, we check if the identity referenced by the entity
+      is privileged, in which case we send to a workgroup named "PrivelegedAdminWorkgroup". If not
+      privileged, send the manager if exists, lastly fallback to spadmin.
+    </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="context" type="SailPointContext">
+        <Description>
+            A sailpoint.api.SailPointContext object that can be used to query
+            the system or execute other SailPointContext services.
+          </Description>
+      </Argument>
+      <Argument name="certification">
+        <Description>
+            The root sailpoint.object.Certification being created.
+            At the point this rule is run, there wont be any entities or items in this certtification yet,
+            it is a stub that is used for various things while we are partitioning work to construct entities and
+            assign them to other certifications in the campaign.
+          </Description>
+      </Argument>
+      <Argument name="definition">
+        <Description>
+            The sailpoint.object.CertificationDefinition for the certification.
+          </Description>
+      </Argument>
+      <Argument name="entity">
+        <Description>
+            The sailpoint.object.CertificationEntity to assign a certifier to
+          </Description>
+      </Argument>
+      <Argument name="state">
+        <Description>
+            A map object that can be used to store data during the iteration process.
+          </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="certifiers">
+        <Description>
+            A String or List&lt;String&gt;
+            When returning strings, the string must be the name
+            of an Identity.  A single string is for a single certifier, or a List of Strings can be multiple certifiers.
+          </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    import sailpoint.object.Identity;
+import sailpoint.object.Application;
+import sailpoint.object.CertificationItem;
+import sailpoint.object.CertificationEntity;
+import sailpoint.object.ManagedAttribute;
+import sailpoint.object.QueryOptions;
+import sailpoint.object.Filter;
+import sailpoint.object.Attributes;
+
+import java.util.Map;
+import java.util.HashMap;
+import java.util.List;
+import java.util.ArrayList;
+
+log.debug("===== START Custom Certifier Rule =====");
+
+log.debug("certification obj is = " + (certification != null ? certification.toXml() : "NULL"));
+log.debug("entity obj is = " + (entity != null ? entity.toXml() : "NULL"));
+log.debug("certifiers obj is = " + certifiers);
+
+Identity owner = null;
+Application app = null;
+
+  
+  List items = entity.getItems();
+   
+   
+   for(CertificationItem it:items) {
+	   
+	   
+	   log.debug("application list is = "+it.getApplicationNames());
+	   
+	   String identityName = entity.getIdentity();
+String application = it.getApplicationNames().get(0);
+String value= it.getExceptionAttributeValue();
+
+log.debug("identityName = " + identityName);
+log.debug("application name from entity = " + application);
+log.debug("entitlement value from attributes2 = " + value);
+
+/* ================= APPLICATION FETCH ================= */
+if (application != null) {
+    log.debug("Application is NOT NULL, fetching Application object");
+    app = context.getObjectByName(Application.class, application);
+    log.debug("Application object fetched = " + app);
+} else {
+    log.debug("Application is NULL, skipping fetch");
+}
+
+/* ================= MANAGED ATTRIBUTE LOOKUP ================= */
+if (value != null) {
+
+    log.debug("Value is NOT NULL, preparing QueryOptions");
+
+    QueryOptions queryOptions = new QueryOptions();
+    log.debug("QueryOptions object created");
+
+    queryOptions.addFilter(Filter.eq("value", value));
+    log.debug("Filter added: value = " + value);
+
+    queryOptions.addFilter(Filter.eq("application", app));
+    log.debug("Filter added: application = " + app);
+
+    log.debug("Executing ManagedAttribute search");
+
+    List managedAttributes = context.getObjects(ManagedAttribute.class, queryOptions);
+    log.debug("ManagedAttributes fetched = " + managedAttributes);
+
+    if (managedAttributes != null) {
+        log.debug("ManagedAttributes list is NOT NULL, size = " + managedAttributes.size());
+
+        for (ManagedAttribute ma : managedAttributes) {
+            log.debug("Processing ManagedAttribute = " + ma);
+            owner = ma.getOwner();
+            log.debug("Owner from ManagedAttribute = " + owner);
+        }
+    } else {
+        log.debug("ManagedAttributes list is NULL");
+    }
+
+} else {
+    log.debug("Value is NULL, skipping ManagedAttribute lookup");
+}
+
+/* ================= CERTIFIER LOGIC ================= */
+if (owner != null) {
+
+    log.debug("Owner is NOT NULL = " + owner.getName());
+
+    if (identityName.equalsIgnoreCase(owner.getName())) {
+
+        log.debug("Identity matches owner, fetching manager");
+
+        Identity ide = context.getObjectByName(Identity.class, identityName);
+        log.debug("Identity object fetched = " + ide);
+
+        Identity manager = ide.getManager();
+        log.debug("Manager fetched = " + manager);
+
+        if (manager != null) {
+            certifiers = manager.getName();
+            log.debug("Certifier set to manager = " + certifiers);
+        } else {
+            log.debug("Manager is NULL, certifier not changed");
+        }
+
+    } else {
+
+        log.debug("Identity does NOT match owner, assigning owner as certifier");
+        certifiers = owner.getName();
+        log.debug("Certifier set to owner = " + certifiers);
+    }
+
+} else {
+    log.debug("Owner is NULL, skipping certifier assignment");
+}
+	   
+	   
+	   
+   }
+
+  
+  return  certifiers;
+
+log.debug("Final certifiers value = " + certifiers);
+log.debug("===== END Custom Certifier Rule =====");
+  
+  
+  
+    </Source>
+</Rule>

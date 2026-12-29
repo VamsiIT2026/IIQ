@@ -1,0 +1,127 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="JDBC Create Provision Rule" type="JDBCOperationProvisioning">
+  <Description>An example Provisioning rule for the JDBC Connector that creates the Account(s) in the database.</Description>
+  <Signature returnType="ProvisioningResult">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>The application whose data file is being processed.</Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>The Schema currently in use.</Description>
+      </Argument>
+      <Argument name="connection">
+        <Description>A connection object to connect to database.</Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>The ProvisioningPlan created against the JDBC application.</Description>
+      </Argument>
+      <Argument name="request">
+        <Description>The ProvisioningRequest created against the JDBC application.</Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>A Provisioning Result object is desirable to return the status.IT can be a new object or part of  Provisioning Plan</Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import java.util.*;
+import java.sql.Statement;
+import org.apache.log4j.Logger;
+import sailpoint.object.ProvisioningResult;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+
+Logger log = Logger.getLogger("com.aci.Entitlement.testing");
+
+ProvisioningResult provResult = new ProvisioningResult();
+
+List&lt;AccountRequest&gt; accounts = plan.getAccountRequests();
+
+log.debug("Provisioning Plan XML:\n" + plan.toXml());
+
+if (accounts != null &amp;&amp; !accounts.isEmpty()) {
+
+    for (AccountRequest temp : accounts) {
+
+        String accountId = temp.getNativeIdentity();
+        AccountRequest.Operation op = temp.getOperation();
+
+        log.debug("Account ID: " + accountId);
+        log.debug("Account Operation: " + op);
+
+        List&lt;AttributeRequest&gt; attReqList = temp.getAttributeRequests();
+        if (attReqList == null) continue;
+
+        for (AttributeRequest ar : attReqList) {
+
+            String attributeName = ar.getName();
+            Object value = ar.getValue();
+
+            log.debug("Attribute Name: " + attributeName);
+            log.debug("Attribute Value: " + value);
+
+            Statement stmt = null;
+
+            try {
+
+                stmt = connection.createStatement();
+
+                //  IF OPERATION IS CREATE → INSERT
+                if (AccountRequest.Operation.Add.equals(op)) {
+
+                    String query =
+                        "INSERT INTO account_entitlements (account_id, entitlementname) " +
+                        "VALUES ('" + accountId + "', '" + value + "')";
+
+                    log.debug("Executing INSERT SQL: " + query);
+                    stmt.executeUpdate(query);
+
+                    provResult.setStatus(ProvisioningResult.STATUS_COMMITTED);
+                    log.debug("Provisioning INSERT successful");
+
+                }
+
+                //  IF OPERATION IS DELETE → DELETE
+                else if (AccountRequest.Operation.Delete.equals(op)) {
+
+                    String query =
+                        "DELETE FROM account_entitlements " +
+                        "WHERE account_id='" + accountId + "' AND entitlementname='" + value + "'";
+
+                    log.debug("Executing DELETE SQL: " + query);
+                    stmt.executeUpdate(query);
+
+                    provResult.setStatus(ProvisioningResult.STATUS_COMMITTED);
+                    log.debug("Provisioning DELETE successful");
+
+                }
+
+            } catch (Exception e) {
+
+                log.error("Error during provisioning", e);
+                provResult.setStatus(ProvisioningResult.STATUS_FAILED);
+
+            } finally {
+
+                if (stmt != null) {
+                    try { stmt.close(); } catch (Exception e) {}
+                }
+            }
+        }
+    }
+}
+
+return provResult;</Source>
+</Rule>

@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp-get-ents-from-bundles" type="Validation">
+  <Source>
+
+
+  import java.sql.Connection;
+  import sailpoint.object.*;
+  import java.sql.DriverManager;
+  import java.sql.PreparedStatement;
+  import java.sql.SQLException;
+  import sailpoint.object.ProvisioningResult;
+
+  import sailpoint.object.Filter.LeafFilter;
+  
+Bundle itrole = context.getObjectByName(Bundle.class, "cpt_git_service");
+  List data= new ArrayList();
+  log.debug("rule started");
+  log.debug("it role is = "+itrole.toXml());
+   List profiles = itrole.getProfiles();
+   for(Profile profile :profiles) {
+    	  List constraints = profile.getConstraints();
+    	  for(Filter f:constraints) {
+           if(f instanceof LeafFilter) {
+             log.debug("it is a leaf filter123 = "+ ((LeafFilter) f).getValue());
+            data.add(((LeafFilter) f).getValue());
+           }else{
+             log.debug(" not a  leaf filter ");
+           }
+
+          log.debug("filter role is = "+ f.getExpression());
+    	  }
+
+      }
+
+  return data;
+  
+  
+  
+
+  </Source>
+</Rule>

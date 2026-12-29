@@ -1,0 +1,122 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Sign Off on End Phase" type="CertificationPhaseChange">
+  <Description>
+   When end phase is reached it marks all incomplete items as revoked and signs off on the cer.
+  </Description>
+  <Signature returnType="void">
+    <Inputs>
+      <Argument name="certification">
+        <Description>
+          The sailpoint.object.Certification being certified.
+        </Description>
+      </Argument>
+      <Argument name="certificationItem">
+        <Description>
+          The sailpoint.object.CertificationItem that is being certified.
+        </Description>
+      </Argument>
+      <Argument name="previousPhase">
+        <Description>
+          Certification.Phase (may be null) that is the previous phase.
+        </Description>
+      </Argument>
+      <Argument name="nextPhase">
+        <Description>
+          Certification.Phase (may be null) that is the next phase.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    
+import sailpoint.object.Certification;
+import sailpoint.object.CertificationAction;
+import sailpoint.object.CertificationEntity;
+import sailpoint.object.CertificationItem;
+import sailpoint.api.SailPointContext;
+import sailpoint.api.Certificationer;
+import sailpoint.api.certification.RemediationManager;
+import sailpoint.tools.GeneralException;
+import sailpoint.tools.Message;
+import sailpoint.tools.Util;
+
+
+    private void rejectUnfinished(CertificationItem certificationItem)
+        throws GeneralException {
+
+        List children = certificationItem.getItems();
+        if (Util.isEmpty(children)) {
+            // a leaf item, must have a status, but only approve if there
+            // is not already a decision.
+            if ((null == certificationItem.getAction()) || (null == certificationItem.getAction().getStatus())) {
+                RemediationManager remedMgr = new RemediationManager(this.context);
+
+                RemediationManager.ProvisioningPlanSummary planSummary = remedMgr.calculateRemediation(certificationItem,
+                        CertificationAction.Status.Remediated);
+
+                CertificationAction.RemediationAction remediationAction = planSummary != null ?
+                        planSummary.getAction() : null;
+
+                certificationItem.remediate(context, null, null, remediationAction, null, null, null, null, null);
+            }
+        }
+        else {
+            // a parent item, does not need a status
+            List childItems = certificationItem.getItems();
+
+            if (childItems != null) {
+                for (int i=0; i&lt;childItems.size(); ++i) {
+                    CertificationItem childItem = (CertificationItem) children.get(i);
+                    rejectUnfinished(childItem);
+                }
+            }
+        }
+    }
+
+    private void showErrorsIfExists(List errors) {
+        if (!Util.isEmpty(errors)) {
+            Iterator errorsIterator = errors.iterator();
+            while (errorsIterator.hasNext()) {
+                Message error = (Message) errorsIterator.next();
+                System.out.println(error.getLocalizedMessage());
+            }
+        }
+    }
+
+    private Certification refreshCert(SailPointContext context, Certificationer certificationer, Certification certification)
+        throws GeneralException {
+
+        List messages = certificationer.refresh(certification);
+        showErrorsIfExists(messages);
+
+        return context.getObjectById(Certification.class, certification.getId());
+    }
+
+
+
+    List entities = certification.getEntities();
+    if (entities != null) {
+        Iterator entitiesIterator = entities.iterator();
+        while (entitiesIterator.hasNext()) {
+            CertificationEntity entity = (CertificationEntity) entitiesIterator.next();
+            List items = entity.getItems();
+            if (items != null) {
+                Iterator itemsIterator = items.iterator();
+                while(itemsIterator.hasNext()) {
+                    CertificationItem childItem = (CertificationItem) itemsIterator.next();
+                    rejectUnfinished(childItem);
+                }
+            }
+        }
+    }
+
+        Certificationer certificationer = new Certificationer(context);
+        certification = refreshCert(context, certificationer, certification);
+
+        List errors = certificationer.sign(certification, null);
+        showErrorsIfExists(errors);
+
+    
+  </Source>
+</Rule>

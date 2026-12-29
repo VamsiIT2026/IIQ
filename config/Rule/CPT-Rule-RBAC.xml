@@ -1,0 +1,114 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-RBAC" type="Validation">
+  <Source>
+
+
+  import java.sql.Connection;
+  import sailpoint.object.*;
+  import java.sql.DriverManager;
+  import java.sql.PreparedStatement;
+  import java.sql.SQLException;
+  import sailpoint.object.ProvisioningResult;import sailpoint.api.IdentityService;
+  import sailpoint.tools.Util;
+  import java.util.*;
+  import java.text.SimpleDateFormat;
+   import java.io.File;
+
+  import java.util.ArrayList;
+import java.util.List;
+ 
+import sailpoint.api.Provisioner;
+import sailpoint.object.Identity;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+  //Git-Bui
+  
+  
+   Bundle bus1=context.getObjectByName(Bundle.class,"CP-Test-Bus1");
+  QueryOptions query=new QueryOptions();
+  query.addFilter(Filter.eq("links.application.name","ARCOS"));
+  query.addFilter(Filter.eq("links.iiqDisabled",false));
+  query.addFilter(Filter.ne("assignedRoles.id",bus1.getId()));
+  
+         
+                  
+   List identites=context.getObjects(Identity.class,query);    
+                  
+   return identites;
+                  
+  
+ Bundle bundle= context.getObjectByName(Bundle.class, "Test IT Role2");
+  Bundle itRole= context.getObjectByName(Bundle.class, "ARCOS-IT");
+  List setOfItRoles=new ArrayList();
+  setOfItRoles.add(itRole);
+  
+  bundle.setRequirements(setOfItRoles);
+  return itRole.toXml();
+  
+   try {
+	    	Bundle new_it_role=new Bundle();
+			
+			new_it_role.setName("Teat_Add_Ents");
+			new_it_role.setType("it");
+			//new_it_role.setOwner("");
+		    Filter filter=Filter.eq("entitlements", "Test_ARCOS");
+		    Profile profile =new Profile();
+		    profile.addConstraint(filter);
+			Application application=context.getObjectByName(Application.class, "ARCOS");
+			profile.setApplication(application);
+			new_it_role.add(profile); 
+
+			  context.saveObject(new_it_role); 
+
+			  context.commitTransaction();
+		} catch (GeneralException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+  return "role created";
+  
+  
+  
+  
+  
+  
+  Bundle bui_Role=context.getObjectByName(Bundle.class,"Git-Bui");
+  List it_roles=bui_Role.getRequirements();
+  
+  return it_roles;
+  
+  
+  
+  
+  
+  
+  //create a Role
+ Bundle new_role = new Bundle();
+  Bundle it_Role=context.getObjectByName(Bundle.class,"Test IT Role");
+  List roles=new ArrayList();
+  
+roles.add(it_Role);
+ 
+
+  new_role.setName("Test IT Role2");
+
+  new_role.setOwner(context.getObjectByName(Identity.class,"spadmin"));
+
+  new_role.setType("business");
+   bundle.setRequirements(roles);
+  
+   context.saveObject(new_role);
+ context.commitTransaction();
+  
+  return "role Created";
+		 
+  
+ 
+  
+
+  
+  </Source>
+</Rule>

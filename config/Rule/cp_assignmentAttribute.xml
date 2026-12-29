@@ -1,0 +1,241 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_assignmentAttribute">
+  <Source>
+
+
+  import sailpoint.object.AttributeAssignment;
+  import sailpoint.object.Identity;
+  import sailpoint.tools.Util;
+
+  import java.util.List;
+  import java.util.ArrayList;
+  import sailpoint.object.TaskDefinition;
+   import sailpoint.object.TaskResult;
+  import sailpoint.object.ManagedAttribute;
+  import sailpoint.object.Filter;
+  import sailpoint.object.QueryOptions;
+  import sailpoint.object.Application;
+  
+  
+  log.debug("=========rule execution started============");
+
+  try {
+
+    log.debug("========== Sticky Entitlement Manual Removal Rule START ==========");
+
+    // ------------------------------------------------------------
+    // Step 1: Load the identity
+    // ------------------------------------------------------------
+    //String name = "EMP_5023";
+    //log.debug("Fetching identity with name: " + name);
+
+     //Identity identity = context.getObjectByName(Identity.class, name);
+    //List assignments = identity.getAttributeAssignments();
+    
+   // return assignments;
+
+
+
+
+
+
+
+    //if (identity == null) {
+    // log.debug("Identity not found for name: " + name);
+    //  return "Identity not found";
+    // }
+
+    //log.debug("Identity found successfully: " + identity.getName());
+
+    // ------------------------------------------------------------
+    // Step 2: Fetch all AttributeAssignments from identity
+    // ------------------------------------------------------------
+    
+
+    // Get the Task Definition object by name
+    TaskDefinition taskDef = context.getObjectByName(TaskDefinition.class, "Cp Sticky Entitlements");
+
+    List allIdentities = context.getObjects(Identity.class);
+
+
+    List resultIdentities=new ArrayList();
+
+    for(Identity identity:allIdentities){
+
+      log.debug("identity name = " + identity.getName());
+      
+
+      List assignments = identity.getAttributeAssignments();
+      
+
+      log.debug("list of assignments = " + assignments);
+
+      if (!Util.isEmpty(assignments)) {
+        
+      
+
+      log.debug("Total AttributeAssignments found: " + assignments.size());
+
+      // ------------------------------------------------------------
+      // Step 3: Prepare a list to store matching assignments to remove
+      // ------------------------------------------------------------
+      List removeList = new ArrayList();
+
+      // ------------------------------------------------------------
+      // Step 4: Loop through all assignments and find matching one(s)
+      // ------------------------------------------------------------
+      for (Object obj : assignments) {
+
+        if (obj == null) {
+          log.debug("Encountered null object inside assignments list. Skipping...");
+          continue;
+        }
+
+        AttributeAssignment assignment = (AttributeAssignment) obj;
+
+        log.debug("Aassignment object is ="+assignment.toXml());
+
+        if (assignment == null) {
+          log.debug("Assignment is null after casting. Skipping...");
+          continue;
+        }
+
+        log.debug("------------------------------------------------------------");
+        log.debug("Processing assignment object...");
+        log.debug("Assignment XML: " + assignment.toXml());
+        
+         Application applicationName=null;
+
+        // Null check for application name
+        if (assignment.getApplicationName() != null) {
+
+          log.debug("Application Name: " + assignment.getApplicationName());
+          applicationName=context.getObjectByName(Application.class,assignment.getApplicationName());
+
+          // Null check for assignment name
+          if (assignment.getName() != null  &amp;&amp; applicationName!=null) {
+
+            log.debug("Assignment Name : " + assignment.getName());
+            log.debug("Assignment Value: " + assignment.getValue());
+
+            // Match only entitlementname = E10
+            if (assignment.getName().equalsIgnoreCase("entitlementname")
+                &amp;&amp; "E5".equalsIgnoreCase(String.valueOf(assignment.getValue()))) {
+              
+               QueryOptions queryOptions = new QueryOptions();
+
+              // Add filter to fetch only disconnected entitlements from aggregation_state( sticky entitlments)
+              queryOptions.addFilter(Filter.eq("value", assignment.getValue()));
+              queryOptions.addFilter(Filter.eq("attribute", assignment.getName()));
+              queryOptions.addFilter(Filter.eq("application", applicationName));
+              
+              int countObjects = context.countObjects(ManagedAttribute.class, queryOptions);
+              
+              if(countObjects&gt;0 ){
+                
+                return ""+countObjects;
+              
+              }else {
+              
+              
+              log.debug("Matching sticky entitlement found for removal: " + assignment.getValue());
+
+              removeList.add(assignment);
+              log.debug("Added assignment to removeList. Current removeList size: " + removeList.size());
+              
+              }
+
+              
+              
+             
+
+              
+            } else {
+              log.debug("Assignment does not match removal criteria. Skipping...");
+            }
+
+          } else {
+            log.debug("Assignment name is null. Skipping...");
+          }
+
+        } else {
+          log.debug("Application name is null for this assignment. Skipping...");
+        }
+      }
+
+      // ------------------------------------------------------------
+      // Step 5: Remove matching assignments from the assignment list
+      // ------------------------------------------------------------
+      if (removeList.size() &gt; 0) {
+
+        log.debug("Matching assignments found for removal: " + removeList.size());
+        log.debug("Assignments before removing: " + assignments);
+
+        assignments.removeAll(removeList);
+
+        // Set updated assignment list back to identity
+        identity.setAttributeAssignments(assignments);
+        resultIdentities.add(identity.getName());
+        log.debug(" resultIdentitie is="+ resultIdentities);
+        log.debug("Assignments removed successfully.");
+        log.debug("Assignments after removing: " + identity.getAttributeAssignments());
+
+      } else {
+        log.debug("No matching sticky entitlement found for removal.");
+      }
+
+      // ------------------------------------------------------------
+      // Step 6: Save identity and commit transaction
+      // ------------------------------------------------------------
+      log.debug("Saving updated identity...");
+      context.saveObject(identity);
+
+      log.debug("Committing transaction...");
+      context.commitTransaction();
+
+      log.debug("Identity saved and transaction committed successfully.");
+      log.debug("========== Sticky Entitlement Manual Removal Rule END ==========");
+      }
+
+
+    } 
+   
+    if (taskResult != null) {
+
+      log.info("Applications collected: " + resultIdentities);
+
+      // Store the result table as an attribute in task result
+      taskResult.setAttribute("identites", resultIdentities);
+    }
+
+    log.info("===== Custom Task Rule Completed =====");
+
+    return resultIdentities+" "+taskResult;
+
+
+  }catch (Exception e) {
+
+    log.error("Exception occurred while removing sticky entitlement.", e);
+
+    try {
+      context.rollbackTransaction();
+      log.debug("Transaction rolled back successfully.");
+    } catch (Exception rollbackEx) {
+      log.error("Rollback also failed.", rollbackEx);
+    }
+
+    return "Failure: " + e.getMessage();
+  }
+
+
+
+
+
+
+
+
+
+
+  </Source>
+</Rule>

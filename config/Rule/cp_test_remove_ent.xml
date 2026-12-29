@@ -1,0 +1,133 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_test_remove_ent" type="JDBCOperationProvisioning">
+  <Description>This rule is used by the JDBC connector to do provisioning of the data .</Description>
+  <Signature returnType="ProvisioningResult">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>The application whose data file is being processed.</Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>The Schema currently in use.</Description>
+      </Argument>
+      <Argument name="connection">
+        <Description>A connection object to connect to database.</Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>The ProvisioningPlan created against the JDBC application.</Description>
+      </Argument>
+      <Argument name="request">
+        <Description>The ProvisioningRequest created against the JDBC application.</Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>A Provisioning Result object is desirable to return the status.IT can be a new object or part of  Provisioning Plan</Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import java.util.*;
+import org.apache.log4j.Logger;
+import java.sql.*;
+import sailpoint.object.*;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+
+Logger log = Logger.getLogger("com.aci.Entitlement.testing");
+log.debug("========== enter the jdbc rule ==========");
+
+List accounts = plan.getAccountRequests();
+log.debug("Provisioning Plan = " + plan.toXml());
+
+ProvisioningResult provResult = new ProvisioningResult();
+
+Statement stmt = null;
+
+List deletedRole = new ArrayList();
+String accountId = null;
+
+if (accounts != null &amp;&amp; !accounts.isEmpty()) {
+
+    Iterator accItr = accounts.iterator();
+
+    while (accItr.hasNext()) {
+
+        AccountRequest temp = (AccountRequest) accItr.next();
+
+        accountId = temp.getNativeIdentity();
+
+        log.debug("Account ID = " + accountId);
+        log.debug("Account Operation = " + temp.getOperation());
+
+        List attReqList = temp.getAttributeRequests();
+
+        if (attReqList != null &amp;&amp; !attReqList.isEmpty()) {
+
+            Iterator attrItr = attReqList.iterator();
+
+            while (attrItr.hasNext()) {
+
+                AttributeRequest ar = (AttributeRequest) attrItr.next();
+
+                String attributeName = ar.getName();
+                Object value = ar.getValue();
+
+                log.debug("Attribute Name = " + attributeName);
+                log.debug("Operation Value = " + ar.getOperation());
+                log.debug("Object Value = " + value);
+
+                try {
+
+                    stmt = connection.createStatement();
+
+                    if (ProvisioningPlan.Operation.Remove.equals(ar.getOperation())) {
+
+                        String query =
+                            "DELETE FROM account_entitlement " +
+                            "WHERE account_id = '" + accountId + "' " +
+                            "AND entitlementname = '" + value + "'";
+
+                        log.debug("Executing SQL = " + query);
+                        int rows = stmt.executeUpdate(query);
+
+                        log.debug("Rows deleted = " + rows);
+                        deletedRole.add(value);
+                    }
+
+                    provResult.setStatus(ProvisioningResult.STATUS_COMMITTED);
+
+                } catch (Exception e) {
+
+                    log.error("Provisioning failed for accountId = " + accountId + ", entitlement = " + value, e);
+                    provResult.setStatus(ProvisioningResult.STATUS_FAILED);
+
+                } finally {
+
+                    if (stmt != null) {
+                        try {
+                            stmt.close();
+                        } catch (Exception e) {
+                            log.error("Error closing statement", e);
+                        }
+                    }
+                }
+            }
+
+        } else {
+            log.debug("No AttributeRequests found for account = " + accountId);
+        }
+    }
+}
+
+return provResult;</Source>
+</Rule>

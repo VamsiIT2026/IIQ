@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example CSV Activity Action Transformation Rule" type="ActivityTransformer">
+  <Description>
+    Example rule that converts the incoming action string
+    from a log field into a
+    sailpoint.object.ApplicationActivity.Action object.
+  </Description>
+  <Signature returnType="String">
+    <Inputs>
+      <Argument name="context">
+        <Description>
+           A SailPointContext object used if its necessary
+           to query objects from the database.
+        </Description>
+      </Argument>
+      <Argument name="action">
+        <Description>
+          The field named action, which is the raw parsed
+          action field.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="mappedAction">
+        <Description>
+          A normalized ApplicationActivity.Action object.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+    import sailpoint.object.ApplicationActivity.Action;
+
+    Action mappedAction = null;
+    if ( action.compareTo("Created") == 0 ) {
+        mappedAction = Action.Create;
+    } else
+    if ( action.compareTo("Updated") == 0 ) {
+        mappedAction = Action.Update;
+    } else
+    if ( action.compareTo("Deleted") == 0 ) {
+        mappedAction = Action.Delete;
+    } else {
+        mappedAction = Action.valueOf((String)action);
+    }
+    return mappedAction;
+    
+  </Source>
+</Rule>

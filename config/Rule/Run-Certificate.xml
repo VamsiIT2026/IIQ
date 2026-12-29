@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Run-Certificate" type="Validation">
+  <Source>
+
+
+ import sailpoint.object.Identity;
+import sailpoint.object.CertificationDefinition;
+import java.util.*;
+
+
+
+log.debug("=== Rule execution started ===");
+
+// Fetch requestor
+Identity requestor = context.getObjectByName(Identity.class, "spadmin");
+log.debug("Requestor fetched: " + (requestor != null ? requestor.getName() : "null"));
+
+// Fetch identity
+Identity identity = context.getObjectByName(Identity.class, identityName);
+log.debug("Identity fetched: " + (identity != null ? identity.getName() : "null"));
+
+// Get manager
+Identity manager = identity.getManager();
+log.debug("Manager fetched: " + (manager != null ? manager.getName() : "null"));
+
+// Fetch certification template
+CertificationDefinition templateCert = context.getObjectByName(CertificationDefinition.class, "cp Manager Certification");
+log.debug("Template certification fetched: " + (templateCert != null ? templateCert.getName() : "null"));
+
+// Derive new certification definition
+CertificationDefinition definition = (CertificationDefinition) templateCert.derive(context);
+log.debug("Derived certification definition created");
+
+// Create certification name
+String certName = "mover access recertification " + identityName;
+log.debug("Certification name set: " + certName);
+
+// Set properties
+definition.setNameTemplate(certName);
+definition.setShortNameTemplate(certName);
+definition.setName(certName);
+log.debug("Name templates set");
+
+definition.setCertifierName(manager.getName());
+log.debug("Certifier set: " + manager.getName());
+
+definition.setCertificationNameTemplate(certName);
+definition.setOwner(requestor);
+log.debug("Owner set: " + (requestor != null ? requestor.getName() : "null"));
+
+// NOTE: keeping your original variable 'certifier' (assuming it exists in your context)
+definition.setDescription("Access review for " + manager.getName());
+log.debug("Description set");
+
+// Save and commit
+context.saveObject(definition);
+log.debug("Definition saved");
+
+context.commitTransaction();
+log.debug("Transaction committed");
+
+log.debug("=== Rule execution completed ===");
+  
+
+  </Source>
+</Rule>

@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Scope Selection Rule" type="ScopeSelection">
+  <Description>
+    This rule is run if scope correlation for an identity's assigned scope (either
+    from a scope correlation attribute or rule) returns a list of scopes because
+    the correlation is ambiguous.  This can happen since scopes are not guaranteed
+    to have unique names.  This rule is responsible for selecting the correct
+    scope out of the candidateScopes list for the given identity.  If the correct
+    scope cannot be determined, this rule should return null.
+  </Description>
+  <Signature returnType="Scope">
+    <Inputs>
+      <Argument name="identity">
+        <Description>
+          The identity for which to correlate the assigned scope.
+        </Description>
+      </Argument>
+      <Argument name="scopeCorrelationAttribute">
+        <Description>
+          The name of the scope correlation attribute on the identity.
+        </Description>
+      </Argument>
+      <Argument name="scopeCorrelationAttributeValue">
+        <Description>
+          The value of the scope correlation attribute on the given identity.
+        </Description>
+      </Argument>
+      <Argument name="candidateScopes">
+        <Description>
+          The List of scopes that were correlated to the given Identity.  A
+          single Scope from this list should be selected and returned if it is
+          possible to determine the correct scope.
+        </Description>
+      </Argument>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to
+          query the database to aid in selection.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="scope">
+        <Description>
+          A single scope selected from the candidateScopes List, or null if it
+          is impossible to determine the correct scope for the given identity.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+    import sailpoint.object.Scope;
+
+    Scope selected = null;
+
+    // Use the identity's deparment to select the correct subscope.
+    String dept = identity.getAttribute("department");
+    if (null != dept) {
+        for (Iterator it=candidateScopes.iterator(); it.hasNext(); ) {
+            Scope current = (Scope) it.next();
+
+            // If any of the ancestor scopes have this user's department name,
+            // then use it.
+            Scope parent = null;
+            while (null != (parent = current.getParent())) {
+                if (dept.equals(parent.getName())) {
+                    selected = current;
+                    break;
+                }
+            }
+        }
+    }
+
+    return selected;
+    
+  </Source>
+</Rule>

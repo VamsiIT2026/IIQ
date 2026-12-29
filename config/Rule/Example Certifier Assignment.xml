@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Certifier Assignment" type="Certifier">
+  <Description>
+    A rule used to assign certifiers to populations generated
+    from a group factory.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="context" type="SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query
+          the system or execute other SailPointContext services.
+        </Description>
+      </Argument>
+      <Argument name="factory">
+        <Description>
+          The GroupFactory that generated the populations.
+        </Description>
+      </Argument>
+      <Argument name="group">
+        <Description>
+          One GroupDefinition from the factory.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="certifiers">
+        <Description>
+          A String, List&lt;String&gt;, Identity, or a List&lt;Identity&gt;.
+          When returning strings, the string must be the name or id
+          of an Identity.  When returning a single string, the string
+          may be formatted as a CSV of Identity names or ids.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+        return "spadmin";
+    
+  </Source>
+</Rule>

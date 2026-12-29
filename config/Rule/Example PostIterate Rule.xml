@@ -1,0 +1,93 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example PostIterate Rule" type="PostIterate">
+  <Description>
+    An example PostIterate rule that can be configured
+    on a DelimitedFileConnector.
+
+    This rule add stats to a Configuration object and persists
+    it with a well-known name that will be checked by the
+    PreIterate rule during the next run for file integrity.
+
+    The Configuration object created by this rule contains
+    a key for each schema type so we can have a single object
+    for each application.
+
+    Stats is a Map passed in by the connector with the information
+    it has gathered. Custom keys can be added here if necessary for
+    for validation.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="context">
+        <Description>
+           A SailPointContext object used if its necessary
+           to query objects from the database.
+        </Description>
+      </Argument>
+      <Argument name="log">
+        <Description>
+          log for debugging
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          Application being iterated
+        </Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>
+          Schema requested during iteration
+        </Description>
+      </Argument>
+      <Argument name="stats">
+        <Description>
+          A map of the stats for the current file that was just iterated.
+          Contains keys:
+            fileName : (String) filename of the file about to be processed
+            absolutePath : (String) absolute filename
+            length : (Long) length in bytes
+            lastModified : (Long) last time the file was updated Java GMT
+            columnNames : (List) column names that were used during the iteration
+            objectsIterated : (Long) total number of objects iterated during this run
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    
+      import sailpoint.api.SailPointFactory;
+      import sailpoint.api.SailPointContext;
+      import sailpoint.tools.GeneralException;
+      import sailpoint.object.Configuration;
+      import sailpoint.object.Attributes;
+
+      SailPointContext ctx = SailPointFactory.getCurrentContext();
+      if ( ctx == null ) {
+          throw new GeneralException("Unable to get sailpoint context.");
+      }
+
+      String name = application.getName() + "_aggregationStats";
+      Configuration config = ctx.getObject(Configuration.class,name);
+      if ( config == null ) {
+          if ( log.isDebugEnabled() ) {
+              log.debug("Configuration ["+name+"] was not found creating new one.");
+          }
+          config = new Configuration();
+          config.setName(name);
+      }
+
+      Attributes attrs = config.getAttributes();
+      if ( attrs == null ) attrs = new Attributes();
+
+      String key = schema.getObjectType();
+      attrs.put(key, stats);
+      config.setAttributes(attrs);
+      if ( log.isDebugEnabled() ) {
+          log.debug("Newly created Configuration object :\n"+ config.toXml());
+      }
+      ctx.saveObject(config);
+      ctx.commitTransaction();
+    
+  </Source>
+</Rule>

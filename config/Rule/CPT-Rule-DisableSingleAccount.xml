@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-DisableSingleAccount" type="Validation">
+  <Source>
+
+
+  import java.sql.Connection;
+  import sailpoint.object.*;
+  import java.sql.DriverManager;
+  import java.sql.PreparedStatement;
+  import java.sql.SQLException;
+  import sailpoint.object.ProvisioningResult;import sailpoint.api.IdentityService;
+  import sailpoint.tools.Util;
+  import java.util.*;
+  import java.text.SimpleDateFormat;
+   import java.io.File;
+  
+  
+
+
+import sailpoint.object.*;
+import sailpoint.object.Bundle;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Iterator;
+  import java.nio.file.Files;
+  import sailpoint.api.IdentityService;
+
+  
+
+
+
+Application appEPT = context.getObjectByName(Application.class, "cp_target_git");
+
+Identity member = context.getObjectByName(Identity.class, "EMP_5000");
+  
+  Link asd=null;
+  List links = member.getLinks();
+  
+  for(Link l:links){
+  
+    if(l.getApplication().getName().equals("cp_target_git")){
+    asd=l;
+      asd.setIiqDisabled(true);
+    
+    }
+  
+  
+  }
+  
+  context.saveObject(asd);
+  context.commitTransaction();
+
+  
+  return asd.toXml();
+
+  </Source>
+</Rule>

@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Work Item Escalate to Active Manager Rule" type="Escalation">
+  <Description>
+    Example rule to escalate notifiable items from inactive users to an active manager.
+  </Description>
+  <Signature returnType="String">
+    <Inputs>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to
+          access the database.
+        </Description>
+      </Argument>
+      <Argument name="item">
+        <Description>
+          The sailpoint.object.Notifiable to forward.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="newOwner">
+        <Description>
+          The name of the Identity object that should be the new owner of
+          the item or null if no valid owner could be found.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+    import sailpoint.object.Identity;
+
+    Identity newOwner = item.getNotificationOwner(context);
+
+    while (newOwner != null &amp;&amp; newOwner.isInactive()) {
+        newOwner = newOwner.getManager();
+    }
+
+    if (newOwner == null)
+        return null;
+    else
+        return newOwner.getName();
+    
+  </Source>
+</Rule>

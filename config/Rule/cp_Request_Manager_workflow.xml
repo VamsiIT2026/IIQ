@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_Request_Manager_workflow" type="Validation">
+  <Source>
+  
+
+ import java.util.Date;
+
+import sailpoint.api.RequestManager;
+import sailpoint.object.Attributes;
+import sailpoint.object.Identity;
+import sailpoint.object.Request;
+import sailpoint.object.RequestDefinition;
+import sailpoint.object.Workflow;
+import sailpoint.workflow.StandardWorkflowHandler;
+  //CP_LifeCycle Event_Mover
+  //cp_test_workflow_launch
+  
+  long launchTime = System.currentTimeMillis() + 5000;
+		    Identity ide=context.getObjectByName(Identity.class, "spadmin");
+		    Workflow objectByName = context.getObjectByName(Workflow.class, "CP_LifeCycle Event_Mover");
+		    Attributes reqArgs = new Attributes();
+		    
+		    reqArgs.put(StandardWorkflowHandler.ARG_REQUEST_DEFINITION, sailpoint.request.WorkflowRequestExecutor.DEFINITION_NAME);
+		    reqArgs.put(sailpoint.workflow.StandardWorkflowHandler.ARG_WORKFLOW,objectByName.getName() );
+		    reqArgs.put(sailpoint.workflow.StandardWorkflowHandler.ARG_REQUEST_NAME,
+
+		            "mycustomworkflowlaunch");
+
+		reqArgs.put( "requestName", "mycustomworkflowlaunch" );
+
+		Request req= new Request();
+		RequestDefinition reqDef = context.getObjectByName(RequestDefinition.class, "Workflow Request");
+		req.setDefinition(reqDef);
+		//req.setEventDate( new Date( launchTime ) );
+	//	req.setOwner(ide);
+
+		req.setName("mycustomworkflowlaunch");
+
+		req.setAttributes(reqArgs);
+		RequestManager reqManager= new RequestManager(context);
+		reqManager.addRequest(req);
+ 
+
+  </Source>
+</Rule>

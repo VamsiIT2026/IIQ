@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Attachment Config Rule" type="AttachmentConfig">
+  <Description>An attachment config rule that uses various input parameters and returns a list of AccessRequestConfigDTO objects</Description>
+  <Signature returnType="java.util.List">
+    <Inputs>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database.
+        </Description>
+      </Argument>
+      <Argument name="requester" type="sailpoint.object.Identity">
+        <Description>
+          The identity making the request.
+        </Description>
+      </Argument>
+      <Argument name="requestee" type="sailpoint.object.Identity">
+        <Description>
+          The identity the item is being requested for.
+        </Description>
+      </Argument>
+      <Argument name="requestedItem" type="sailpoint.object.SailPointObject">
+        <Description>
+          The requestedItem can be the requested role or entitlement.
+        </Description>
+      </Argument>
+      <Argument name="action">
+        <Description>
+          'add' for add requests and 'remove' for 'remove' requests
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="configList">
+        <Description>
+          Return the list of AccessRequestConfigDTOs to be used for the request.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    import sailpoint.object.*;
+    import java.util.*;
+    import sailpoint.service.*;
+
+    List result = new ArrayList();
+
+    // Check requester identity attribute.
+    if (requester != null) {
+    String department = requester.getAttribute("Department");
+    // first param dictates whether an attachment is required or not
+    // in this case it is false and an attachment is not required
+    result.add(new AccessRequestConfigDTO(false, "Attach for " + department));
+    }
+
+    // Use the requesteeRequiresAttachment extended attribute to see if an attachment is required
+    if (requestee != null) {
+        if (new Boolean(requestee.getAttribute("requesteeRequiresAttachment"))) {
+            if (action.equals("add")) {
+                result.add(new AccessRequestConfigDTO(true, "Attach required requestee file for add."));
+            }
+            else if (action.equals("remove")) {
+                result.add(new AccessRequestConfigDTO(true, "Attach required requestee file for remove."));
+            }
+        }
+    }
+
+    // Check requestItem attribute to see if it has requiresAttachment enabled
+    if (requestedItem != null) {
+        boolean required = false;
+        if (requestedItem instanceof ManagedAttribute) {
+            required = new Boolean(((ManagedAttribute)requestedItem).getAttribute("requiresAttachment"));
+        } else if (requestedItem instanceof Bundle) {
+            required = new Boolean(((Bundle)requestedItem).getAttribute("requiresAttachment"));
+        }
+
+        if (required) {
+            // in this case the required param is dynamic and depends on the extended attribute requiresAttachment
+            result.add(new AccessRequestConfigDTO(required, "Attach required file for requested item."));
+        }
+    }
+
+    return result;
+    
+  </Source>
+</Rule>

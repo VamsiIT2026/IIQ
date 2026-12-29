@@ -1,0 +1,102 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_assigned01">
+  <Source>
+  import sailpoint.api.IdentityService;
+  import sailpoint.object.Application;
+  import sailpoint.object.AttributeAssignment;
+  import sailpoint.object.Link;
+  import sailpoint.tools.Util;
+  import sailpoint.object.Identity;
+
+  import java.util.List;
+  import java.util.ArrayList;
+
+  String name = "EMP_5037"; 
+
+  Identity identity = context.getObjectByName(Identity.class, name);
+
+  if (identity == null) {
+    return "Identity not found";
+  }
+
+  List assignments = identity.getAttributeAssignments();
+
+  if (!Util.isEmpty(assignments)) {
+    List removeList = new ArrayList();
+    for (Object obj : assignments) {
+
+      AttributeAssignment assignment = (AttributeAssignment) obj;
+
+      log.debug("assignment object is = "+assignment.toXml());
+      if (assignment.getApplicationName() != null) {
+        if(assignment.getName() !=null ){
+          if (assignment.getName().equalsIgnoreCase("entitlementname") 
+              &amp;&amp; "E1".equalsIgnoreCase(String.valueOf(assignment.getValue()))) {
+
+            removeList.add(assignment);
+            log.debug("removeList object is = "+removeList);
+
+          }
+
+        }
+
+
+
+      }
+
+    }
+
+
+
+    if (removeList.size() &gt; 0) {
+
+      log.debug("before removeing  "+assignments);
+
+      assignments.removeAll(removeList);
+
+      identity.setAttributeAssignments(assignments);
+
+      log.debug("after removeing  "+identity.getAttributeAssignments());
+
+
+    }
+
+
+  }
+
+  context.saveObject(identity);
+  context.commitTransaction();
+
+
+
+  return "success";
+
+
+
+  import sailpoint.object.IdentityEntitlement;
+  import sailpoint.api.Terminator;
+  import sailpoint.object.Filter;
+  import sailpoint.object.QueryOptions;
+
+
+  // Create QueryOptions object to build filter criteria
+  QueryOptions queryOptions = new QueryOptions();
+
+  // Add filter to fetch only disconnected entitlements from aggregation_state( sticky entitlments)
+  queryOptions.addFilter(Filter.eq("aggregationState", "Disconnected"));
+
+
+  // Create Terminator object for bulk deletion
+  Terminator term = new Terminator(context);
+
+  // Delete all IdentityEntitlement objects matching the filter
+  term.deleteObjects(IdentityEntitlement.class, queryOptions);
+
+
+  return "success";
+
+
+
+  </Source>
+</Rule>

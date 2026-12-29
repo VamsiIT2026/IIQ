@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="JDBC Delete Provision Rule" type="JDBCOperationProvisioning">
+  <Description>An example Provisioning rule for the JDBC Connector that deletes the Account(s) from the database.</Description>
+  <Signature returnType="ProvisioningResult" />
+  <Source>log.debug("plan is ="+plan);</Source>
+</Rule>

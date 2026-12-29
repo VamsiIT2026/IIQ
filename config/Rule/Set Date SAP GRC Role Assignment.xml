@@ -1,0 +1,224 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Set Date SAP GRC Role Assignment" type="Workflow">
+  <Description>
+   A rule used by a Workflow to change the provisioing project to set startDate and endDate arguments for role.
+  </Description>
+  <Signature returnType="Object">
+    <Inputs>
+      <Argument name="log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="wfcontext">
+        <Description>
+          The current WorkflowContext.
+        </Description>
+      </Argument>
+      <Argument name="handler">
+        <Description>
+          The workflow handler associated with the current WorkflowContext.
+        </Description>
+      </Argument>
+      <Argument name="workflow">
+        <Description>
+          The current Workflow definition.
+        </Description>
+      </Argument>
+      <Argument name="step">
+        <Description>
+          The current Step.
+        </Description>
+      </Argument>
+      <Argument name="approval">
+        <Description>
+          The current Approval.
+        </Description>
+      </Argument>
+      <Argument name="item">
+        <Description>
+          The WorkItem being processed.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="Object">
+        <Description>
+          The result of the workflow rule; dependent on the rule itself.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+	
+   import sailpoint.object.ProvisioningProject;
+   import sailpoint.object.ProvisioningPlan.AccountRequest;
+   import sailpoint.object.ProvisioningPlan.AttributeRequest;
+   import sailpoint.tools.Util;
+   import sailpoint.object.Attributes;
+   import sailpoint.connector.SAPConnector;
+   import java.util.ArrayList;
+   import sailpoint.workflow.SAPGRCIntegrationLibrary;
+   import sailpoint.api.SailPointContext;
+
+   private String SUNRISE_DATE = "addDate";
+   private String SUNSET_DATE = "removeDate";
+   private String GRCDELIMITER = "grcDelimiter";
+   private String GRCRequestDateFormatString = "yyyy-MM-dd";
+
+   /**
+    * Method to get dates from Map
+    * @param roleDates Map containing dates assigned to Business role.
+    * @param busiRoleExpansion Map containing a list of business roles per entitlement.
+    * @param entitlementName Name of entitlement being provisioned.
+    * @return Map of sunrise and sunset dates.
+    */
+   private Map getDates (Map roleDates, Map busiRoleExpansion, String entitlementName) {
+        Map datesFetched = new HashMap();
+        List businessRoles = (List) busiRoleExpansion.get(entitlementName);
+        if (!Util.isEmpty(businessRoles)) {
+            /*
+             * Two business roles with common entitlement and different dates
+             * are not send for SOD check so busiRoleExpansion will contain same dates
+             * for common entitlement hence we are fetching 0th element of businessRoles.
+             */
+            String businessRole = (String) businessRoles.get(0);
+            Date sunriseDate = (Date) roleDates.get(businessRole + SUNRISE_DATE);
+            Date sunsetDate = (Date) roleDates.get(businessRole + SUNSET_DATE);
+            datesFetched.put(SUNRISE_DATE,sunriseDate);
+            datesFetched.put(SUNSET_DATE,sunsetDate);
+        }
+        return datesFetched;
+      }
+
+  try {
+
+      SAPGRCIntegrationLibrary sapgrc = new SAPGRCIntegrationLibrary();
+      Map roleDates = sapgrc.getBusinessRoleDates(wfcontext);
+      SailPointContext spContext = wfcontext.getSailPointContext();
+      Attributes args = wfcontext.getArguments();
+      ProvisioningProject project = (ProvisioningProject) args.get("project");
+      Map entitlementExpand = sapgrc.getBusinessRoleChckngCommonEntl(wfcontext);
+
+     /*
+      * The rule iterates the provisioning plan and fetches the sunrise and sunset dates set
+      * in the provisioning project and sets in the provisioning plan arguments.
+      */
+      for (ProvisioningPlan plan : Util.iterate(project.getPlans())) {
+          String targetIntegration = plan.getTargetIntegration();
+          if (sapgrc.isSAPDirectApplication(targetIntegration, spContext)) {
+          for (AccountRequest accReq : Util.iterate(plan.getAccountRequests())) {
+              for (ProvisioningPlan.AttributeRequest attReq : Util.iterate(accReq.getAttributeRequests())) {
+                  String attrName = attReq.getName();
+                  if (SAPConnector.ATTR_ROLES.equalsIgnoreCase(attrName)) {
+                  /*
+                   * If the attribute request contains SAP group schema Roles then
+                   * Expansion items is being iterated and SAP role being provisioned in account request
+                   * is checked with the list of entiltlements included in the expansion items of business role
+                   * if it matches, then the sunrise and sunset dates of that specific business role is assigned to the
+                   * SAP role being provisioined.
+                   */
+                         Date sunriseDate, sunsetDate = null;
+                         Object entitlementNameObject = attReq.getValue();
+                         String endDateString = null,startDateString = null;
+
+                         // dates passed from the workflow, if is an instance of string
+                         // set it in the argument.
+                         if (startDate instanceof String) {
+                            if (startDate!= null) {
+                                startDateString = startDate;
+                            }
+                         }
+                         if (endDate instanceof String) {
+                            if (endDate!= null) {
+                                endDateString = endDate;
+                            }
+                         }
+
+                          if (attReq.getArguments() != null) {
+                              sunriseDate = attReq.getArguments().getDate(SUNRISE_DATE);
+                              sunsetDate = attReq.getArguments().getDate(SUNSET_DATE);
+                          }
+
+                          if (entitlementNameObject instanceof String) {
+                             String entitlementName = (String)entitlementNameObject;
+                             // dates passed from the workflow, if is an instance of map,
+                             // we fetch the value by passing the entitlement name
+                              if (startDate instanceof Map) {
+                                startDateString = startDate.get(entitlementName);
+                              }
+                              if (endDate instanceof Map) {
+                                  endDateString = endDate.get(entitlementName);
+                              }
+                             if (!Util.isEmpty(entitlementExpand) &amp;&amp; entitlementExpand.containsKey(entitlementName)) {
+                                Map dates = getDates(roleDates,entitlementExpand,entitlementName);
+                                if (!Util.isEmpty(dates)) {
+                                   sunriseDate = (Date) dates.get(SUNRISE_DATE);
+                                   sunsetDate = (Date) dates.get(SUNSET_DATE);
+                                }
+                             }
+                         }
+                         else if (entitlementNameObject instanceof List) {
+                             List entilementList = (List)entitlementNameObject;
+                             for (String entitlement : entilementList) {
+                             // dates passed from the workflow, if is an instance of map,
+                             // we fetch the value by passing the entitlement name
+                             if (startDate instanceof Map) {
+                                 startDateString = startDate.get(entitlement);
+                             }
+                             if (endDate instanceof Map) {
+                                 endDateString = endDate.get(entitlement);
+                             }
+                              if (!Util.isEmpty(entitlementExpand) &amp;&amp; entitlementExpand.containsKey(entitlement)) {
+                                   Map dates = getDates(roleDates,entitlementExpand,entitlement);
+                                   if (!Util.isEmpty(dates)) {
+                                      sunriseDate = (Date) dates.get(SUNRISE_DATE);
+                                      sunsetDate = (Date) dates.get(SUNSET_DATE);
+                                  }
+                               }
+                            }
+                          }
+
+                          if (sunriseDate != null) {
+                              startDateString = Util.dateToString(sunriseDate,GRCRequestDateFormatString);
+                          }
+
+                          if (sunsetDate != null) {
+                              endDateString = Util.dateToString(sunsetDate,GRCRequestDateFormatString);
+                          }
+
+                         if (attReq.getArguments() == null) {
+                             Attributes args = new Attributes();
+                             if (!Util.isEmpty(endDateString)) {
+                                args.put("endDate", endDateString);
+                             }
+                             if (!Util.isEmpty(startDateString)) {
+                               args.put("startDate", startDateString);
+                             }
+                            attReq.setArguments(args);
+                          } else {
+                             if (!Util.isEmpty(endDateString)) {
+                               attReq.getArguments().put("endDate", endDateString);
+                             }
+                             if (!Util.isEmpty(startDateString)) {
+                               attReq.getArguments().put("startDate", startDateString);
+                             }
+                          }
+                       }
+                    }
+                  }
+                }
+              }
+           } catch(Exception e) {
+               if (log.isErrorEnabled()) {
+                  log.error("Exception setting dates in provisioning plan", e);
+               }
+           }
+  </Source>
+</Rule>

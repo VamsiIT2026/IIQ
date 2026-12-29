@@ -1,0 +1,316 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Ticket Plan Generation Rule">
+  <Description>
+    Given the current workflow context, using mostly the identityRequest
+    object build a plan that should represent the ticket data that
+    needs to be pushed into the Remedy Ticket.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="wfc">
+        <Description>
+          The currently execution workflow context.
+        </Description>
+      </Argument>
+      <Argument name="project">
+        <Description>
+          The project that we are dealing with in the provisioning workflow.
+          This argument comes from the workflow context and is here for convenience.
+        </Description>
+      </Argument>
+      <Argument name="identityRequest">
+        <Description>
+          The object.IdentityRequest object that contains all of the current request information,
+          including approval and provisioning information depending on where in the process
+          we are being launched.
+          
+          This argument comes from the workflow context and is here for convenience.
+        </Description>
+      </Argument>
+      <Argument name="appName">
+        <Description>
+          The name of the application that should handle the ticket management.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The application object representing the application that should handle the ticket management.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    
+     import sailpoint.api.IdentityRequestProvisioningScanner;
+     import sailpoint.object.Attributes;
+     import sailpoint.object.Filter;
+     import sailpoint.object.Identity;
+     import sailpoint.object.IdentityRequest;
+     import sailpoint.object.IdentityRequestItem;
+     import sailpoint.object.ProvisioningPlan;
+     import sailpoint.object.ProvisioningPlan.AccountRequest;
+     import sailpoint.object.ProvisioningPlan.AttributeRequest;     
+     import sailpoint.object.ProvisioningPlan.Operation;
+     import sailpoint.object.ProvisioningPlan.ObjectRequest;
+     import sailpoint.object.ProvisioningPlan.ObjectOperation;
+     import sailpoint.object.QueryOptions;
+     import sailpoint.object.WorkItem;
+     import sailpoint.task.IdentityRequestMaintenance;
+     import sailpoint.workflow.WorkflowContext;
+     import sailpoint.tools.Util;
+     import sailpoint.web.util.IdentityRequestSummarizer;
+     
+     /**
+      * Add an ObjectRequest that will represent the ticket to the constructed plan,
+      * and return it.  Consumer can populate the attribute request's as 
+      * required.
+      */               
+     private ObjectRequest initPlan(ProvisioningPlan plan, String action, IdentityRequest ir, String application) {
+         ObjectRequest req = new ObjectRequest();     
+         if ( action.startsWith("open") )  { 
+            req.setOp(ObjectOperation.Create);    
+         } else {
+            req.setOp(ObjectOperation.Modify);
+            if ( ir != null ) 
+                req.setNativeIdentity(ir.getExternalTicketId());
+         }
+         req.setType("ticket");
+         req.setApplication(application);
+         // add the request to the plan
+         plan.addObjectRequest(req);                 
+         return req;
+     }    
+     
+     /**
+      * Add in specific "requested for" Identity information to the ticket
+      * using a project query to limit the database data we bring
+      * back.
+      */
+     private void addIdentityInfo(ObjectRequest req, String identityId) {
+         QueryOptions ops = new QueryOptions();         
+         ops.addFilter(Filter.eq("id", identityId));
+         Iterator rows = context.search(Identity.class, ops, "firstname, lastname, email");
+         while ( rows != null &amp;&amp; rows.hasNext() ) {
+             Object[] row = (Object[]) rows.next();
+             if ( row != null ) {
+                 if ( row.length == 3 ) { 
+                    String first = row[0];
+                    if ( first != null ) {
+                        req.add( new AttributeRequest("firstName", first) );
+                    } else {
+                        req.add( new AttributeRequest("firstName", "unknownFirstName") );
+                    }
+                    String last = row[1];
+                    if ( last != null ) {
+                        req.add( new AttributeRequest("lastName", last) );
+                    } else {
+                        req.add( new AttributeRequest("lastName", "unknownLastName") );
+                    }
+                    if ( first != null &amp;&amp; last != null )  
+                       req.add( new AttributeRequest("fullname", first + " " + last) );
+                       
+                    String email = row[2];
+                    if ( email != null )
+                        req.add( new AttributeRequest("email", email) );       
+                 }
+             } 
+         }        
+     } 
+          
+     /**
+      * Build out a plan that can be used by a ticketing system
+      * to open a ticket with enough information to understand 
+      * what was requested.
+      */
+     private ProvisioningPlan buildOpenTicketPlan(String action, IdentityRequest ir, String application) {
+         ProvisioningPlan ticketPlan = new ProvisioningPlan();
+         
+         ObjectRequest req = initPlan(ticketPlan, action, ir, application);
+         
+         if ( "openNoApproval".equals(action) ) {
+             req.add( new AttributeRequest("Status", "In Progress") );
+             req.add( new AttributeRequest("Status_Reason", "By Provider") );   
+             req.add( new AttributeRequest("Summary", "IdentityIQ Provisioning Request Started") );                         
+         } else{         
+             req.add( new AttributeRequest("Status", "Waiting Approval") );
+             req.add( new AttributeRequest("Status_Reason", "Approval") );
+             req.add( new AttributeRequest("Summary", "IdentityIQ Provisioning Request Started - Awaiting Approval") );         
+         }
+                   
+         //
+         // Using the identity request build up the base request
+         // informtion.
+         //
+                  
+         req.add( new AttributeRequest("urgency", "3-Medium") );
+         req.add( new AttributeRequest("impact", "3-Moderate/Limited") );
+           
+         
+         String launcherName = wfc.get("launcher");
+         if ( launcherName != null ) {             
+             req.add( new AttributeRequest("loginId", launcherName) );
+         }                  
+         String description = ir.getTargetDisplayName() + " IdentityIQ " + ir.getType();         
+         req.add( new AttributeRequest("description", description) );                  
+         req.add( new AttributeRequest("appRequestSummary", ir.getType()) );
+         
+         //
+         // Query for the identity properties that are useful for the 
+         // ticket data and add to the objectRequest
+         //
+         addIdentityInfo(req, ir.getTargetId());
+         
+         String link = "http://yourServer:8080/identityiq/manage/accessRequest/accessRequestCompleteDetails.jsf?id="+ir.getId();         
+         String details = IdentityRequestSummarizer.summarizeItemsHTML(ir, getOptions()) +  "&amp;lt;br&gt; For additional information click the link below: &amp;lt;br&gt;" + link;
+         
+         req.add( new AttributeRequest("Notes", details) );                  
+         req.add( new AttributeRequest("Submitter", ir.getRequesterDisplayName()) );
+ 
+         return ticketPlan;
+     }
+     
+     /**
+      * Post approval build a summary of the items with the decisions and 
+      * add them to an existing ticket.
+      */
+     private ProvisioningPlan buildPostApprovalTicketPlan(String action, IdentityRequest ir, String application) {    
+         ProvisioningPlan ticketPlan = new ProvisioningPlan();         
+         ObjectRequest req = initPlan(ticketPlan, action, ir, application);
+         
+         req.add( new AttributeRequest("Notes", ProvisioningPlan.Operation.Add, IdentityRequestSummarizer.summarizeItemApprovalsHTML(ir, getOptions())) );         
+         req.add( new AttributeRequest("Summary", "IdentityIQ Post Approval Update") );
+         req.add( new AttributeRequest("Submitter", ir.getRequesterDisplayName()) );
+         
+         req.add( new AttributeRequest("Status_Reason", "By Provider") ); 
+         req.add( new AttributeRequest("Status", "In Progress") );         
+         req.add( new AttributeRequest("Details", "IdentityIQ Performing Provisioning") );
+         
+         return ticketPlan;         
+     }     
+     
+     /**
+      * Post provisioning build a summary of the items and the provisioning
+      * status for each of the items and add them to an existng
+      * ticket.
+      */
+     private ProvisioningPlan buildPostProvisioningTicketPlan(String action, IdentityRequest ir, String application) {
+         ProvisioningPlan ticketPlan = new ProvisioningPlan();         
+         ObjectRequest req = initPlan(ticketPlan, action, ir, application);
+
+         req.add( new AttributeRequest("Notes", ProvisioningPlan.Operation.Add, IdentityRequestSummarizer.summarizeItemProvisioningHTML(ir,getOptions())) );
+         req.add( new AttributeRequest("Summary", "IdentityIQ Post Provisioning Update") );         
+         req.add( new AttributeRequest("Submitter", ir.getRequesterDisplayName()) );       
+         
+         req.add( new AttributeRequest("Status_Reason", "By Provider") );
+         req.add( new AttributeRequest("Status", "Completed") );
+         req.add( new AttributeRequest("Details", "IdentityIQ Provisioning Request Finishing") );
+                  
+         return ticketPlan;         
+     }
+
+      private void scanIdentityRequest(IdentityRequest request) {
+           Attributes args = new Attributes();
+           args.put(IdentityRequestMaintenance.ARG_SCAN_IDENTITY_REQUESTS, true);
+           IdentityRequestProvisioningScanner scanner = new IdentityRequestProvisioningScanner(context, args);
+           scanner.scan(request);
+      }
+
+     
+     /**
+      * After the workflow has completed with or without error) summarize the
+      * overall request status.
+      */
+     private ProvisioningPlan buildCompleteProvisioningTicketPlan(String action, IdentityRequest ir, String application) {
+         scanIdentityRequest(ir);
+         ProvisioningPlan ticketPlan = new ProvisioningPlan();         
+         ObjectRequest req = initPlan(ticketPlan, action, ir, application);
+         
+         req.add( new AttributeRequest("Notes", ProvisioningPlan.Operation.Add, IdentityRequestSummarizer.summarizeCompleteHTML(ir, getOptions()) ) );
+         req.add( new AttributeRequest("Summary", "IdentityIQ Request Completed") );
+         req.add( new AttributeRequest("Submitter", ir.getRequesterDisplayName()) );  
+         if ( ir.isTerminated() ) {         
+             req.add( new AttributeRequest("Status", "Cancelled") );         
+             req.add( new AttributeRequest("Status_Reason", "By User") );        
+             req.add( new AttributeRequest("Details", "IdentityIQ Provisioning Request Canceled") );                          
+         } else         
+         if ( ir.isSuccessful() ) {
+            req.add( new AttributeRequest("Status", "Closed") );
+            req.add( new AttributeRequest("Status_Reason", "Successful") );
+            req.add( new AttributeRequest("Details", "IdentityIQ Provisioning Request Completed") );
+         } else
+         if ( ir.isIncomplete() ) { 
+             req.add( new AttributeRequest("Status", "Closed") );
+             req.add( new AttributeRequest("Status_Reason", "With Issues") );
+             req.add( new AttributeRequest("Details", "IdentityIQ Provisioning Request - One or more items failed") );
+         }  else
+         if ( ir.isFailure() ) {
+            req.add( new AttributeRequest("Status", "Closed") );         
+            req.add( new AttributeRequest("Status_Reason", "System Errors") );
+            req.add( new AttributeRequest("Details", "IdentityIQ Provisioning Request Failed") );            
+         }         
+         return ticketPlan;         
+     }       
+     
+     Map _appMapping;
+     
+     /**
+      * Build this map once....
+      */
+     private Map getApplicationMapping() {
+        if ( _appMapping == null ) {
+            _appMapping = new HashMap();
+            _appMapping.put("IIQ", "Identity IQ");
+            _appMapping.put("LCM Test App1", "Global schematic flux capacitor data store");
+        } 
+        return _appMapping;
+     }
+     
+     /**
+      * Method to return options for the calls into the identity request to html rendering code.
+      */
+     private Map getOptions() {     
+         Map options = new HashMap();
+         options.put(IdentityRequestSummarizer.OP_APPLICATION_MAPPING, getApplicationMapping());
+         return options;     
+     }
+       
+     ///////////////////////////////////////////////
+     // Main
+     //////////////////////////////////////////////
+
+//System.out.println("ENTER1. Ticket plan generation rule start." + action);       
+     ProvisioningPlan ticketPlan = null;
+     
+     if ( identityRequest == null ) {
+         throw new Exception("Identity request was null, unable to build ticket plan.");
+     }           
+     if ( Util.nullSafeEq(action, "open" ) || Util.nullSafeEq(action, "openNoApproval" ) ) {
+         ticketPlan = buildOpenTicketPlan(action, identityRequest, appName);
+     } else    
+     if ( Util.nullSafeEq(action, "postApproval" ) ) {
+         ticketPlan = buildPostApprovalTicketPlan(action, identityRequest, appName);              
+     } else 
+     if ( Util.nullSafeEq(action, "postProvisioning" ) ) {
+         ticketPlan = buildPostProvisioningTicketPlan(action, identityRequest, appName);              
+     } else
+     if ( Util.nullSafeEq(action, "complete" ) ) {
+         ticketPlan = buildCompleteProvisioningTicketPlan(action, identityRequest, appName);              
+     } else {
+         throw new Exception("Unhandled action "+action+"' passed into ticket generation rule. Plan could not be generated");
+     }
+//System.out.println("EXIT1. Ticket plan generation rule end.\n" + ticketPlan.toXml());
+     return ticketPlan;
+    
+  </Source>
+</Rule>

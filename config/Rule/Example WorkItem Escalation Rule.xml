@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example WorkItem Escalation Rule" type="Escalation">
+  <Description>Example rule to escalate any workitems or certification items that are owned by curly to be re-assigned to larry and any items assigned to larry assigned to mo.</Description>
+  <Signature returnType="String">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="item">
+        <Description>
+          The sailpoint.object.Notifiable to escalate.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="newOwner">
+        <Description>
+          The name of the Identity object that should be the new owner of
+          the notifiable.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import sailpoint.object.Identity;
+
+    String newOwner = "curly";
+    Identity currentOwner = item.getNotificationOwner(context);
+    if ( currentOwner != null ) {
+        String currentOwnerName =currentOwner.getName();
+        if ( currentOwnerName.compareTo("curly") == 0 ) {
+            newOwner = "larry";
+        } else
+        if ( currentOwnerName.compareTo("larry") == 0 ) {
+            newOwner = "mo";
+        }
+    }
+    return newOwner;</Source>
+</Rule>

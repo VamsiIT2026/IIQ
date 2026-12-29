@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-WorkGroup" type="Validation">
+  <Source>
+
+
+  import java.sql.Connection;
+  import sailpoint.object.*;
+  import java.sql.DriverManager;
+  import java.sql.PreparedStatement;
+  import java.sql.SQLException;
+  import sailpoint.object.ProvisioningResult;import sailpoint.api.IdentityService;
+  import sailpoint.tools.Util;
+  import java.util.*;
+  import java.text.SimpleDateFormat;
+   import java.io.File;
+  
+  
+  import sailpoint.object.Identity;
+import sailpoint.api.ObjectUtil;
+import java.util.Iterator;
+import java.util.List;
+import java.util.ArrayList;
+  import java.util.Arrays;
+  
+    Identity id =
+    context.getObjectByName(Identity.class,"EMP_5000");
+ 
+  // Get workgroup
+  Identity wg =
+    context.getObjectByName(Identity.class,
+                            "CP BatchReqApprovals");
+ 
+  
+  
+  id.remove(wg);
+  
+  context.saveObject(id);
+ 
+  context.commitTransaction();
+  return "success"; 
+  
+  
+  
+  
+  
+  
+  
+ // Get user
+  Identity id =
+    context.getObjectByName(Identity.class,"EMP_5001");
+ 
+  // Get workgroup
+  Identity wg =
+    context.getObjectByName(Identity.class,
+                            "CP BatchReqApprovals");
+ 
+  List resultSet = new ArrayList();
+resultSet.add(wg);
+  id.setWorkgroups(resultSet);
+ 
+  context.saveObject(id);
+ 
+  context.commitTransaction();
+  return "success"; 
+  
+  
+  
+  
+  
+  
+  
+  
+  
+ 
+Identity workgroup = context.getObjectByName(Identity.class, "CP BatchReqApprovals");
+ 
+List ha = new ArrayList();
+  ha.add("name");
+ha.add("department");
+
+List result = new ArrayList();
+ int count=0;
+Iterator members = ObjectUtil.getWorkgroupMembers(context, workgroup, ha);
+
+ 
+while(members.hasNext()){
+    Object[] obj = (Object[]) members.next();
+ //  return obj.length;
+  
+    result.add(obj[0]);   // name
+    result.add(obj[1]);
+}
+ 
+return result;
+  
+  
+
+
+  
+  
+
+  </Source>
+</Rule>

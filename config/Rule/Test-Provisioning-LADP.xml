@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Test-Provisioning-LADP" type="Validation">
+  <Source>
+
+
+ import sailpoint.api.Provisioner;
+import sailpoint.object.Application;
+import sailpoint.object.Identity;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+import sailpoint.object.ProvisioningProject;
+  import sailpoint.object.Attributes;
+
+// Get Identity
+Identity identity = context.getObjectByName(Identity.class, "SUCH");
+if (identity == null) {
+    return "Identity SUCH not found.";
+}
+
+// Get Application
+Application app = context.getObjectByName(Application.class, "test");
+if (app == null) {
+    return "Application 'test' not found.";
+}
+
+// Build DN
+String userName = "AKKU";
+
+
+// Create Provisioning Plan
+ProvisioningPlan plan = new ProvisioningPlan();
+plan.setIdentity(identity);
+
+AccountRequest accountRequest = new AccountRequest();
+
+accountRequest.setApplication("LDAP");
+accountRequest.setNativeIdentity("uid=AKKU,ou=users,ou=system");
+accountRequest.setOperation(AccountRequest.Operation.Modify);
+
+
+  
+  accountRequest.add(new AttributeRequest("newNativeIdentity", ProvisioningPlan.Operation.Set,"uid=AKKU,ou=disableUsers,ou=system"));
+
+
+
+
+
+
+
+plan.add(accountRequest);
+
+// Execute Provisioning
+Provisioner provisioner = new Provisioner(context);
+provisioner.setNoLocking(true);
+
+// Compile
+ProvisioningProject project = provisioner.compile(plan);
+
+if (project == null) {
+    return "ProvisioningProject is NULL.\n\nPlan:\n" + plan.toXml();
+}
+
+// Execute
+provisioner.execute(project);
+
+// Return Result
+return project.toXml();
+ 
+  
+  
+  
+
+  </Source>
+</Rule>

@@ -1,0 +1,108 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="ExampleAzureActiveDirectoryUsingTenantIdSAML" type="SAMLCorrelation">
+  <Signature returnType="SailPointObject" />
+  <Source>
+//
+// This rule is used to correlate an SSO provider claim to an IdentityIQ identity. It will attempt
+// to use the "default" claim as the variable and look up the Identity based on email or
+// user object identifier. In the case of Azure Active Directory, the default claim is "nameId".
+// It will look for an "@" in the value. If found, assume we should correlate via the Identity
+// email address; otherwise, assume the value is the user object identifier and correlate via
+// the Link nativeIdentity property.
+//
+// This rule depends on a new application property (tenantId) added in Release 8.3. It will use that property
+// to find the application to which the authenticating user should belong. The tenant is stored in the
+// application attributes.
+//
+import sailpoint.object.Identity;
+import sailpoint.object.Application;
+import sailpoint.tools.JsonHelper;
+import sailpoint.api.ObjectUtil;
+import sailpoint.tools.Util;
+
+log.debug("Azure Active Directory SAML Rule Starting");
+
+Identity identity;
+
+if (assertionAttributes != null &amp;&amp; !assertionAttributes.isEmpty()) {
+    // log the provided claims
+    log.debug("===== Claims Start =====");
+    log.debug(JsonHelper.toJson(assertionAttributes));
+    log.debug("===== Claims End =====");
+
+    // this is the tenant ID or identifier of the application. It will be used to find the configured AD application.
+    String tenantIdProp = "http://schemas.microsoft.com/identity/claims/tenantid";
+
+    // this should be set to the default claim used by the active directory. It will contain the value used to look up an identity
+    String defaultProp = "nameId";   // default property that can be mapped to any claim on the AD side
+
+    // get the value associated with correlation property
+    String defaultPropValue = (String) assertionAttributes.get(defaultProp);
+
+    // the the tenant ID value
+    String tenantId = (String) assertionAttributes.get(tenantIdProp);
+
+    log.debug("Default Prop: " + defaultProp);
+    log.debug("Default Prop Value: " + defaultPropValue);
+    log.debug("Tenant ID: " + tenantId);
+
+    if (tenantId != null) {
+        // look up AD application by tenant ID - this assumes Azure only - add others as needed
+        // the tenant ID is a property added during the Azure application creation and stored as an attribute (tenantId)
+        Application app = ObjectUtil.getApplicationByAttribute("tenantId", tenantId, Arrays.asList("Azure Active Directory"), context);
+
+        if (app != null) {
+            // if the value looks like an email address, find Identity by email; otherwise, assume it is the nativeIdentity in the Link
+            if (defaultPropValue.contains("@")) {
+                log.debug("Correlating IIQ user by email.");
+
+                List&lt;Identity&gt; identities = ObjectUtil.getIdentitiesFromEmail(context, defaultPropValue);
+
+                if (identities == null || identities.isEmpty()) {
+                    log.warn("No IIQ Identity found for " + defaultPropValue + ".");
+                }
+                else if (identities.size() &gt; 1) {
+                    log.warn("More than one Identity matched " + defaultPropValue + ". Cannot determine proper object.");
+                }
+                else {
+                    identity = identities.get(0);
+                }
+            }
+            else {
+                log.debug("Correlating IIQ user by Link nativeIdentity.");
+
+                String identityId = ObjectUtil.getIdentityFromLink(context, app, null, defaultPropValue);
+
+                if (Util.isNotNullOrEmpty(identityId)) {
+                    identity = context.getObjectById(Identity.class, identityId);
+                }
+                else {
+                    log.warn("No Identity found for Application '" + tid + "' and AD user '" + defaultPropValue + "'.");
+                }
+            }
+
+            if (identity == null) {
+                log.warn("IIQ user could not be found using property value: " + defaultPropValue);
+            }
+            else {
+                log.debug("Found matching Identity (" + identity.getName() + ") for " + defaultPropValue + ".");
+            }
+        }
+        else {
+            log.warn("Unable to authenticate user because the application with tenant ID " + tenantId + " does not exist.");
+        }
+    }
+    else {
+        log.warn("Unable to authenticate user because of missing application tenant ID value.");
+    }
+}
+else {
+    log.warn("No assertion attributes provided from SSO provider.");
+}
+
+log.debug("Azure Active Directory SAML Rule Finished");
+
+return identity;
+</Source>
+</Rule>

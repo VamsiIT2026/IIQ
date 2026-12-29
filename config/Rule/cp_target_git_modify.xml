@@ -1,0 +1,131 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_target_git_modify" type="JDBCOperationProvisioning">
+  <Description>This rule is used by the JDBC connector to do provisioning of the data .</Description>
+  <Signature returnType="ProvisioningResult" />
+  <Source>import java.util.*;
+import org.apache.log4j.Logger;
+import java.sql.*;
+import sailpoint.object.*;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+
+Logger log = Logger.getLogger("com.aci.Entitlement.testing");
+
+List accounts = plan.getAccountRequests();
+log.debug("Provisioning Plan123456 " + plan.toXml());
+
+ProvisioningResult provResult = new ProvisioningResult();
+
+Statement stmt = null;
+boolean email=false;
+
+List previlizedRole = new ArrayList();
+List deletedRole = new ArrayList();
+
+Identity ide = null;
+String accountId = null;
+
+if (accounts != null &amp;&amp; !accounts.isEmpty()) {
+
+    for (AccountRequest temp : accounts) {
+
+        accountId = temp.getNativeIdentity();
+        ide = context.getObjectByName(Identity.class, accountId);
+
+        log.debug("Account ID: " + accountId);
+        log.debug("Account ID: " + accountId);
+
+        List attReqList = temp.getAttributeRequests();
+
+        if(attReqList != null){
+
+            for (AttributeRequest ar : attReqList) {
+
+                String attributeName = ar.getName();
+                Object value = ar.getValue();
+                 
+                log.debug("Attribute Name: " + attributeName);
+                log.debug("operation Value: " + ar.getOperation());
+                 log.debug("Object value = " + ar.getValue());
+
+                try {
+
+                    stmt = connection.createStatement();
+
+                    if(ProvisioningPlan.Operation.Add.equals(ar.getOperation())){
+
+                        String query =
+                        "INSERT INTO account_entitlement(account_id, entitlementname) " +
+                        "VALUES ('" + accountId + "', '" + value + "')";
+
+                        log.debug("Executing SQL: " + query);
+                        stmt.executeUpdate(query);
+                    }
+
+                    else if(ProvisioningPlan.Operation.Remove.equals(ar.getOperation())){
+                                 email=true;
+
+                        Custom customObject = context.getObjectByName(Custom.class, "Some Custom Object");
+
+                        List ents = (List) customObject.get("entitlments");
+
+                        if(ents != null &amp;&amp; ents.contains(value)){
+
+                            log.debug("Privileged entitlement cannot be deleted: " + value);
+                            previlizedRole.add(value);
+                            continue;
+
+                        } else {
+
+                            String query =
+                            "DELETE FROM account_entitlement " +
+                            "WHERE account_id = '" + accountId + "' " +
+                            "AND entitlementname = '" + value + "'";
+
+                            log.debug("Executing SQL: " + query);
+                            stmt.executeUpdate(query);
+
+                            deletedRole.add(value);
+                        }
+                    }
+
+                    provResult.setStatus(ProvisioningResult.STATUS_COMMITTED);
+
+                } catch(Exception e){
+
+                    log.error("Provisioning failed", e);
+                    provResult.setStatus(ProvisioningResult.STATUS_FAILED);
+                }
+            }
+        }
+    }
+}
+
+// send email notification
+
+
+
+        EmailTemplate template = context.getObjectByName(EmailTemplate.class, "cp_custom_object");
+          if(template !=null  &amp;&amp; email){
+         EmailOptions options = new EmailOptions();
+        options.setTo("vamsi@gamil.com");
+
+        Map args = new HashMap();
+        args.put("deletedRoles", deletedRole);
+        args.put("privilegedRoles", previlizedRole);
+
+        options.setVariables(args);
+
+        context.sendEmailNotification(template, options);
+
+        log.debug("Email sent successfully");
+
+
+
+
+}
+        
+   
+return provResult;</Source>
+</Rule>

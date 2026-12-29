@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_test_provisioningsingle">
+  <Source>
+import sailpoint.api.IdentityService;
+import sailpoint.object.*;
+  import java.util.List;
+
+String name = "EMP_5005";
+
+Identity new_Ide = context.getObjectByName(Identity.class, name);
+Application app = context.getObjectByName(Application.class, "Test Application");
+
+IdentityService isv = new IdentityService(context);
+Link link = isv.getLink(new_Ide, app, null,"AsayPGE_ept");
+
+Object obj = link.getAttribute("groups");
+return (List) obj;
+
+  
+  
+ 
+  
+  
+
+
+
+
+  
+
+  </Source>
+</Rule>

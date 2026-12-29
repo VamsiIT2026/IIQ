@@ -1,0 +1,90 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_certification_ent_exclusion" type="CertificationExclusion">
+  <Description>This rule is an example Certification Exclusion rule that removes all of the certifiable items from a certification if the identity being certified is marked as inactive.</Description>
+  <Signature returnType="String" />
+  <Source>import java.util.Iterator;
+import java.util.Map;
+
+import sailpoint.object.EntitlementGroup;
+import sailpoint.object.Attributes;
+
+log.debug("=== JDBC Entitlement Exclusion Rule START ===");
+
+String excludeEntitlement = "ADMIN";   // Change this to your entitlement value
+log.debug("Exclude Entitlement = " + excludeEntitlement);
+
+if (items != null) {
+    log.debug("Items collection is NOT NULL");
+    log.debug("Total items before filtering: " + items.size());
+
+    Iterator it = items.iterator();
+
+    while (it.hasNext()) {
+        log.debug("--------------------------------------------------");
+
+        Object obj = it.next();
+        log.debug("Current object: " + obj);
+
+        if (obj instanceof EntitlementGroup) {
+            EntitlementGroup item = (EntitlementGroup) obj;
+            log.debug("Object is EntitlementGroup");
+            log.debug("EntitlementGroup XML: " + item.toXml());
+
+            Attributes attrs = item.getAttributes();
+
+            if (attrs != null) {
+                Map attrMap = attrs.getMap();
+                log.debug("Attributes map: " + attrMap);
+
+                boolean excludeItem = false;
+
+                for (Object keyObj : attrMap.keySet()) {
+                    String key = keyObj.toString();
+                    Object valueObj = attrMap.get(keyObj);
+
+                    log.debug("Checking key = " + key + ", value = " + valueObj);
+
+                    if (valueObj != null) {
+                        String value = valueObj.toString();
+
+                        if (value.equalsIgnoreCase("e9")) {
+                            log.debug("Matched excluded entitlement value: " + value);
+                            excludeItem = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (excludeItem) {
+                    itemsToExclude.add(item);
+                    explanation = "Excluded JDBC entitlement: " + excludeEntitlement;
+                    log.debug("Item added to itemsToExclude");
+                } else {
+                    log.debug("No excluded entitlement found for this item");
+                }
+
+            } else {
+                log.debug("Attributes are NULL for this EntitlementGroup");
+            }
+
+        } else {
+            log.debug("Object is NOT EntitlementGroup. Class = " + obj.getClass().getName());
+        }
+    }
+
+    log.debug("Total items to exclude: " + itemsToExclude.size());
+
+    items.removeAll(itemsToExclude);
+
+    log.debug("Total items after filtering: " + items.size());
+
+} else {
+    log.debug("Items collection is NULL");
+}
+
+log.debug("Final explanation returned: " + explanation);
+log.debug("=== JDBC Entitlement Exclusion Rule END ===");
+
+return explanation;</Source>
+</Rule>

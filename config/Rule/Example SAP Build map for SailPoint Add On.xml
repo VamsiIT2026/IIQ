@@ -1,0 +1,103 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example SAP Build map for SailPoint Add On" type="SAPBuildMap">
+  <Description>
+      This is an example rule which uses SaiLpoint Add On instead of RFC_READ_TABLE. This rule fetches the
+      columns BNAME, LTIME, PWDSTATE and TRDAT for accounts fulfilling the filter criteria passed in where clause.
+      To use SailPoint FM, the fields and tables that are queried will need to be added in /SAILPOIN/CONF. For more
+      information, refer to connector document.
+    </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="destination">
+        <Description>
+            A connected/ready to use com.sap.conn.jco.JCoDestination object that can be used to
+            call bapi, function modules and call to SAP tables. This is the main object used in making BAPI
+            calls using the JCo interface. This destination object is shared with the connector
+            implementation and the connector controls the destination's lifecycle.
+          </Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>The schema that represents the object we are building.</Description>
+      </Argument>
+      <Argument name="connector">
+        <Description>
+            The SAP connector that is being used to communicate with SAP. This class is here
+            for convenience as there are many utility methods that make calling Function Modules and doing
+            table lookup easier
+          </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+            The SAP application object being used to connect to the SAP system.
+          </Description>
+      </Argument>
+      <Argument name="state">
+        <Description>
+            A map object that can be used to store data during the iteration process.
+          </Description>
+      </Argument>
+      <Argument name="object">
+        <Description>
+            A map object that holds the attributes that have been built up by the default
+            connector implementation. Any attributes built by this rule should be added to this object.
+            This object is handed by reference, so it can be used directly.
+          </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+      import sailpoint.connector.Connector;
+      import sailpoint.object.Attributes;
+      import sailpoint.tools.GeneralException;
+      import sailpoint.integration.XmlUtil;
+      import sailpoint.connector.*;
+      import sailpoint.connector.sap.tables.conditions.*;
+
+      try {
+        List resultList = new ArrayList();
+        List listConditionValue=new ArrayList();
+        List selColumn=new ArrayList();
+
+        //Thie method is used to fetch the name of FM that is selected in configuration.
+        String sailFMName = connector.getSailFMName();
+        String tableName = "USR02";
+        String id = object.getString("User Name");
+        String delimiter = "#";
+
+        //This list contains the columns that needs to be fetched from the table
+        selColumn.add("BNAME");
+        selColumn.add("LTIME");
+        selColumn.add("PWDSTATE");
+        selColumn.add("TRDAT");
+
+        //listQuery is the filter criteria for the query. Here columns are replaced by double
+        //question marks(??) and values are replaced by double ampersand(&amp;&amp;). When using IN
+        //for select criteria, do not enclose values with brackets.
+        String listQuery = "?? IN &amp;&amp; AND ?? EQ &amp;&amp;";
+
+        //The value here should be columns that are used in place of double question marks
+        //in the query. They should be backward slash separated and will be replace in the
+        //query in the order of which they are added.
+        String listConditionField = "USTYP/BNAME";
+
+        //This list will have the values that needs to be added in the query and
+        //will replace double ampersands.
+        //There needs to be a format followed for this.
+        //If the query contains IN, then it needs to be added as comma separated values
+        //For other fields, just add the value in the list. It should be noted that
+        //the order in which value is added is important.
+        listConditionValue.add(Collections.singletonList("A,B"));
+        listConditionValue.add(Collections.singletonList(id));
+
+        //querySAPTableWithSPBAPI is the method that will return the list of delimiter specified values.
+        // The last value in the method will depend if select one or multiple criteria. If it is single
+        //then new SingleFieldConditionQueryForSPBAPI() else use new MultiFieldQueryForSPBAPI()
+        resultList = connector.querySAPTableWithSPBAPI(destination,tableName,listConditionValue,selColumn,delimiter,
+        sailFMName, listQuery,listConditionField,new MultiFieldQueryForSPBAPI());
+
+      } catch ( Exception e ) {
+        e.printStackTrace();
+      }
+    </Source>
+</Rule>

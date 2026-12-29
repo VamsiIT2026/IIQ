@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Privileged Item Selector Example" type="PrivilegedItemSelector">
+  <Description>
+    An example rule that shows how you can filter the list of privileged items available to add based on the users
+    attributes or classifications on the privileged item.
+  </Description>
+  <Signature returnType="sailpoint.object.QueryInfo">
+    <Inputs>
+      <Argument name="log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="requester" type="sailpoint.object.Identity">
+        <Description>
+          Identity that is making the request.
+        </Description>
+      </Argument>
+      <Argument name="application" type="Application">
+        <Description>
+          The PAM application the container is associated with.
+        </Description>
+      </Argument>
+      <Argument name="container" type="ManagedAttribute">
+        <Description>
+          The container managed attribute that the privileged items would get added to.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="filter">
+        <Description>
+          A Filter object that will be used to search for accessible privileged items.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    import sailpoint.object.Filter;
+
+    //Filter based on Identity attributes and privileged item extended attributes
+    Filter attributeFilter = null;
+    if ("Accounting".equals(requester.getAttribute("Department"))) {
+       attributeFilter = Filter.eq("extended1", "accountingKey");
+    }
+
+    //Filter to include privileged items that have a specific classification on them
+    Filter classificationFilter = Filter.eq("classifications.classification.name","ClassificationOne");
+
+    if (attributeFilter != null) {
+       filter = Filter.and(attributeFilter, classificationFilter);
+    } else {
+       filter = classificationFilter;
+    }
+
+    return filter;
+  </Source>
+</Rule>

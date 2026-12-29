@@ -1,0 +1,194 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CP Global Rule" type="JDBCProvision">
+  <Description>This rule is used by the JDBC connector to do provisioning of the data .</Description>
+  <Signature returnType="ProvisioningResult">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The application whose data file is being processed.
+        </Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>
+          The Schema currently in use.
+        </Description>
+      </Argument>
+      <Argument name="connection">
+        <Description>
+          A connection object to connect to database.
+        </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+          The ProvisioningPlan created against the JDBC application.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>
+          A Provisioning Result object is desirable to return the status.IT can be a new object or part of  Provisioning Plan
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import sailpoint.object.ProvisioningPlan.AccountRequest;
+  import sailpoint.object.ProvisioningPlan.AttributeRequest;
+  import sailpoint.object.ProvisioningResult;
+  import sailpoint.object.Identity;
+  import java.sql.PreparedStatement;
+  import sailpoint.api.IdentityService;
+  import sailpoint.object.Link;
+
+  ProvisioningResult result = new ProvisioningResult();
+
+  log.error("Starting Provisioning Rule");
+  log.error("plan is ="+plan.toXml());
+
+  List accountRequests = plan.getAccountRequests();
+  log.debug("Account Requests : " + accountRequests);
+
+  Identity identity = plan.getIdentity();
+  log.debug("Identity : " + identity);
+
+  for(AccountRequest accReq : accountRequests) {
+
+    log.debug("Processing Account Request : " + accReq);
+
+    if(AccountRequest.Operation.Create.equals(accReq.getOperation())) {
+
+
+      log.debug("Create operation detected");
+
+      String accountId = identity.getName();
+
+
+      String firstName = identity.getFirstname();
+
+
+      String lastName = identity.getLastname();
+
+
+      String email = identity.getEmail();
+
+
+      String status = identity.getStringAttribute("status");
+
+
+      String value = accReq.getAttributeRequest("groups").getValue().toString();
+
+
+      if(value.startsWith("[") &amp;&amp; value.endsWith("]")) {
+
+        value = value.substring(1, value.length() - 1);
+
+        log.error("Formatted entitlement value : " + value);
+      }
+
+      String first = value.split(",")[0];
+      log.error("First entitlement : " + first);
+
+      String userName = firstName.charAt(0) +
+        (lastName.length() &gt;= 4 ? lastName.substring(0,3) : lastName)
+        + first.split("_")[1] + "_ept";
+      accReq.setNativeIdentity(userName);
+
+      log.debug("Generated username : " + userName);
+
+      String sql = "INSERT INTO test.ept_userbio " +
+        "(username, firstname, lastname, email, `groups`, `status`) " +
+        "VALUES (?, ?, ?, ?, ?, ?)";
+
+
+      log.debug("SQL Query : " + sql);
+
+      PreparedStatement ps = connection.prepareStatement(sql);
+
+      ps.setString(1, userName);
+
+
+      ps.setString(2, firstName);
+
+
+      ps.setString(3, lastName);
+
+
+      ps.setString(4, email);
+
+      ps.setString(5, value);
+
+      ps.setString(6, "active");
+
+
+      int rows = ps.executeUpdate();
+
+      log.error("Rows inserted : " + rows);
+
+      ps.close();
+      log.error("PreparedStatement closed");
+
+      result.setStatus(ProvisioningResult.STATUS_COMMITTED);
+
+      log.error("Provisioning status committed");
+    }
+    else if (AccountRequest.Operation.Modify.equals(accReq.getOperation())) {
+
+      log.error("Inside Modify Operation");
+
+      AttributeRequest attributeRequest = accReq.getAttributeRequest("groups");
+      log.error("attributeRequestis ="+attributeRequest);
+
+      if (attributeRequest != null @and
+          "Add".equalsIgnoreCase(attributeRequest.getOperation().toString())) {
+
+        log.error("AttributeRequest operation is Add");
+
+        IdentityService isv = new IdentityService(context);
+        Link link = isv.getLink(identity, application, null, accReq.getNativeIdentity());
+        log.debug("link is = "+link.toXml());
+
+        List existingGroupsObj =(List) link.getAttribute("groups");
+        log.debug("existingGroupsObj is = "+existingGroupsObj);
+        Object obj=attributeRequest.getValue();
+        log.debug("obj is = "+obj);
+
+        existingGroupsObj.add(obj);
+        log.debug("after existingGroupsObj is = "+existingGroupsObj);
+        String value = existingGroupsObj.toString();
+        log.debug("value is = "+value);
+        if(value.startsWith("[") &amp;&amp; value.endsWith("]")) {
+
+          value = value.substring(1, value.length() - 1);
+
+          log.error("Formatted entitlement value : " + value);
+        }
+
+
+        String query = "UPDATE ept_userbio SET `groups`=? WHERE username=?";
+        PreparedStatement ps = connection.prepareStatement(query);
+        ps.setString(1, value);
+        ps.setString(2, username);
+
+        int count = ps.executeUpdate();
+        log.error("Rows updated count : " + count);
+
+        ps.close();
+        log.error("PreparedStatement closed");
+      }
+    }
+
+  }
+
+  log.debug("Ending Provisioning Rule");</Source>
+</Rule>

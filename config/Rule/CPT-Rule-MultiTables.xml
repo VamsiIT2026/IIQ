@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-MultiTables" type="Validation">
+  <Source>
+
+
+  import java.sql.Connection;
+  import sailpoint.object.*;
+  import java.sql.DriverManager;
+  import java.sql.PreparedStatement;
+  import java.sql.SQLException;
+  import sailpoint.object.ProvisioningResult;import sailpoint.api.IdentityService;
+  import sailpoint.tools.Util;
+  import java.util.*;
+  import java.text.SimpleDateFormat;
+   import java.io.File;
+  
+  
+  
+   QueryOptions query= new QueryOptions();
+  
+  query.addFilter(Filter.eq("links.application.authoritative",false));
+       
+                
+         List isc=  context.getObjects(Identity.class ,query);
+     List result=new ArrayList();
+          for(Identity ide:isc){
+          
+          result.add(ide.getName());
+          }
+                  
+                  return result;
+  
+   QueryOptions query= new QueryOptions();
+  
+  query.addFilter(Filter.eq("workItem.workflowCase.complete",false));
+       
+                  
+         List isc=  context.getObjects(Identity.class ,query);
+                  
+                  return isc;
+  
+  
+  
+  
+   QueryOptions query= new QueryOptions();
+  
+  query.addFilter(Filter.eq("identityEntitlements.application.type","JDBC"));
+   
+  
+  
+                  
+         List isc=  context.getObjects(Identity.class ,query);
+                  
+                  return isc;
+  
+  
+  
+  
+   QueryOptions query= new QueryOptions();
+  
+  query.addFilter(Filter.eq("owner.managerStatus",true));
+   query.addFilter(Filter.eq("workflowCase.complete",false));
+  
+  
+  
+                  
+         List isc=  context.getObjects(WorkItem.class ,query);
+                  
+                  return isc;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  QueryOptions query= new QueryOptions();
+  
+  query.addFilter(Filter.eq("links.application.type","JDBC"));
+  
+  
+                  
+         List isc=  context.getObjects(Identity.class ,query);
+                  
+                  return isc;
+
+  
+  </Source>
+</Rule>

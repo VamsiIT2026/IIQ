@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp mover rule" type="IdentityTrigger">
+  <Description>This rule can be used for Certification Events that use rule triggers. The previousIdentity and newIdentity hold snapshots of the identity before the update has occurred and the state of the identity after the update, respectively.</Description>
+  <Signature returnType="boolean">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="previousIdentity">
+        <Description>
+          The identity before the refresh/aggregation (this will be null when an
+          identity is created).
+        </Description>
+      </Argument>
+      <Argument name="newIdentity">
+        <Description>
+          The identity after the refresh/aggregation (this will be null when an
+          identity is deleted).
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>
+          A boolean describing the result of the rule.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import sailpoint.object.Identity;
+
+log.debug("Rule execution started");
+
+// Get managers
+Identity preManager = previousIdentity.getManager();
+log.debug("preManager fetched: " + (preManager != null ? preManager.getName() : "null"));
+
+Identity newManager = newIdentity.getManager();
+log.debug("newManager fetched: " + (newManager != null ? newManager.getName() : "null"));
+
+// Check both not null
+if (preManager != null @and newManager != null) {
+
+    log.debug("Both managers are not null, comparing names");
+
+    if (preManager.getName().equalsIgnoreCase(newManager.getName())) {
+        log.debug("Managers are same, returning false");
+        return false;
+    } else {
+        log.debug("Managers are different, returning true");
+        return true;
+    }
+
+} else {
+    log.debug("One or both managers are null, no return from condition");
+}</Source>
+</Rule>

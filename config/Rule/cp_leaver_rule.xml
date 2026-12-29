@@ -1,0 +1,105 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_leaver_rule" type="IdentityTrigger">
+  <Description>This rule can be used for Certification Events that use rule triggers. The previousIdentity and newIdentity hold snapshots of the identity before the update has occurred and the state of the identity after the update, respectively.</Description>
+  <Signature returnType="boolean">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="previousIdentity">
+        <Description>
+          The identity before the refresh/aggregation (this will be null when an
+          identity is created).
+        </Description>
+      </Argument>
+      <Argument name="newIdentity">
+        <Description>
+          The identity after the refresh/aggregation (this will be null when an
+          identity is deleted).
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>
+          A boolean describing the result of the rule.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import sailpoint.object.*;
+import java.util.Date;
+import java.text.SimpleDateFormat;
+
+if (previousIdentity == null || newIdentity == null) {
+    log.debug("previous or new identity are geeting null");
+    return false;
+}
+
+String preStatus = previousIdentity.getStringAttribute("status");
+String newStatus = newIdentity.getStringAttribute("status");
+
+String preLeavingDate = previousIdentity.getStringAttribute("leave_date");
+String newLeavingDate = newIdentity.getStringAttribute("leave_date");
+
+ log.info("newIdentity= 12345"+newIdentity.toXml());
+ log.info("previousIdentity=12345 "+previousIdentity.toXml());
+
+log.info("preStatus = "+preStatus );
+log.info("newStatus = "+newStatus );
+log.info("newLeavingDate = "+newLeavingDate );
+log.info("preLeavingDate = "+preLeavingDate);
+
+if (preStatus != null &amp;&amp; newStatus != null &amp;&amp; preLeavingDate != null &amp;&amp; newLeavingDate != null) {
+
+    if (preStatus.equalsIgnoreCase("active") &amp;&amp; newStatus.equalsIgnoreCase("withdrawn")) {
+
+        log.info("Employee statuse was changed");
+
+        try {
+
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            sdf.setLenient(false);
+
+           
+            Date newLeaveDate = sdf.parse(newLeavingDate);
+
+
+            // Get today's date (without time)
+             Date today = sdf.parse(sdf.format(new Date()));
+             log.info("today  date is=" +today);
+
+            boolean isTodayEqualNew = today.equals(newLeaveDate);
+            log.info("tisTodayEqualNew = "+isTodayEqualNew);
+ 
+            if (isTodayEqualNew) {
+                log.info("Today equals preLeaveDate and preLeaveDate equals newLeaveDate");
+                return true;
+            }
+
+        } catch (Exception e) {
+            log.error("Date parsing error", e);
+        }
+
+    } else {
+       log.info("newIdentity= 123"+newIdentity.toXml());
+       log.info("previousIdentity= "+previousIdentity.toXml());
+        log.error("Emplyee status was not changed");
+    }
+
+} else {
+
+    log.error("you are getting null values from one of the(previous satus, new status,previous leaving  date,new leaing date)");
+    return false;
+}
+
+return false;</Source>
+</Rule>

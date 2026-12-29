@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_launch_certificate">
+  <Source>
+
+import sailpoint.object.Identity;
+import sailpoint.object.CertificationDefinition;
+import sailpoint.object.TaskDefinition;
+import sailpoint.object.TaskSchedule;
+import sailpoint.api.TaskManager;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Date;
+ 
+ 
+Identity requestor = context.getObjectByName(Identity.class, "spadmin");
+Identity user = context.getObjectByName(Identity.class, "EMP_5003");
+ 
+if (user == null) {
+    log.error("User not found: " + user);
+    return;
+}
+ 
+Identity certifier = user.getManager();
+ 
+if (certifier == null) {
+    log.error("Manager is null for user: " + user.getName());
+    return;
+}
+ 
+ 
+CertificationDefinition template = context.getObjectByName(
+    CertificationDefinition.class,
+    "cp Manager Certification"
+);
+ 
+if (template == null) {
+    log.error("Template not found");
+    return;
+}
+ 
+CertificationDefinition def = (CertificationDefinition) template.derive(context);
+ 
+String name = "Manager Change Cert - " + user.getName();
+ 
+def.setName(name);
+//def.setIdentitiesToCertify(ids);
+def.setCertifierName(certifier.getName());
+ 
+context.saveObject(def);
+context.commitTransaction();
+ 
+TaskDefinition taskDef = context.getObjectByName(
+    TaskDefinition.class,
+    "Certification Manager"
+);
+ 
+if (taskDef == null) {
+    log.error("TaskDefinition not found");
+    return;
+}
+ 
+TaskSchedule ts = new TaskSchedule();
+ts.setName("Trigger Cert - " + new Date());
+ts.setLauncher(requestor.getName());
+ 
+ts.setArgument("certificationDefinitionId", def.getId());
+ 
+TaskManager tm = new TaskManager(context);
+tm.runNow(ts);
+ 
+//log.debug("Certification triggered successfully");
+
+
+
+return taskDef;
+
+  </Source>
+</Rule>

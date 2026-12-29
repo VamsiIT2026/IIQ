@@ -1,0 +1,148 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Post Joiner Rule - Create PAM Container and Add Identities" type="PostLifecycle">
+  <Description>
+        This is an example of how to create a PAM container and add identities and permissions to the container.
+    </Description>
+  <ReferencedRules>
+    <Reference class="sailpoint.object.Rule" name="Post Joiner Rule - Create PAM Container" />
+  </ReferencedRules>
+  <Source>
+    
+    import sailpoint.service.pam.ContainerProvisioningService;
+    import sailpoint.api.IdentityLifecycler;
+    import sailpoint.service.pam.PamUtil;
+    import sailpoint.workflow.PAMLibrary;
+
+    /**
+     * Convenience method to launch a PAM workflow
+     * @param identityToAdd - The identity name to be added to the container
+     * @param accountName   - The account name in PAM App
+     * @param permissions   - The list of permissions
+     */
+    private ProvisioningPlan createIdentityPermissionPlan(String identityToAdd, String accountName, List permissions) {
+        log.debug("Starting createIdentityPermissionPlan for " + containerName);
+        ProvisioningPlan provisioningPlan = null;
+        try {
+            Application pamApplication = context.getObject(Application.class, pamAppName);
+
+            //let's pull the container
+            Target containerEntity = PamUtil.getContainer(context, pamApplication, containerName);
+
+            //The identity that we are adding to the new container
+            Identity identity = context.getObject(Identity.class, identityToAdd);
+
+            //ID of the account DonnaScottPS for PAM Demodata
+            String linkId = PamUtil.getAccountId(context, pamApplication, identity, accountName);
+
+            provisioningPlan = service.createProvisioningPlan(identity.getId(), linkId, permissions, containerEntity, pamApplication);
+
+            log.debug("Finishing createIdentityPermissionPlan for " + containerName);
+        } catch(Exception e) {
+            log.error("Error generating the provisining plan for " + identityToAdd);
+        }
+        return provisioningPlan;
+    }
+
+    /**
+     * Convenience method to launch a PAM workflow
+     * @param plan         - The provisioning plan
+     * @param workflowName - The workflow name
+     * @param pamAppName   - The PAM application
+     */
+    private void launchIdentityPermissionWorkflow(ProvisioningPlan plan, String workflowName, String pamAppName) {
+        log.debug("Starting launchIdentityPermissionWorkflow");
+
+        Attributes ops = new Attributes();
+        ops.put(PAMLibrary.ARG_CONTAINER_NAME, containerName);
+        ops.put(PAMLibrary.ARG_CONTAINER_DISPLAY_NAME, containerDisplayName);
+        ops.put("launcher", launcherName);
+        //for the purpose of this example we are disabling approvals
+        //if you want to use the default in the workflow, just comment out the following line,
+        //then approvals are going to be generated.
+        ops.put(PAMLibrary.ARG_APPROVAL_SCHEMA, "none");
+        //if you added a container owner, we need this
+        //ops.put(PAMLibrary.ARG_CONTAINER_OWNER_NAME, "ownerName");
+
+        try {
+            IdentityLifecycler cycler = new IdentityLifecycler(context);
+            cycler.launchUpdate(launcherName, plan.getIdentity(), plan, workflowName, ops);
+            log.debug("Identity and permissions for " + plan.getIdentity().getName() + " were added to container " + containerName);
+        } catch (Exception e) {
+            log.error("Error adding the identity and permissions for " + plan.getIdentity().getName(), e);
+        }
+
+        log.debug("Finishing launchIdentityPermissionWorkflow");
+    }
+
+    /**
+     * Convenience method run a PIRM task
+     * @param taskName - The name of the task
+     */
+    private void runTaskPIRM(String taskName) {
+        Attributes taskAttr = new Attributes();
+        //the majority of these attributes are optional
+        taskAttr.put("TaskDefinition.runLengthAverage", "40");
+        taskAttr.put("TaskDefinition.runLengthTotal", "3023");
+        taskAttr.put("TaskDefinition.runs", "75");
+        taskAttr.put("maxAge", "0");
+        taskAttr.put("maxVerificationDays", "7");
+        taskAttr.put("scanRequests", "true");
+        runTask(taskName, taskAttr);
+    }
+
+    /**
+     * Convenience method to add an Identity to a container
+     * @param identityToAdd - The identity user name
+     * @param accountName   - The account of the identity in the PAM App
+     * @param permissions   - List of permissions to be added
+     */
+    private void addIdentyToContainer(String identityToAdd, String accountName, List permissions) {
+        ProvisioningPlan permissionIdentityPlan = createIdentityPermissionPlan(identityToAdd, accountName, permissions);
+
+        if (permissionIdentityPlan != null) {
+            String workflowName = "PAM Identity Provisioning";
+
+            launchIdentityPermissionWorkflow(permissionIdentityPlan, workflowName, pamAppName);
+
+            runTaskPIRM("Perform Identity Request Maintenance");
+        }
+    }
+
+    if (!containerCreated) {
+        log.debug("The creation of the container " + containerName + " failed. It is not possible to add Identities and Permissions.");
+        return;
+    } else {
+        log.debug("The creation of the container " + containerName + " was good. Let's add the identities and permissions.");
+    }
+
+    ContainerProvisioningService service = new ContainerProvisioningService(context, launcher, null);
+
+    List permissions_1 = new ArrayList();
+    permissions_1.add("View");
+    permissions_1.add("View Password");
+    permissions_1.add("View Permissions");
+
+    String identityToAdd_1 = "Donna.Scott";
+    //in order to add the identity to the container, the identity needs an account
+    //for the PAM app.
+    String pamAccountName_1 = "DonnaScottPS";
+
+    List permissions_2 = new ArrayList();
+    permissions_2.add("Create object");
+    permissions_2.add("Delete object");
+    permissions_2.add("Update object");
+
+    String identityToAdd_2 = "TestyOne";
+    String pamAccountName_2 = "TestyOne";
+
+    //this method will add the identity with the specified permissions
+    addIdentyToContainer(identityToAdd_1, pamAccountName_1, permissions_1);
+
+    //you can use a loop for many identities
+    addIdentyToContainer(identityToAdd_2, pamAccountName_2, permissions_2);
+
+    System.out.println("Happy coding!!!!!");
+    
+  </Source>
+</Rule>

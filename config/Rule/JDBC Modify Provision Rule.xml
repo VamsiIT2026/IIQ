@@ -1,0 +1,159 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="JDBC Modify Provision Rule" type="JDBCOperationProvisioning">
+  <Description>An example Provisioning rule for the JDBC Connector that modify the Account(s) in the database.</Description>
+  <Signature returnType="ProvisioningResult">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>The application whose data file is being processed.</Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>The Schema currently in use.</Description>
+      </Argument>
+      <Argument name="connection">
+        <Description>A connection object to connect to database.</Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>The ProvisioningPlan created against the JDBC application.</Description>
+      </Argument>
+      <Argument name="request">
+        <Description>The ProvisioningRequest created against the JDBC application.</Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>A Provisioning Result object is desirable to return the status.IT can be a new object or part of  Provisioning Plan</Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import java.util.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+import org.apache.log4j.Logger;
+
+import sailpoint.object.ProvisioningResult;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+
+Logger log = Logger.getLogger("com.aci.Entitlement.ModifyRule");
+
+ProvisioningResult provResult = new ProvisioningResult();
+
+try {
+
+    if (plan == null) {
+        log.error("Provisioning plan is null");
+        provResult.setStatus(ProvisioningResult.STATUS_FAILED);
+        return provResult;
+    }
+
+    log.debug("Provisioning Plan XML:\n" + plan.toXml());
+
+    List&lt;AccountRequest&gt; accountRequests = plan.getAccountRequests();
+
+    if (accountRequests != null) {
+
+        for (AccountRequest accountReq : accountRequests) {
+
+            String accountId = accountReq.getNativeIdentity();
+            log.debug("Processing account: " + accountId);
+
+            List&lt;AttributeRequest&gt; attrRequests = accountReq.getAttributeRequests();
+            if (attrRequests == null) {
+                continue;
+            }
+
+            for (AttributeRequest attrReq : attrRequests) {
+
+                String attrName = attrReq.getName();
+                Object valueObj = attrReq.getValue();
+                AttributeRequest.Operation operation = attrReq.getOperation();
+
+                if (valueObj == null) {
+                    log.warn("Value is null for attribute: " + attrName);
+                    continue;
+                }
+
+                String value = valueObj.toString();
+
+                log.debug("Attribute Name: " + attrName);
+                log.debug("Attribute Value: " + value);
+                log.debug("Attribute Operation: " + operation);
+
+                PreparedStatement ps = null;
+
+                try {
+
+                    // ==============================
+                    // ENTITLEMENT ADD
+                    // ==============================
+                    if (AttributeRequest.Operation.Add.equals(operation)) {
+
+                        String insertQuery =
+                            "INSERT INTO account_entitlements (account_id, entitlementname) VALUES (?, ?)";
+
+                        ps = connection.prepareStatement(insertQuery);
+                        ps.setString(1, accountId);
+                        ps.setString(2, value);
+
+                        ps.executeUpdate();
+
+                        log.debug("Entitlement INSERT successful for: " + value);
+                    }
+
+                    // ==============================
+                    // ENTITLEMENT REMOVE
+                    // ==============================
+                    else if (AttributeRequest.Operation.Remove.equals(operation)) {
+
+                        String deleteQuery =
+                            "DELETE FROM account_entitlements WHERE account_id=? AND entitlementname=?";
+
+                        ps = connection.prepareStatement(deleteQuery);
+                        ps.setString(1, accountId);
+                        ps.setString(2, value);
+
+                        ps.executeUpdate();
+
+                        log.debug("Entitlement DELETE successful for: " + value);
+                    }
+
+                } catch (Exception e) {
+
+                    log.error("SQL execution failed for account: " + accountId, e);
+                    provResult.setStatus(ProvisioningResult.STATUS_FAILED);
+                    return provResult;
+
+                } finally {
+
+                    if (ps != null) {
+                        try { ps.close(); } catch (SQLException e) {}
+                    }
+                }
+            }
+        }
+    }
+
+    provResult.setStatus(ProvisioningResult.STATUS_COMMITTED);
+
+} catch (Exception e) {
+
+    log.error("Modify Provision Rule failed", e);
+    provResult.setStatus(ProvisioningResult.STATUS_FAILED);
+}
+
+return provResult;</Source>
+</Rule>

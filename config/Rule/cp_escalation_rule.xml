@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_escalation_rule" type="Escalation">
+  <Description>Escalation rules are used by the Escalator to figure out where to route notifiable items (work items or certification items) that have expired.
+
+Escalation rules return a string which specifies the name of the identity that should receive the escalated item.</Description>
+  <Signature returnType="String">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="item">
+        <Description>
+          The sailpoint.object.Notifiable to escalate.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="newOwner">
+        <Description>
+          The name of the Identity object that should be the new owner of
+          the notifiable.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import sailpoint.object.Identity;
+
+log.debug("=== Escalation Rule START ===");
+
+String newOwner = "EMP_5005";
+log.debug("Escalating expired item to: " + newOwner);
+
+Identity currentOwner = item.getNotificationOwner(context);
+log.debug("Current Notification Owner: " + currentOwner);
+
+if (currentOwner != null) {
+    log.debug("Current Owner Name: " + currentOwner.getName());
+} else {
+    log.debug("Current Owner is NULL");
+}
+
+log.debug("Returning new escalation owner: " + newOwner);
+log.debug("=== Escalation Rule END ===");
+
+return newOwner;</Source>
+</Rule>

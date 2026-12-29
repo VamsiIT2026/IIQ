@@ -1,0 +1,73 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Work Item Forward to Valid Email" type="WorkItemForward">
+  <Description>
+  This example checks the Identity that owns the work item for an email address.
+  If there's no email address for the Identity, the rule trolls up the management
+  chain until it finds a manager with an email, then assigns that person to be the
+  owner of the work item.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="context" type="SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query
+          the system or execute other SailPointContext services.
+        </Description>
+      </Argument>
+      <Argument name="item">
+        <Description>
+          The WorkItem being opened or forwarded.
+        </Description>
+      </Argument>
+      <Argument name="owner">
+        <Description>
+          The Identity that currently owns the work item.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="newOwner">
+        <Description>
+          An Identity that should own the work item.  Alternatively, this can
+          be a String that is the name or id of the Identity.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+        import sailpoint.object.Identity;
+
+        // System.out.println("Input: " + identity);
+        Identity newOwner = identity;
+
+        String email = identity.getEmail();
+        // System.out.println("  email: " + email);
+        if ( email == null || email.length() == 0 ) {
+            newOwner = identity.getManager();
+            // System.out.println("newOwner: " + newOwner);
+            while ( newOwner != null ) {
+                email = newOwner.getEmail();
+                // System.out.println("  email: " + email);
+                if ( email != null &amp;&amp; email.length() &gt; 0 )
+                    break;
+                newOwner = newOwner.getManager();
+            }
+        }
+
+        if ( email == null || email.length() == 0 ) {
+                // This means that we did not find an identity with an email,
+                // so what should we do?  This will default to not changing the
+                // owner, but it could also assign it to a fixed user.
+            newOwner = identity;
+            // System.out.println("no owner with email found");
+        }
+
+        // System.out.println("Output: " + newOwner);
+        // System.out.println("");
+
+        return newOwner;
+    
+  </Source>
+</Rule>

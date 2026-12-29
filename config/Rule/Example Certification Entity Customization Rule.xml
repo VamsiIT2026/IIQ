@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Certification Entity Customization Rule" type="CertificationEntityCustomization">
+  <Description>
+   A CertificationEntity customization rule is run when a certification is
+   generated to allow the CertificationEntity to be customized.  For example,
+   default values can be calculated for the custom fields.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext to use.
+        </Description>
+      </Argument>
+      <Argument name="certification">
+        <Description>
+          The sailpoint.object.Certification to which the item is being added.
+        </Description>
+      </Argument>
+      <Argument name="certifiable">
+        <Description>
+          The sailpoint.object.Certifiable item for which the item is being
+          created.
+        </Description>
+      </Argument>
+      <Argument name="certifiableEntity">
+        <Description>
+          The sailpoint.object.AbstractCertifiableEntity from which the
+          certifiable was retrieved.
+        </Description>
+      </Argument>
+      <Argument name="certContext">
+        <Description>
+          The sailpoint.api.CertificationContext that is being used to build the
+          certification.
+        </Description>
+      </Argument>
+      <Argument name="entity">
+        <Description>
+          The sailpoint.object.CertificationEntity to be customized.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    
+    // Add interesting logic here.
+    entity.setCustom1("custom attribute 1");
+    entity.setCustom2("custom attribute 2");
+
+    Map customMap = new HashMap();
+    customMap.put("custom int field", 42);
+    entity.setCustomMap(customMap);
+    
+  </Source>
+</Rule>

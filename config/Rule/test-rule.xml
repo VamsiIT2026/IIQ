@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="test-rule" type="Validation">
+  <Source>
+
+
+  import java.sql.Connection;
+  import sailpoint.object.*;
+  import java.sql.DriverManager;
+  import java.sql.PreparedStatement;
+  import java.sql.SQLException;
+  import sailpoint.object.ProvisioningResult;import sailpoint.api.IdentityService;
+  import sailpoint.tools.Util;
+  import java.util.*;
+  import java.text.SimpleDateFormat;
+  
+  
+
+
+import sailpoint.object.Identity;
+import sailpoint.object.Bundle;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Iterator;
+  
+  ManagedAttribute ma = context.getObjectByName(ManagedAttribute.class, "DB_ADMIN");
+
+return ma.toXMl();
+  
+
+               
+               
+
+  
+  
+  
+
+  </Source>
+</Rule>

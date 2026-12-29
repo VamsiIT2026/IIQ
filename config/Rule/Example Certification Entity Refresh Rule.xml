@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Certification Entity Refresh Rule" type="CertificationEntityRefresh">
+  <Description>
+   A CertificationEntity refresh rule is run when a CertificationEntity is
+   refreshed.  For example, this can copy a custom field from the
+   CertificationEntity down onto all sub-items.
+  </Description>
+  <Signature returnType="String">
+    <Inputs>
+      <Argument name="context">
+        <Description>
+           A SailPointContext object used if its necessary
+           to query objects from the database.
+        </Description>
+      </Argument>
+      <Argument name="certification">
+        <Description>
+          The sailpoint.object.Certification being refreshed.
+        </Description>
+      </Argument>
+      <Argument name="entity">
+        <Description>
+          The sailpoint.object.CertificationEntity being refreshed.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    
+    import sailpoint.object.CertificationItem;
+
+    String custom1 = entity.getCustom1();
+    String custom2 = entity.getCustom2();
+    Map customMap = entity.getCustomMap();
+
+    if (null != entity.getItems()) {
+        for (Iterator it=entity.getItems().iterator(); it.hasNext(); ) {
+            CertificationItem item = (CertificationItem) it.next();
+            item.setCustom1(custom1);
+            item.setCustom2(custom2);
+            item.setCustomMap(customMap);
+        }
+    }
+    
+  </Source>
+</Rule>

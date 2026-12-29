@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="WebService SearchAfter Paging example AfterOperationRule" type="WebServiceAfterOperationRule">
+  <Description>The Web Services connector will call this rule after performing ANY defined operation. This rule can be
+      used to update the parsed resource object and/or add persistent values to the application's data.
+      (See information about what to return for more information)
+    </Description>
+  <Signature returnType="Object">
+    <Inputs>
+      <Argument name="log">
+        <Description>
+            The log object associated with the SailPointContext.
+          </Description>
+      </Argument>
+      <Argument name="context">
+        <Description>
+            A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+          </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>The application whose data file is being processed.</Description>
+      </Argument>
+      <Argument name="requestEndPoint">
+        <Description>The current request information contain header, body ,response object</Description>
+      </Argument>
+      <Argument name="processedResponseObject">
+        <Description>Response Object processed by the Web services connector</Description>
+      </Argument>
+      <Argument name="rawResponseObject">
+        <Description>Response Object returned from the end system</Description>
+      </Argument>
+      <Argument name="restClient">
+        <Description>REST Client Object</Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="Map">
+        <Description>A newly created map containing a 'data' key and optionally, a 'connectorStateMap' key. The 'data'
+            value should be set to a map containing a parsed list of accounts/groups.
+            The 'connectorStateMap' value can be set to a map containing values that will be persisted to the
+            application definition.
+          </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+      
+      import java.util.Map;
+
+      //expected number of objects from the pagination result.
+      Integer expectedRecordsCount = 250;
+
+      //check if processedResponseObject is null or empty, then no need to process
+      if (processedResponseObject!= null &amp;&amp; !processedResponseObject.isEmpty()) {
+      //Fetch the last object to get the updated value of the searchAfter parameter.
+      Map lastRecord = processedResponseObject.get(processedResponseObject.size()-1);
+
+      //Attribute value on which sorting works, this attribute value will be used in searchAfter parameter.
+      String id = (String)lastRecord.get("id");
+      String[] searchAfterArray= new String[]{id};
+      log.debug("AFTER RULE: searchAfterArray ==&gt; " + id);
+
+      Integer fetchedRecordsCount = 0;
+      if(null != processedResponseObject) {
+      fetchedRecordsCount  = ((List) processedResponseObject).size();
+      }
+
+      //If the fetched records are equal to the expected number of records, the hasMore value will be set to TRUE and paging will continue.
+      boolean hasMore = (fetchedRecordsCount != 0 &amp;&amp; null != expectedRecordsCount &amp;&amp; fetchedRecordsCount.equals(expectedRecordsCount));
+      log.debug("AFTER RULE: Has More? ==&gt; " + hasMore);
+
+      Map transientValues = application.getAttributeValue("transientValues");
+      if(transientValues == null) {
+      transientValues = new HashMap();
+      application.setAttribute("transientValues", transientValues);
+      }
+      transientValues.put("hasMore", hasMore);
+      if(hasMore){
+      transientValues.put("searchAfterArray", searchAfterArray);
+      }
+      }
+       
+    </Source>
+</Rule>

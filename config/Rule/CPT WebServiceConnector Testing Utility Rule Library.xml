@@ -1,0 +1,683 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT WebServiceConnector Testing Utility Rule Library">
+  <Description>
+
+    A utility rule to test all Web Service Connector operations from the IdentityIQ Debug page.
+</Description>
+  <Source>
+
+  import sailpoint.api.Provisioner;
+
+  import sailpoint.connector.Connector;
+
+  import sailpoint.connector.ConnectorFactory;
+
+  import sailpoint.object.Application;
+
+  import sailpoint.object.Identity;
+
+  import sailpoint.object.Link;
+
+  import sailpoint.object.ProvisioningPlan;
+
+  import sailpoint.object.ProvisioningPlan.AccountRequest;
+
+  import sailpoint.object.ProvisioningPlan.AttributeRequest;
+
+  import sailpoint.object.ResourceObject;
+
+  import sailpoint.object.Schema;
+
+  import sailpoint.api.IdentityService;
+
+  import org.apache.commons.logging.Log;
+
+  import org.apache.commons.logging.LogFactory;
+
+  import java.util.Iterator;
+
+  import java.util.List;
+
+  import java.util.ArrayList;
+
+  import java.util.HashMap;
+ 
+  // ===========================================================================
+
+  // LOGGER  (adjust log level in log4j.properties if needed)
+
+  // log4j.logger.rule.WSConnectorTestRule=DEBUG
+
+  // ===========================================================================
+
+  //Log logger = LogFactory.getLog("rule.WSConnectorTestRule");
+
+  String identityName = "jdoe";
+
+  String applicationName = "cpt_restapi";
+
+  String nativeIdentity = "jdoe";
+
+  String action = "TEST_CONNECTION";
+
+  action = "GET_ALL_USERS";
+
+  //action = "GET_ALL_GROUPS";
+
+  //action = "GET_SINGLE_USER";
+
+  //action = "CREATE_USER";
+
+  //action = "DISABLE_USER";
+
+  //action = "ENABLE_USER";
+
+  //action = "DELETE_USER";
+
+  StringBuilder result = new StringBuilder();
+
+  result.append("=== WS Connector Test Rule ===\n");
+
+  result.append("action          : " + action + "\n");
+
+  result.append("Application     : " + applicationName + "\n");
+
+  result.append("Identity        : " + identityName + "\n");
+
+  result.append("nativeIdentity  : " + nativeIdentity + "\n");
+
+  result.append("-------------------------------\n\n");
+ 
+  Application app = context.getObjectByName(Application.class, applicationName);
+
+  if (app == null) {
+
+    result.append("[ERROR] Application not found: " + applicationName + "\n");
+
+    return result.toString();
+
+  }
+
+  //TEST_CONNECTION
+
+  if ("TEST_CONNECTION".equals(action)) {
+
+    result.append("--- OPERATION: TEST CONNECTION ---\n");
+
+    try {
+
+      // Get the connector instance for this application
+
+      Connector connector = ConnectorFactory.getConnector(app, null);
+
+      connector.testConfiguration();
+
+      result.append("[SUCCESS] Test Connection PASSED for application: " + applicationName + "\n");
+
+    } catch (Exception e) {
+
+      result.append("[FAILED] Test Connection FAILED.\n");
+
+      result.append("Error: " + e.getMessage() + "\n");
+
+      log.error("TEST_CONNECTION failed for app: " + applicationName, e);
+
+    }
+
+  }
+
+  //GET_ALL_USERS
+
+  else if ("GET_ALL_USERS".equals(action)) {
+
+    result.append("--- OPERATION: GET ALL USERS (Account Iteration) ---\n");
+
+    try {
+
+      Connector connector = ConnectorFactory.getConnector(app, null);
+
+      Schema accountSchema = app.getSchema(Connector.TYPE_ACCOUNT);
+
+      if (accountSchema == null) {
+
+        result.append("[ERROR] Account schema not found on application. Please configure the schema first.\n");
+
+        return result.toString();
+
+      }
+
+      result.append("[OK] Schema found. Identity attribute: " + accountSchema.getIdentityAttribute() + "\n");
+
+      result.append("[OK] Iterating accounts (showing first 10)...\n\n");
+
+      Iterator it = connector.iterateObjects(Connector.TYPE_ACCOUNT, null, null);
+
+      int count = 0;
+
+      int displayLimit = 10;
+
+      while (it != null @and it.hasNext()) {
+
+        ResourceObject ro = (ResourceObject) it.next();
+
+        count++;
+
+        if (count &lt;= displayLimit) {
+
+          result.append("  Account [" + count + "]\n");
+
+          result.append("    nativeIdentity : " + ro.getIdentity() + "\n");
+
+          result.append("    DisplayName    : " + ro.getDisplayName() + "\n");
+
+          result.append("    Attributes     : " + (ro.getAttributes() != null ? ro.getAttributes().getKeys() : "N/A") + "\n");
+
+          result.append("\n");
+
+        }
+
+      }
+ 
+      result.append("-----------------------------\n");
+
+      result.append("[DONE] Total accounts iterated: " + count + "\n");
+
+      if (count &gt; displayLimit) {
+
+        result.append("       (Only first " + displayLimit + " shown above)\n");
+
+      }
+
+    } catch (Exception e) {
+
+      result.append("[FAILED] GET_ALL_USERS failed.\n");
+
+      result.append("Error: " + e.getMessage() + "\n");
+
+      log.error("GET_ALL_USERS failed for app: " + applicationName, e);
+
+    }
+
+  }
+
+  //GET_ALL_GROUPS
+
+  else if ("GET_ALL_GROUPS".equals(action)) {
+
+    try {
+
+      Connector connector = ConnectorFactory.getConnector(app, null);
+
+      Schema groupSchema = app.getSchema(Connector.TYPE_GROUP);
+
+      if (groupSchema == null) {
+
+        result.append("[ERROR] Group schema not found on application.\n");
+
+        result.append("Please ensure 'group' object type is configured in the application schema.\n");
+
+        return result.toString();
+
+      }
+
+      result.append("[OK] Group Schema found. Identity attribute: " + groupSchema.getIdentityAttribute() + "\n");
+
+      result.append("[OK] Iterating groups (showing first 10)...\n\n");
+
+      Iterator it = connector.iterateObjects(Connector.TYPE_GROUP, null, null);
+
+      int count = 0;
+
+      int displayLimit = 10;
+
+      while (it != null @and it.hasNext()) {
+
+        ResourceObject ro = (ResourceObject) it.next();
+
+        count++;
+
+        if (count &lt;= displayLimit) {
+
+          result.append("  Group [" + count + "]\n");
+
+          result.append("    nativeIdentity : " + ro.getIdentity() + "\n");
+
+          result.append("    DisplayName    : " + ro.getDisplayName() + "\n");
+
+          result.append("    Attributes     : " + (ro.getAttributes() != null ? ro.getAttributes().getKeys() : "N/A") + "\n");
+
+          result.append("\n");
+
+        }
+
+      }
+
+      result.append("-----------------------------\n");
+
+      result.append("[DONE] Total groups iterated: " + count + "\n");
+
+      if (count &gt; displayLimit) {
+
+        result.append("       (Only first " + displayLimit + " shown above)\n");
+
+      }
+
+    } catch (Exception e) {
+
+      result.append("[FAILED] GET_ALL_GROUPS failed.\n");
+
+      result.append("Error: " + e.getMessage() + "\n");
+
+      log.error("GET_ALL_GROUPS failed for app: " + applicationName, e);
+
+    }
+
+  }
+
+  //GET_SINGLE_USER
+
+  else if ("GET_SINGLE_USER".equals(action)) {
+
+    result.append("Fetching account for nativeIdentity: " + nativeIdentity + "\n\n");
+
+    try {
+
+      Connector connector = ConnectorFactory.getConnector(app, null);
+
+      ResourceObject ro = connector.getObject(Connector.TYPE_ACCOUNT, nativeIdentity, null);
+
+      if (ro == null) {
+
+        result.append("[WARN] No account found for nativeIdentity: " + nativeIdentity + "\n");
+
+        result.append("       Verify that the native identity value is correct and the user exists.\n");
+
+      } else {
+
+        result.append("[SUCCESS] Account found!\n");
+
+        result.append("  nativeIdentity : " + ro.getIdentity() + "\n");
+
+        result.append("  DisplayName    : " + ro.getDisplayName() + "\n");
+
+        result.append("  ObjectType     : " + ro.getObjectType() + "\n");
+
+        result.append("  Disabled?      : " + ro.isDisabled() + "\n");
+
+        result.append("\n  --- All Attributes ---\n");
+
+        if (ro.getAttributes() != null) {
+
+          for (String key : ro.getAttributes().getKeys()) {
+
+            result.append("    " + key + " = " + ro.getAttribute(key) + "\n");
+
+          }
+
+        }
+
+      }
+ 
+    } catch (Exception e) {
+
+      result.append("[FAILED] GET_SINGLE_USER failed.\n");
+
+      result.append("Error: " + e.getMessage() + "\n");
+
+      log.error("GET_SINGLE_USER failed for app: " + applicationName + " | nativeId: " + nativeIdentity, e);
+
+    }
+
+  }
+
+  //CREATE_USER
+
+  else if ("CREATE_USER".equals(action)) {
+
+    result.append("Identity      : " + identityName + "\n\n");
+
+    try {
+
+      Identity identity = context.getObjectByName(Identity.class, identityName);
+
+      if (identity == null) {
+
+        result.append("[ERROR] Identity not found: " + identityName + "\n");
+
+        result.append("        Please verify identityName is correct.\n");
+
+        return result.toString();
+
+      }
+
+      result.append("[OK] Identity resolved: " + identity.getName() + "\n");
+ 
+      String username   = identity.getName();
+
+      String firstName  = identity.getFirstname();
+
+      String lastName   = identity.getLastname();
+
+      String employeeId = (String) identity.getAttribute("employeeId");
+ 
+      result.append("\n  --- Identity Attribute Values ---\n");
+
+      result.append("  username   : " + username   + "\n");
+
+      result.append("  firstName  : " + firstName  + "\n");
+
+      result.append("  lastName   : " + lastName   + "\n");
+
+      result.append("  employeeId : " + employeeId + "\n\n");
+ 
+      ProvisioningPlan plan = new ProvisioningPlan();
+
+      plan.setIdentity(identity);
+
+      AccountRequest acctReq = new AccountRequest();
+
+      acctReq.setApplication(applicationName);
+
+      acctReq.setOperation(AccountRequest.Operation.Create);
+ 
+      AttributeRequest usernameAttr = new AttributeRequest();
+
+      usernameAttr.setName("userName");               // ← change to match your schema
+
+      usernameAttr.setOperation(ProvisioningPlan.Operation.Set);
+
+      usernameAttr.setValue(username);
+
+      acctReq.add(usernameAttr);
+ 
+      // firstName
+
+      AttributeRequest firstNameAttr = new AttributeRequest();
+
+      firstNameAttr.setName("firstName");             // ← change to match your schema
+
+      firstNameAttr.setOperation(ProvisioningPlan.Operation.Set);
+
+      firstNameAttr.setValue(firstName);
+
+      acctReq.add(firstNameAttr);
+ 
+      // lastName
+
+      AttributeRequest lastNameAttr = new AttributeRequest();
+
+      lastNameAttr.setName("lastName");               // ← change to match your schema
+
+      lastNameAttr.setOperation(ProvisioningPlan.Operation.Set);
+
+      lastNameAttr.setValue(lastName);
+
+      acctReq.add(lastNameAttr);
+ 
+      // employeeId
+
+      AttributeRequest empIdAttr = new AttributeRequest();
+
+      empIdAttr.setName("employeeId");                // ← change to match your schema
+
+      empIdAttr.setOperation(ProvisioningPlan.Operation.Set);
+
+      empIdAttr.setValue(employeeId);
+
+      acctReq.add(empIdAttr);
+ 
+      // Add AccountRequest to Plan
+
+      plan.add(acctReq);
+ 
+      result.append("[OK] Provisioning Plan created.\n");
+
+      result.append("[OK] AccountRequest: op=Create, app=" + applicationName + "\n");
+ 
+      Provisioner provisioner = new Provisioner(context);
+
+      provisioner.execute(plan);
+
+      result.append("[SUCCESS] CREATE_USER provisioning plan executed.\n");
+
+    } catch (Exception e) {
+
+      result.append("[FAILED] CREATE_USER failed.\n");
+
+      result.append("Error: " + e.getMessage() + "\n");
+
+      log.error("CREATE_USER failed for identity: " + identityName, e);
+
+    }
+
+  }
+
+  //DISABLE_USER
+
+  else if ("DISABLE_USER".equals(action)) {
+
+    result.append("Identity      : " + identityName + "\n");
+
+    result.append("nativeIdentity: " + nativeIdentity + "\n\n");
+
+    try {
+
+      Identity identity = context.getObjectByName(Identity.class, identityName);
+
+      if (identity == null) {
+
+        result.append("[ERROR] Identity not found: " + identityName + "\n");
+
+        return result.toString();
+
+      }
+
+      // Build the Provisioning Plan
+
+      ProvisioningPlan plan = new ProvisioningPlan();
+
+      plan.setIdentity(identity);
+ 
+      // AccountRequest: op = Disable
+
+      AccountRequest acctReq = new AccountRequest();
+
+      acctReq.setApplication(applicationName);
+
+      acctReq.setnativeIdentity(nativeIdentity);
+
+      acctReq.setOperation(AccountRequest.Operation.Disable);
+ 
+      plan.add(acctReq);
+ 
+      result.append("[OK] Provisioning Plan created.\n");
+
+      result.append("[OK] AccountRequest: op=Disable, app=" + applicationName + "\n\n");
+ 
+      // Execute the Provisioning Plan
+
+      Provisioner provisioner = new Provisioner(context);
+
+      provisioner.execute(plan);
+ 
+      result.append("[SUCCESS] DISABLE_USER provisioning plan executed.\n");
+
+      log.info("DISABLE_USER executed for identity: " + identityName + " | nativeId: " + nativeIdentity);
+ 
+    } catch (Exception e) {
+
+      result.append("[FAILED] DISABLE_USER failed.\n");
+
+      result.append("Error: " + e.getMessage() + "\n");
+
+      log.error("DISABLE_USER failed for identity: " + identityName, e);
+
+    }
+
+  }
+
+  //ENABLE_USER
+
+  else if ("ENABLE_USER".equals(action)) {
+
+    result.append("--- OPERATION: ENABLE USER ---\n");
+
+    result.append("Identity      : " + identityName + "\n");
+
+    result.append("nativeIdentity: " + nativeIdentity + "\n\n");
+
+    try {
+
+      Identity identity = context.getObjectByName(Identity.class, identityName);
+
+      if (identity == null) {
+
+        result.append("[ERROR] Identity not found: " + identityName + "\n");
+
+        return result.toString();
+
+      }
+ 
+      // Build the Provisioning Plan
+
+      ProvisioningPlan plan = new ProvisioningPlan();
+
+      plan.setIdentity(identity);
+ 
+      // AccountRequest: op = Enable
+
+      AccountRequest acctReq = new AccountRequest();
+
+      acctReq.setApplication(applicationName);
+
+      acctReq.setnativeIdentity(nativeIdentity);
+
+      acctReq.setOperation(AccountRequest.Operation.Enable);
+ 
+      plan.add(acctReq);
+
+      result.append("[OK] AccountRequest: op=Enable, app=" + applicationName + "\n\n");
+ 
+      Provisioner provisioner = new Provisioner(context);
+
+      provisioner.execute(plan);
+ 
+      result.append("[SUCCESS] ENABLE_USER provisioning plan executed.\n");
+
+    } catch (Exception e) {
+
+      result.append("[FAILED] ENABLE_USER failed.\n");
+
+      result.append("Error: " + e.getMessage() + "\n");
+
+      log.error("ENABLE_USER failed for identity: " + identityName, e);
+
+    }
+
+  }
+
+  //DELETE_USER
+
+  else if ("DELETE_USER".equals(action)) {
+
+    result.append("Identity      : " + identityName + "\n");
+
+    result.append("nativeIdentity: " + nativeIdentity + "\n\n");
+
+    try {
+
+      Identity identity = context.getObjectByName(Identity.class, identityName);
+
+      if (identity == null) {
+
+        result.append("[ERROR] Identity not found: " + identityName + "\n");
+
+        return result.toString();
+
+      }
+ 
+      // Build the Provisioning Plan
+
+      ProvisioningPlan plan = new ProvisioningPlan();
+
+      plan.setIdentity(identity);
+ 
+      // AccountRequest: op = Delete
+
+      AccountRequest acctReq = new AccountRequest();
+
+      acctReq.setApplication(applicationName);
+
+      acctReq.setnativeIdentity(nativeIdentity);
+
+      acctReq.setOperation(AccountRequest.Operation.Delete);
+ 
+      plan.add(acctReq);
+
+      result.append("[OK] AccountRequest: op=Delete, app=" + applicationName + "\n\n");
+ 
+      Provisioner provisioner = new Provisioner(context);
+
+      provisioner.execute(plan);
+ 
+      result.append("[SUCCESS] DELETE_USER provisioning plan executed.\n");
+
+      log.warn("DELETE_USER executed for identity: " + identityName + " | nativeId: " + nativeIdentity);
+
+    } catch (Exception e) {
+
+      result.append("[FAILED] DELETE_USER failed.\n");
+
+      result.append("Error: " + e.getMessage() + "\n");
+
+      log.error("DELETE_USER failed for identity: " + identityName, e);
+
+    }
+
+  }
+ 
+  // ===========================================================================
+
+  // UNKNOWN action
+
+  // ===========================================================================
+
+  else {
+
+    result.append("[ERROR] Unknown action: '" + action + "'\n\n");
+
+    result.append("Valid actions:\n");
+
+    result.append("  TEST_CONNECTION\n");
+
+    result.append("  GET_ALL_USERS\n");
+
+    result.append("  GET_ALL_GROUPS\n");
+
+    result.append("  GET_SINGLE_USER\n");
+
+    result.append("  CREATE_USER\n");
+
+    result.append("  DISABLE_USER\n");
+
+    result.append("  ENABLE_USER\n");
+
+    result.append("  DELETE_USER\n");
+
+  }
+ 
+  // ===========================================================================
+
+  // RETURN RESULT TO DEBUG PAGE
+
+  // ===========================================================================
+
+  result.append("\n=== Rule Execution Complete ===\n");
+
+  log.debug("WS_Connector_AllOperations_Test_Rule completed. action=" + action);
+
+  return result.toString();
+ 
+  </Source>
+</Rule>

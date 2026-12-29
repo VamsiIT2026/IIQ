@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example SIQ Account Name" type="LinkAttribute">
+  <Description>
+    This rule is used to build a SIQ account name during aggregation.
+  </Description>
+  <Signature returnType="Object">
+    <Inputs>
+      <Argument name="link">
+        <Description>
+          The Link object for the Identity.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="value">
+        <Description>
+            The resulting value to set for the SIQ account name.
+          </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+    import sailpoint.object.Application;
+    import sailpoint.object.Link;
+    import sailpoint.tools.Util;
+    import java.util.List;
+
+    if (link != null &amp;&amp; link.getApplication() != null) {
+        String sAMAccountName = link.getAttribute("sAMAccountName");
+        String distinguishedName = link.getAttribute("distinguishedName");
+        List settings = link.getApplication().getAttributeValue("domainSettings");
+
+        if (settings != null &amp;&amp; Util.isNotNullOrEmpty(sAMAccountName) &amp;&amp; Util.isNotNullOrEmpty(distinguishedName)) {
+
+            for (Map settingObj : Util.iterate(settings)) {
+
+                if (!Util.isEmpty(settingObj)) {
+                    String domainNetBiosName = Util.getString(settingObj, "domainNetBiosName");
+                    String domainDN = Util.getString(settingObj, "domainDN");
+
+                    if (Util.isNotNullOrEmpty(domainNetBiosName) &amp;&amp;
+                        Util.isNotNullOrEmpty(domainDN) &amp;&amp;
+                        distinguishedName.toLowerCase().endsWith(domainDN.toLowerCase())) {
+
+                        value = domainNetBiosName + "\\" + sAMAccountName;
+                    }
+                }
+            }
+        }
+    }
+
+    return value;
+    
+  </Source>
+</Rule>

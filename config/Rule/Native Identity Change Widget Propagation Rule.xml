@@ -1,0 +1,99 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Native Identity Change Widget Propagation Rule" type="NativeIdentityChange">
+  <Description>
+      An example rule that propagates a list of Native Identity Change Events to all the Widget instances.
+    </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="events">
+        <Description>
+            A list of Native Identity Change Events.
+          </Description>
+      </Argument>
+      <Argument name="propagator">
+        <Description>
+            The instance of NativeIdentityChangeGenericPropagator which invoked this rule. It contains some utility
+            methods for tracking ids of objects processed:
+            hasObjectProcessed()
+            markObjectProcessed()
+            Custom propagator rules must use these tracking methods as demonstrated in the example.
+          </Description>
+      </Argument>
+      <Argument name="taskResult">
+        <Description>
+            The task result.
+          </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>
+            A boolean result returned by the rule. True indicates that the list of events has been processed successfully.
+          </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+      
+        import java.util.*;
+        import sailpoint.api.*;
+        import sailpoint.api.nativeidentitychange.*;
+        import sailpoint.object.*;
+        import sailpoint.request.*;
+        import sailpoint.tools.*;
+
+        Set&lt;String&gt; modifiedWidgetIds = new HashSet&lt;String&gt;();
+
+        // Iterate over the Widgets being changed, using the util method to get an iterator. The third argument
+        // takes an optional filter but we don't need one here since we're looking at all Widgets.
+        Iterator&lt;String&gt; widgetIdIterator = NativeIdentityChangeUtil.getIdIterator(context, Widget.class, null);
+        while (widgetIdIterator.hasNext()) {
+            String widgetId = widgetIdIterator.next();
+
+            // Skip this object if it's already been processed
+            if (propagator.hasObjectProcessed(Widget.class, widgetId)) {
+                continue;
+            }
+
+            try {
+                Widget widget = ObjectUtil.transactionLock(context, Widget.class, widgetId);
+
+                boolean isUpdated = false;
+
+                // Iterate over all the change events
+                for (NativeIdentityChangeEvent event : events) {
+                    // For each change event, rename all the DNs found in the widget's identity selector, using the
+                    // util method to do the heavy lifting. Toggle the isUpdated method appropriately.
+                    IdentitySelector selector = widget.getSelector();
+                    if (selector != null) {
+                        isUpdated |= NativeIdentityChangeUtil.renameNativeIdentityInIdentitySelector(event.getOldNativeIdentity(),
+                                event.getNewNativeIdentity(), selector, event.getApplicationId());
+                    }
+                }
+
+                if (isUpdated) {
+                    context.saveObject(widget);
+                    context.commitTransaction();
+                    context.decache(widget);
+                    modifiedWidgetIds.add(widgetId);
+                }
+
+            } catch (ObjectAlreadyLockedException ex) {
+                throw new RequestTemporaryException("The Widget object was locked; aborting propagation but the request will be retried.", ex);
+            } finally {
+                // Release the lock even if the widget was not changed
+                context.commitTransaction();
+            }
+
+            // Mark this object as processed
+            propagator.markObjectProcessed(Widget.class, widgetId);
+        }
+
+        taskResult.setAttribute("widgetsUpdated", modifiedWidgetIds.size());
+
+        return true;
+  
+
+    </Source>
+</Rule>

@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_advanced_policy" type="Policy">
+  <Description>This rule is used to determine if a Policy has been violated.</Description>
+  <Signature returnType="PolicyViolation" />
+  <Source>import sailpoint.object.*;
+
+
+log.debug("policy rule is running");
+
+log.debug("identity is= "+ identity.toXml());
+
+Link link=identity.getLink("cp_target_db");
+
+log.debug("finding link =" +link );
+
+PolicyViolation violation=new  PolicyViolation();
+ 
+   if( link == null){
+
+     log.debug("enter to voilation " );
+    violation.setActive(true);
+
+     violation.setName("Missing CP Target DB Account");
+    
+    violation.setDescription("there is no account ih application");
+
+    violation.setIdentity(identity);
+    
+    violation.setPolicy(policy);
+   
+    log.debug("policy coilation object= "+violation.toXml() );
+
+    return violation;
+}
+return null;</Source>
+</Rule>

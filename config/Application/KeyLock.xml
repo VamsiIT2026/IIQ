@@ -1,0 +1,268 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Application PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Application connector="sailpoint.connector.OpenConnectorAdapter" featuresString="DISCOVER_SCHEMA, PROVISIONING, SYNC_PROVISIONING, ENABLE, PASSWORD" icon="internetIcon" name="KeyLock" profileClass="" type="SCIM 2.0">
+  <AccountCorrelationConfig>
+    <Reference class="sailpoint.object.CorrelationConfig" name="KeyLock correlation" />
+  </AccountCorrelationConfig>
+  <Attributes>
+    <Map>
+      <entry key="ServerTimeZone" />
+      <entry key="accept" />
+      <entry key="acctAggregationEnd">
+        <value>
+          <Date>1798537310093</Date>
+        </value>
+      </entry>
+      <entry key="acctAggregationStart">
+        <value>
+          <Date>1798537309317</Date>
+        </value>
+      </entry>
+      <entry key="additional_payload" />
+      <entry key="afterProvisioningRule" value="AfterProvisioningRule-KeyLock" />
+      <entry key="aggregationPartitioned">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="aggregationType" value="account" />
+      <entry key="aud" />
+      <entry key="authType" value="OAuth2Login" />
+      <entry key="beforeProvisioningRule" />
+      <entry key="client_id" value="iiq-scim" />
+      <entry key="client_secret" value="1:ACP:Ao5Poz4iBJh4utMMHF+7RSzC8jYRUy3rEQ+JjifDrYv8Gv8YFQ5MfnB1twcBWwuJMlPDkZe8fm1fdKnQIpuQd8qpYDPYLRsJnB2PDZ0iKMHlB74BfFHX0h4qY3awOQtNfaSlHr68kdYxIBIfN8Wbgw==" />
+      <entry key="compositeDefinition" />
+      <entry key="connectorClass" value="openconnector.connector.scim2.SCIM2Connector" />
+      <entry key="contentType " />
+      <entry key="customTimeout" />
+      <entry key="encrypted" value="client_secret,oauthBearerToken,oauthTokenInfo,refresh_token,private_key,private_key_password,additional_payload,oauth2password" />
+      <entry key="entitlementFilter" />
+      <entry key="explicitAttributesRequest">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="grant_type" value="CLIENT_CREDENTIALS" />
+      <entry key="groupFilter" />
+      <entry key="host" value="http://localhost:8081/realms/iiq/scim/v2" />
+      <entry key="iss" />
+      <entry key="jsonPathMapping">
+        <value>
+          <Map>
+            <entry key="active" value="active" />
+            <entry key="addresses.home.primary.country" value="addresses[*][?(@.primary==true)][?(@.type=='home')].country" />
+            <entry key="addresses.home.primary.formatted" value="addresses[*][?(@.primary==true)][?(@.type=='home')].formatted" />
+            <entry key="addresses.home.primary.locality" value="addresses[*][?(@.primary==true)][?(@.type=='home')].locality" />
+            <entry key="addresses.home.primary.postalCode" value="addresses[*][?(@.primary==true)][?(@.type=='home')].postalCode" />
+            <entry key="addresses.home.primary.region" value="addresses[*][?(@.primary==true)][?(@.type=='home')].region" />
+            <entry key="addresses.home.primary.streetAddress" value="addresses[*][?(@.primary==false)][?(@.type=='home')].streetAddress" />
+            <entry key="addresses.home.secondary.country" value="addresses[*][?(@.primary==false)][?(@.type=='home')].country" />
+            <entry key="addresses.home.secondary.formatted" value="addresses[*][?(@.primary==false)][?(@.type=='home')].formatted" />
+            <entry key="addresses.home.secondary.locality" value="addresses[*][?(@.primary==false)][?(@.type=='home')].locality" />
+            <entry key="addresses.home.secondary.postalCode" value="addresses[*][?(@.primary==false)][?(@.type=='home')].postalCode" />
+            <entry key="addresses.home.secondary.region" value="addresses[*][?(@.primary==false)][?(@.type=='home')].region" />
+            <entry key="addresses.home.secondary.streetAddress" value="addresses[*][?(@.primary==true)][?(@.type=='home')].streetAddress" />
+            <entry key="addresses.other.primary.country" value="addresses[*][?(@.primary==true)][?(@.type=='other')].country" />
+            <entry key="addresses.other.primary.formatted" value="addresses[*][?(@.primary==true)][?(@.type=='other')].formatted" />
+            <entry key="addresses.other.primary.locality" value="addresses[*][?(@.primary==true)][?(@.type=='other')].locality" />
+            <entry key="addresses.other.primary.postalCode" value="addresses[*][?(@.primary==true)][?(@.type=='other')].postalCode" />
+            <entry key="addresses.other.primary.region" value="addresses[*][?(@.primary==true)][?(@.type=='other')].region" />
+            <entry key="addresses.other.primary.streetAddress" value="addresses[*][?(@.primary==true)][?(@.type=='other')].streetAddress" />
+            <entry key="addresses.other.secondary.country" value="addresses[*][?(@.primary==false)][?(@.type=='other')].country" />
+            <entry key="addresses.other.secondary.formatted" value="addresses[*][?(@.primary==false)][?(@.type=='other')].formatted" />
+            <entry key="addresses.other.secondary.locality" value="addresses[*][?(@.primary==false)][?(@.type=='other')].locality" />
+            <entry key="addresses.other.secondary.postalCode" value="addresses[*][?(@.primary==false)][?(@.type=='other')].postalCode" />
+            <entry key="addresses.other.secondary.region" value="addresses[*][?(@.primary==false)][?(@.type=='other')].region" />
+            <entry key="addresses.other.secondary.streetAddress" value="addresses[*][?(@.primary==false)][?(@.type=='other')].streetAddress" />
+            <entry key="addresses.work.primary.country" value="addresses[*][?(@.primary==true)][?(@.type=='work')].country" />
+            <entry key="addresses.work.primary.formatted" value="addresses[*][?(@.primary==true)][?(@.type=='work')].formatted" />
+            <entry key="addresses.work.primary.locality" value="addresses[*][?(@.primary==true)][?(@.type=='work')].locality" />
+            <entry key="addresses.work.primary.postalCode" value="addresses[*][?(@.primary==true)][?(@.type=='work')].postalCode" />
+            <entry key="addresses.work.primary.region" value="addresses[*][?(@.primary==true)][?(@.type=='work')].region" />
+            <entry key="addresses.work.primary.streetAddress" value="addresses[*][?(@.primary==true)][?(@.type=='work')].streetAddress" />
+            <entry key="addresses.work.secondary.country" value="addresses[*][?(@.primary==false)][?(@.type=='work')].country" />
+            <entry key="addresses.work.secondary.formatted" value="addresses[*][?(@.primary==false)][?(@.type=='work')].formatted" />
+            <entry key="addresses.work.secondary.locality" value="addresses[*][?(@.primary==false)][?(@.type=='work')].locality" />
+            <entry key="addresses.work.secondary.postalCode" value="addresses[*][?(@.primary==false)][?(@.type=='work')].postalCode" />
+            <entry key="addresses.work.secondary.region" value="addresses[*][?(@.primary==false)][?(@.type=='work')].region" />
+            <entry key="addresses.work.secondary.streetAddress" value="addresses[*][?(@.primary==false)][?(@.type=='work')].streetAddress" />
+            <entry key="costCenter" value="['urn:ietf:params:scim:schemas:extension:enterprise:2.0:User'].costCenter" />
+            <entry key="department" value="['urn:ietf:params:scim:schemas:extension:enterprise:2.0:User'].department" />
+            <entry key="displayName" value="displayName" />
+            <entry key="division" value="['urn:ietf:params:scim:schemas:extension:enterprise:2.0:User'].division" />
+            <entry key="emails.home.primary.value" value="emails[*][?(@.primary==true)][?(@.type=='home')].value" />
+            <entry key="emails.home.secondary.value" value="emails[*][?(@.primary==false)][?(@.type=='home')].value" />
+            <entry key="emails.other.primary.value" value="emails[*][?(@.primary==true)][?(@.type=='other')].value" />
+            <entry key="emails.other.secondary.value" value="emails[*][?(@.primary==false)][?(@.type=='other')].value" />
+            <entry key="emails.work.primary.value" value="emails[*][?(@.primary==true)][?(@.type=='work')].value" />
+            <entry key="emails.work.secondary.value" value="emails[*][?(@.primary==false)][?(@.type=='work')].value" />
+            <entry key="employeeNumber" value="['urn:ietf:params:scim:schemas:extension:enterprise:2.0:User'].employeeNumber" />
+            <entry key="entitlements" value="entitlements[*].value" />
+            <entry key="externalId" value="externalId" />
+            <entry key="groups" value="groups[*].value" />
+            <entry key="id" value="id" />
+            <entry key="locale" value="locale" />
+            <entry key="manager.value" value="['urn:ietf:params:scim:schemas:extension:enterprise:2.0:User'].manager.value" />
+            <entry key="members" value="members[*]" />
+            <entry key="members.value" value="members[*].value" />
+            <entry key="name.familyName" value="name.familyName" />
+            <entry key="name.formatted" value="name.formatted" />
+            <entry key="name.givenName" value="name.givenName" />
+            <entry key="name.honorificPrefix" value="name.honorificPrefix" />
+            <entry key="name.honorificSuffix" value="name.honorificSuffix" />
+            <entry key="nickName" value="nickName" />
+            <entry key="organization" value="['urn:ietf:params:scim:schemas:extension:enterprise:2.0:User'].organization" />
+            <entry key="phoneNumbers.fax.primary.value" value="phoneNumbers[*][?(@.type=='fax')].value" />
+            <entry key="phoneNumbers.fax.secondary.value" value="phoneNumbers[*][?(@.primary==false)][?(@.type=='fax')].value" />
+            <entry key="phoneNumbers.home.primary.value" value="phoneNumbers[*][?(@.type=='home')].value" />
+            <entry key="phoneNumbers.home.secondary.value" value="phoneNumbers[*][?(@.primary==false)][?(@.type=='home')].value" />
+            <entry key="phoneNumbers.mobile.primary.value" value="phoneNumbers[*][?(@.type=='mobile')].value" />
+            <entry key="phoneNumbers.mobile.secondary.value" value="phoneNumbers[*][?(@.primary==false)][?(@.type=='mobile')].value" />
+            <entry key="phoneNumbers.other.primary.value" value="phoneNumbers[*][?(@.type=='other')].value" />
+            <entry key="phoneNumbers.other.secondary.value" value="phoneNumbers[*][?(@.primary==false)][?(@.type=='other')].value" />
+            <entry key="phoneNumbers.pager.primary.value" value="phoneNumbers[*][?(@.type=='pager')].value" />
+            <entry key="phoneNumbers.pager.secondary.value" value="phoneNumbers[*][?(@.primary==false)][?(@.type=='pager')].value" />
+            <entry key="phoneNumbers.work.primary.value" value="phoneNumbers[*][?(@.type=='work')].value" />
+            <entry key="phoneNumbers.work.secondary.value" value="phoneNumbers[*][?(@.primary==false)][?(@.type=='work')].value" />
+            <entry key="preferredLanguage" value="preferredLanguage" />
+            <entry key="profileUrl" value="profileUrl" />
+            <entry key="roles" value="roles[*].value" />
+            <entry key="title" value="title" />
+            <entry key="userName" value="userName" />
+            <entry key="userType" value="userType" />
+          </Map>
+        </value>
+      </entry>
+      <entry key="lastAggregationDate_account" value="2026-12-29T09:41:49Z" />
+      <entry key="lastAggregationDate_group" value="2026-12-29T06:28:11Z" />
+      <entry key="load-by-sysclassloader">
+        <value>
+          <List>
+            <String>json.jar</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="nativeChangeDetectionAttributeScope" value="entitlements" />
+      <entry key="nativeChangeDetectionAttributes" />
+      <entry key="nativeChangeDetectionEnabled">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="nativeChangeDetectionOperations" />
+      <entry key="oAuthJwtHeader" />
+      <entry key="oauth2password" />
+      <entry key="oauth2username" />
+      <entry key="oauthTokenInfo" value="1:ACP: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" />
+      <entry key="oauth_token_info" value="{&quot;accessToken&quot;:&quot;eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIxbldueXpmamxCMXRRME12X1JJcVNVS285SEFkS3hmYVlIckpBUkFNellrIn0.eyJleHAiOjE3OTg1MzgwMDMsImlhdCI6MTc5ODUzNzcwMywianRpIjoidHJydGNjOjNhOGY1YjYyLTUyNWMtMmM2ZS0xYmU3LWQ1NDQ4ZWM4NmNjOCIsImlzcyI6Imh0dHA6Ly9sb2NhbGhvc3Q6ODA4MS9yZWFsbXMvaWlxIiwiYXVkIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MS9yZWFsbXMvaWlxL3NjaW0vdjIiLCJyZWFsbS1tYW5hZ2VtZW50IiwiYWNjb3VudCJdLCJzdWIiOiI4NzkwN2NjZS1lNTQyLTRlMGEtYThlYS0zMWJhZWIwN2ZiMmQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJpaXEtc2NpbSIsImFjciI6IjEiLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsib2ZmbGluZV9hY2Nlc3MiLCJ1bWFfYXV0aG9yaXphdGlvbiIsImRlZmF1bHQtcm9sZXMtaWlxIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsicmVhbG0tbWFuYWdlbWVudCI6eyJyb2xlcyI6WyJtYW5hZ2UtdXNlcnMiXX0sImFjY291bnQiOnsicm9sZXMiOlsibWFuYWdlLWFjY291bnQiLCJtYW5hZ2UtYWNjb3VudC1saW5rcyIsInZpZXctcHJvZmlsZSJdfX0sInNjb3BlIjoicHJvZmlsZSBlbWFpbCIsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwiY2xpZW50SG9zdCI6IjEyNy4wLjAuMSIsInByZWZlcnJlZF91c2VybmFtZSI6InNlcnZpY2UtYWNjb3VudC1paXEtc2NpbSIsImNsaWVudEFkZHJlc3MiOiIxMjcuMC4wLjEiLCJjbGllbnRfaWQiOiJpaXEtc2NpbSJ9.G7grvDGQ7i3ifkVTYgwtDAsuKJbVSLaAxPzzBmSA1TsTeRgBGd67wqjZIPezChjH_QeDhjIMc9cYmSvU6AEqBwo7F5Le0z8fc29BIkdLnr5OO2VmG1-pp2JRF2zozZnsp63O2S9ixjNOv3ybqskhGVGH5_3TADecVR4KcrCFqw3OoyEkPnzgarBDFV5j6AVGJzkgIvc3iESNRb8bzIz3RIwHOLEHlxyC-fX9SxYqpdQt08Bdr_Q1OeR6LPh_PwFE4lnKTCrXMHIzfmXqeR0VTXGzoD89PhzidAjYWSePRY3v6VQtXRK3PHkqOAE-n0BIj4Ew2HCRxXnGyA8lz-cBlA&quot;,&quot;tokenType&quot;:&quot;Bearer&quot;,&quot;scope&quot;:&quot;profile email&quot;,&quot;expiresIn&quot;:300,&quot;expiresAt&quot;:1798537943818}" />
+      <entry key="opeartion" />
+      <entry key="pageSize" />
+      <entry key="private_key_to_update" />
+      <entry key="relaxConfiguration">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="roleFilter" />
+      <entry key="skipGrpUpdate" value="false" />
+      <entry key="sub" />
+      <entry key="sysDescriptions">
+        <value>
+          <Map>
+            <entry key="en_US" />
+          </Map>
+        </value>
+      </entry>
+      <entry key="templateApplication" value="SCIM 2.0" />
+      <entry key="token_url" value="http://localhost:8081/realms/iiq/protocol/openid-connect/token" />
+      <entry key="usePatch">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="user" />
+      <entry key="userFilter" />
+    </Map>
+  </Attributes>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <ProvisioningForms>
+    <Form name="KeyLock Create Account" objectType="account" type="Create">
+      <Attributes>
+        <Map>
+          <entry key="pageTitle" value="KeyLock Create Account" />
+        </Map>
+      </Attributes>
+      <Section>
+        <Field displayName="userName" filterString="" name="userName" required="true" type="string">
+          <Attributes>
+            <Map>
+              <entry key="hidden" value="false" />
+              <entry key="readOnly" value="false" />
+            </Map>
+          </Attributes>
+          <Script>
+            <Source>return identity.getName().toLowerCase();</Source>
+          </Script>
+        </Field>
+        <Field displayName="First Name" name="name.givenName" required="true" type="string">
+          <Script>
+            <Source>return identity.getFirstname();</Source>
+          </Script>
+        </Field>
+        <Field displayName="Last Name" name="name.familyName" required="true" type="string">
+          <Script>
+            <Source>return identity.getLastname();</Source>
+          </Script>
+        </Field>
+        <Field displayName="Display Name" name="displayName" type="string">
+          <Script>
+            <Source>return identity.getDisplayName();</Source>
+          </Script>
+        </Field>
+        <Field displayName="Active" name="active" type="boolean">
+          <Script>
+            <Source>return true;</Source>
+          </Script>
+        </Field>
+        <Field displayName="Email" name="emails.work.primary.value" type="string">
+          <Script>
+            <Source>return identity.getEmail();</Source>
+          </Script>
+        </Field>
+      </Section>
+    </Form>
+  </ProvisioningForms>
+  <Schemas>
+    <Schema descriptionAttribute="" displayAttribute="userName" identityAttribute="id" instanceAttribute="" nativeObjectType="User" objectType="account" permissionsRemediationModificationType="None">
+      <AttributeDefinition name="profileUrl" type="string" />
+      <AttributeDefinition name="preferredLanguage" type="string" />
+      <AttributeDefinition name="timezone" type="string" />
+      <AttributeDefinition name="nickName" type="string" />
+      <AttributeDefinition name="displayName" type="string" />
+      <AttributeDefinition entitlement="true" managed="true" multi="true" name="groups" schemaObjectType="group" type="string" />
+      <AttributeDefinition name="active" type="boolean" />
+      <AttributeDefinition name="externalId" type="string" />
+      <AttributeDefinition name="locale" type="string" />
+      <AttributeDefinition name="title" type="string" />
+      <AttributeDefinition name="userName" type="string" />
+      <AttributeDefinition name="name.formatted" type="string" />
+      <AttributeDefinition name="name.middleName" type="string" />
+      <AttributeDefinition name="name.familyName" type="string" />
+      <AttributeDefinition name="name.givenName" type="string" />
+      <AttributeDefinition name="name.honorificPrefix" type="string" />
+      <AttributeDefinition name="name.honorificSuffix" type="string" />
+      <AttributeDefinition name="userType" type="string" />
+      <AttributeDefinition name="id" type="string" />
+      <AttributeDefinition name="emails.work.primary.value" type="string" />
+    </Schema>
+    <Schema descriptionAttribute="" displayAttribute="displayName" featuresString="PROVISIONING" identityAttribute="id" instanceAttribute="" nativeObjectType="Group" objectType="group" permissionsRemediationModificationType="None">
+      <AttributeDefinition name="displayName" type="string" />
+      <AttributeDefinition multi="true" name="members" type="string" />
+      <AttributeDefinition name="externalId" type="string" />
+      <AttributeDefinition name="id" type="string" />
+    </Schema>
+  </Schemas>
+  <ApplicationScorecard />
+</Application>

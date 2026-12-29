@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="BeforeCreate-Powershell" type="ConnectorBeforeCreate">
+  <Attributes>
+    <Map>
+      <entry key="ObjectOrientedScript" value="true" />
+      <entry key="disabled" value="false" />
+      <entry key="extension" value=".ps1" />
+      <entry key="program" value="powershell.exe" />
+      <entry key="timeout" value="10" />
+    </Map>
+  </Attributes>
+  <Description>
+  This example is for IQService Before Script.  This is a sample PowerShell before script which modifies value of an attribute and add one new attribute
+to the request
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+          The ProvisioningPlan object on its way to the Connector.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The application object that references this before/after script.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+  # Refer to SailPoint class library Requires PowerShell v2 installed on the system.
+        Add-type -path utils.dll
+        # Read the environment variables
+        $sReader = New-Object System.IO.StringReader([System.String]$env:Request);
+        # Form the xml reader object
+        $xmlReader =
+        [System.xml.XmlTextReader]([sailpoint.Utils.xml.XmlUtil]::getReader($sReader));
+        # Create SailPoint Request object
+        $requestObject = New-Object
+        Sailpoint.Utils.objects.AccountRequest($xmlReader);
+        # Loop through the attributes from the request
+        foreach ($attribute in $requestObject.AttributeRequests){
+            if($attribute.Name -eq "description"){
+                $attribute.value = "my description";#change value of the attribute
+            }
+        }
+        # Add a new attribute to request
+        $attributeObject = New-Object Sailpoint.Utils.objects.AttributeRequest;
+        $attributeObject.Name = "otherMobile";
+        $otherMobileValues = New-Object System.Collections.ArrayList;
+        $otherMobileValues.Add("222-292-2929");
+        $otherMobileValues.Add("333-292-2929");
+        $attributeObject.Value= $otherMobileValues;
+        $attributeObject.Operation = "Set";
+        $requestObject.AttributeRequests.Add($attributeObject);
+        # Write the request xml to file at the path passed as argument
+        $requestObject.toxml()|out-file $args[0];
+</Source>
+</Rule>

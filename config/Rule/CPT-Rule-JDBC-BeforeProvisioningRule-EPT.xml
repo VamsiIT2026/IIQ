@@ -1,0 +1,145 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-JDBC-BeforeProvisioningRule-EPT" type="BeforeProvisioning">
+  <Description>An IdentityIQ server-side rule that is executed before the connector's provisioning method is called. This gives the customer the ability to customize or react to anything in the ProvisioningPlan BEFORE it is sent to the underlying connectors used in provisioning. 
+
+    This rule will be called for any application found in a plan that also has a configured 'beforeProvisioningRule' configured.  
+
+    The plan can be updated directly in the rule by reference and does not need to return the plan.</Description>
+  <Signature>
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+          The ProvisioningPlan object on its way to the Connector.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The application object that references this before/after script.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+  import sailpoint.object.*;
+  import sailpoint.object.ProvisioningPlan;
+  import sailpoint.object.ProvisioningPlan.AccountRequest;
+  import sailpoint.object.ProvisioningPlan.AttributeRequest;
+  import java.util.List;
+  import sailpoint.object.EmailTemplate;
+  import sailpoint.object.EmailOptions;
+  import java.util.*;
+  import java.util.HashMap;
+  import sailpoint.api.IdentityService;
+
+  log.debug("========== Before Provisioning Rule Started ==========");
+  Identity ide=plan.getIdentity();
+  IdentityService ise=new IdentityService(context);
+
+
+  try {
+
+
+    if (plan != null) {
+
+      List accountRequests = plan.getAccountRequests();
+
+      for (AccountRequest accReq : accountRequests) {
+
+        if (accReq.getOperation() != null @and
+            AccountRequest.Operation.Modify.equals(accReq.getOperation())) {
+          log.error("Modify oper........");
+
+          Link link =  ise.getLink(ide, application, null, accReq.getNativeIdentity());
+          Object obj=link.getAttribute("groups");
+          log.error("obj........"+obj);
+          List groups=null;
+          boolean remove=false;
+          if(obj instanceof List){
+            groups=(List)obj;
+            log.error("groups........"+groups);
+
+          }else if(obj instanceof String){
+            groups=new ArrayList();
+            groups.add((String) obj);
+
+          }
+
+          List attrReqs = accReq.getAttributeRequests("groups");
+
+
+          if (attrReqs != null) {
+
+            for (AttributeRequest attr : attrReqs) {
+
+              if (attr != null @and
+                  "Remove".equalsIgnoreCase(attr.getOperation().toString())) {
+                if(attrReqs.size()==groups.size()){
+                  accReq.setOperation(AccountRequest.Operation.Disable);
+
+                  log.debug("Changed AccountRequest operation to DELETE for nativeIdentity: "
+                            + accReq.getNativeIdentity());
+                  break;
+
+
+                }
+                break;
+
+              }
+            }
+          }
+        }
+      }
+
+    }
+
+
+  } catch (Exception e) {
+    log.error("Exception occurred in After Provisioning Rule", e);
+  }
+
+  log.debug("========== After Provisioning Rule Completed ==========");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  </Source>
+</Rule>

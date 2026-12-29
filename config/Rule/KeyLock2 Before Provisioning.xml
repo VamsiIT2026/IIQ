@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="KeyLock2 Before Provisioning" type="BeforeProvisioning">
+  <Description />
+  <Signature>
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+          The ProvisioningPlan object on its way to the Connector.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The application object that references this before/after script.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+import java.util.Iterator;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+
+if (plan != null &amp;&amp; plan.getAccountRequests() != null) {
+    for (AccountRequest account : plan.getAccountRequests()) {
+        if (AccountRequest.Operation.Create.equals(account.getOperation())
+                &amp;&amp; account.getAttributeRequests() != null) {
+            Iterator it = account.getAttributeRequests().iterator();
+            while (it.hasNext()) {
+                AttributeRequest attr = (AttributeRequest) it.next();
+                if ("groups".equals(attr.getName())) {
+                    it.remove();
+                }
+            }
+        }
+    }
+}
+  </Source>
+</Rule>

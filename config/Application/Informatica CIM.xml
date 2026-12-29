@@ -1,0 +1,346 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Application PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Application connector="sailpoint.connector.JDBCConnector" featuresString="DISCOVER_SCHEMA, PROVISIONING, SYNC_PROVISIONING, DIRECT_PERMISSIONS, SEARCH, ENABLE, UNLOCK, PASSWORD, ACCOUNT_ONLY_REQUEST, ADDITIONAL_ACCOUNT_REQUEST" icon="databaseIcon" name="Informatica CIM" profileClass="" type="JDBC">
+  <Attributes>
+    <Map>
+      <entry key="Entitlements.SQL" value="SELECT ent_id, ent_name, description&#xD;&#xA;FROM entitlements&#xD;&#xA;" />
+      <entry key="Entitlements.aggregationMode">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlements.deltaTable" />
+      <entry key="Entitlements.driverClass" value="com.mysql.cj.jdbc.Driver" />
+      <entry key="Entitlements.getDeltaSQL" />
+      <entry key="Entitlements.getDirectPermObjectSQL" />
+      <entry key="Entitlements.getObjectSQL" />
+      <entry key="Entitlements.isPermissionEnabled">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlements.mergeRows">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlements.password" value="1:ACP:jBOgsmlRQd73VVUXU7X3mqi3ppRJk0qRRNmmZaKWIUA=" />
+      <entry key="Entitlements.url" value="jdbc:mysql://localhost:3306/sailpoint_demo" />
+      <entry key="Entitlements.useExecuteQuery">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlements.useStoredProcedureDelta">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlements.useStoredProcedureDirectPermission">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlements.useStoredProcedureGetObject">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlements.useStoredProcedureSqlStmt">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlements.user" value="root" />
+      <entry key="Groups.SQL" />
+      <entry key="Groups.aggregationMode">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Groups.deltaTable" />
+      <entry key="Groups.driverClass" />
+      <entry key="Groups.getDeltaSQL" />
+      <entry key="Groups.getDirectPermObjectSQL" />
+      <entry key="Groups.getObjectSQL" />
+      <entry key="Groups.isPermissionEnabled">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Groups.mergeRows">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Groups.password" />
+      <entry key="Groups.url" />
+      <entry key="Groups.useExecuteQuery">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Groups.useStoredProcedureDelta">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Groups.useStoredProcedureDirectPermission">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Groups.useStoredProcedureGetObject">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Groups.useStoredProcedureSqlStmt">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Groups.user" />
+      <entry key="SQL" value="SELECT &#xD;&#xA;    a.account_id,&#xD;&#xA;    a.first_name,&#xD;&#xA;    a.last_name,&#xD;&#xA;    a.email,&#xD;&#xA;    a.status,&#xD;&#xA;a.department,&#xD;&#xA;    e.ent_name AS entitlement&#xD;&#xA;FROM accounts a&#xD;&#xA;LEFT JOIN account_entitlements ae &#xD;&#xA;       ON a.account_id = ae.account_id&#xD;&#xA;LEFT JOIN entitlements e &#xD;&#xA;       ON ae.ent_id = e.ent_id;&#xD;&#xA;" />
+      <entry key="acctAggregationEnd">
+        <value>
+          <Date>1784096121771</Date>
+        </value>
+      </entry>
+      <entry key="acctAggregationStart">
+        <value>
+          <Date>1784096121544</Date>
+        </value>
+      </entry>
+      <entry key="afterProvisioningRule" />
+      <entry key="aggregationMode">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="aggregationPartitioned">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="aggregationType" value="account" />
+      <entry key="beforeProvisioningRule" />
+      <entry key="compositeDefinition" />
+      <entry key="connMaxRetry" value="3" />
+      <entry key="connRetryEnable">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="connWaitTimeForRetry" value="2" />
+      <entry key="deltaTable" />
+      <entry key="driverClass" value="com.mysql.cj.jdbc.Driver" />
+      <entry key="getDeltaSQL" />
+      <entry key="getObjectSQL" value="SELECT &#xD;&#xA;    a.account_id,&#xD;&#xA;    a.first_name,&#xD;&#xA;    a.last_name,&#xD;&#xA;    a.email,&#xD;&#xA;    a.status,&#xD;&#xA;a.department,&#xD;&#xA;    e.ent_name AS entitlement&#xD;&#xA;FROM accounts a&#xD;&#xA;LEFT JOIN account_entitlements ae &#xD;&#xA;       ON a.account_id = ae.account_id&#xD;&#xA;LEFT JOIN entitlements e &#xD;&#xA;       ON ae.ent_id = e.ent_id&#xD;&#xA; where account_id='$identity$';" />
+      <entry key="groupProvisioning">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="indexColumns">
+        <value>
+          <List>
+            <String>account_id</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="isPermissionEnabled">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="jdbcExceptionBucketing">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="jdbcProvisionRule" value="CPT_PROVISION_WITHENTITLE" />
+      <entry key="mergeColumns">
+        <value>
+          <List>
+            <String>entitlement</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="mergeRows">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="nativeChangeDetectionAttributeScope" value="entitlements" />
+      <entry key="nativeChangeDetectionAttributes" />
+      <entry key="nativeChangeDetectionEnabled">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="nativeChangeDetectionOperations">
+        <value>
+          <List>
+            <String>Create</String>
+            <String>Modify</String>
+            <String>Delete</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="noGroupPermissions">
+        <value>
+          <Map>
+            <entry key="Entitlements">
+              <value>
+                <Boolean />
+              </value>
+            </entry>
+            <entry key="Groups">
+              <value>
+                <Boolean>true</Boolean>
+              </value>
+            </entry>
+          </Map>
+        </value>
+      </entry>
+      <entry key="noPermissions" value="false" />
+      <entry key="operations" value="Create, Modify, Delete, Enable, Disable, Unlock, SetPassword" />
+      <entry key="partitionMode">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="partitionStatements" />
+      <entry key="password" value="1:ACP:Bb3y2yvtYasBO2vyWca5sv+ureq43brkDGJ89T/YX9w=" />
+      <entry key="provisionRule" value="globalRule" />
+      <entry key="schemaProvisioningMap">
+        <value>
+          <Map>
+            <entry key="Entitlements">
+              <value>
+                <Boolean>true</Boolean>
+              </value>
+            </entry>
+            <entry key="Groups">
+              <value>
+                <Boolean />
+              </value>
+            </entry>
+          </Map>
+        </value>
+      </entry>
+      <entry key="sysDescriptions">
+        <value>
+          <Map>
+            <entry key="en_US" />
+          </Map>
+        </value>
+      </entry>
+      <entry key="templateApplication" value="JDBC Template" />
+      <entry key="testConnSQL" />
+      <entry key="url" value="jdbc:mysql://localhost:3306/sailpoint_demo" />
+      <entry key="useExecuteQuery">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureDelta">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureDirectPermission">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureGetObject">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedurePartition">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureSqlStmt">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureTestConn">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="user" value="root" />
+    </Map>
+  </Attributes>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <ProvisioningForms>
+    <Form name="UserAccountCreation" objectType="account" type="Create">
+      <Attributes>
+        <Map>
+          <entry key="pageTitle" value="UserAccountCreation" />
+        </Map>
+      </Attributes>
+      <Description>UserAccountCreated In Target jdbc applicaion</Description>
+      <Section name="Section 1">
+        <Field displayName="account_id" name="account_id" type="string">
+          <Script>
+            <Source>return identity.getName();</Source>
+          </Script>
+        </Field>
+        <Field displayName="first_name" name="first_name" type="string">
+          <Script>
+            <Source>return identity.getFirstname();</Source>
+          </Script>
+        </Field>
+        <Field displayName="last_name" name="last_name" type="string">
+          <Script>
+            <Source>return identity.getLastname();</Source>
+          </Script>
+        </Field>
+        <Field displayName="email" name="email" type="string">
+          <Script>
+            <Source>return identity.getEmail();</Source>
+          </Script>
+        </Field>
+        <Field displayName="status" name="status" type="string">
+          <Script>
+            <Source>String status = identity.getStringAttribute("Status");
+return status;</Source>
+          </Script>
+        </Field>
+        <Field displayName="department" name="department" type="string">
+          <Script>
+            <Source>String department =identity.getStringAttribute("Department");
+return department;</Source>
+          </Script>
+        </Field>
+      </Section>
+    </Form>
+  </ProvisioningForms>
+  <Schemas>
+    <Schema displayAttribute="account_id" identityAttribute="account_id" instanceAttribute="" nativeObjectType="account" objectType="account" permissionsRemediationModificationType="None">
+      <AttributeDefinition name="account_id" type="string" />
+      <AttributeDefinition name="first_name" type="string" />
+      <AttributeDefinition name="last_name" type="string" />
+      <AttributeDefinition name="email" type="string" />
+      <AttributeDefinition name="status" type="string" />
+      <AttributeDefinition name="department" type="string" />
+      <AttributeDefinition entitlement="true" managed="true" multi="true" name="entitlement" schemaObjectType="Entitlements" type="string" />
+    </Schema>
+    <Schema aggregationType="group" descriptionAttribute="" displayAttribute="" identityAttribute="" instanceAttribute="" nativeObjectType="" objectType="Groups" permissionsRemediationModificationType="None" />
+    <Schema aggregationType="group" descriptionAttribute="" displayAttribute="ent_name" featuresString="PROVISIONING" identityAttribute="ent_name" instanceAttribute="" nativeObjectType="Entitlements" objectType="Entitlements" permissionsRemediationModificationType="None">
+      <AttributeDefinition name="ent_id" type="string" />
+      <AttributeDefinition name="ent_name" type="string" />
+      <AttributeDefinition name="description" type="string" />
+    </Schema>
+  </Schemas>
+  <ApplicationScorecard />
+</Application>

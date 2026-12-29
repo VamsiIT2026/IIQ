@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-QueryOptions" type="Validation">
+  <Source>
+
+
+  import java.sql.Connection;
+  import sailpoint.object.*;
+  import java.sql.DriverManager;
+  import java.sql.PreparedStatement;
+  import java.sql.SQLException;
+  import sailpoint.object.ProvisioningResult;import sailpoint.api.IdentityService;
+  import sailpoint.tools.Util;
+  import java.util.*;
+  import java.text.SimpleDateFormat;
+   import java.io.File;
+  
+  
+   
+   
+  
+  
+   QueryOptions qo = new QueryOptions();
+    qo.addFilter(Filter.eq("identityEntitlement.application.type", "JDBC"));
+  
+  
+  List ides=context.getObjects(Identity.class,qo);
+  
+  return ides;
+  </Source>
+</Rule>

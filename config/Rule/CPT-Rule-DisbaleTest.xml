@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-DisbaleTest" type="Validation">
+  <Source>
+
+
+  
+  import sailpoint.object.*;
+ 
+  import sailpoint.api.IdentityService;
+  import sailpoint.tools.Util;
+ 
+
+  import java.util.ArrayList;
+import java.util.List;
+ 
+import sailpoint.api.Provisioner;
+import sailpoint.object.Identity;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+
+  Identity identity=context.getObjectByName(Identity.class,"EMP_5005");
+
+  Bundle bus1=context.getObjectByName(Bundle.class,"CP-Test-Bus1");
+
+  Application application=context.getObjectByName(Application.class,"ARCOS");
+
+  IdentityService isc=new IdentityService(context);
+  List links=isc.getLinks(identity, application);
+  Link getlink =links.get(0);
+  
+  return  getlink.isDisabled();
+
+
+
+  if(!identity.hasRole(bus1,false) @and getlink !=null ) {
+    ProvisioningPlan  plan=new ProvisioningPlan();
+    plan.setIdentity(identity);
+
+    AccountRequest accReq=new AccountRequest();
+    accReq.setNativeIdentity(identity.getName());
+    accReq.setApplication(application.getName());
+    accReq.setOperation(AccountRequest.Operation.Disable);
+    accReq.add(new AttributeRequest("active",ProvisioningPlan.Operation.Set,"false"));
+    plan.add(accReq);
+
+    Provisioner provisioner = new Provisioner(context);
+    ProvisioningProject project = provisioner.compile(plan);
+   // return project.toXml();
+
+    provisioner.execute(project);
+    return project.toXml();
+
+
+
+
+
+  } else {
+    return "Identity  have role: " + bus1.getName();
+  }
+
+
+  return test;
+
+
+
+
+
+
+
+
+
+
+  </Source>
+</Rule>

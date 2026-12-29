@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Post Lifecycle Rule - Delete Container" type="PostLifecycle">
+  <Source>
+    
+    import sailpoint.rapidsetup.plan.BasePlanBuilder;
+    import sailpoint.api.Workflower;
+    import sailpoint.api.WorkflowSession;
+    import sailpoint.object.Configuration;
+    import sailpoint.object.Attributes;
+    import sailpoint.object.Filter;
+    import sailpoint.object.Identity;
+    import sailpoint.object.ManagedAttribute;
+    import sailpoint.object.ProvisioningPlan;
+    import sailpoint.object.ProvisioningPlan.AttributeRequest;
+    import sailpoint.object.Source;
+    import sailpoint.object.WorkflowLaunch;
+
+    /*
+     * This is an example of how to remove a PAM container from a post lifecycle rule.
+     * Params passed into the rule are:
+     *    identityName - String - name of the identity that was processed
+     *    requestType - String - type of the request (for example, joiner, mover or leaver)
+     *    project - ProvisioningProject - ProvisioningProject for for this request (may be null
+     *              if no provisioning plans were run immediately)
+     */
+
+    // the next two lines set the application name, and the name of the container to remove.
+    // these would likely be stored in the identity in extended attributes.
+    String appName = "PAMApplicationName";
+    String containerName = "ContainerToRemove";
+
+    // This is just an example, so we will use displayName to lookup the
+    // container to delete.  In production, be sure to use something
+    // that uniquely identifies the container.
+    Filter filter = Filter.and(Filter.eq("type", "Container"),
+    Filter.eq("displayName", containerName));
+
+    ManagedAttribute entitlement = context.getUniqueObject(ManagedAttribute.class, filter);
+    if (entitlement == null) {
+        return;
+    }
+    ProvisioningPlan.ObjectRequest or = new ProvisioningPlan.ObjectRequest();
+    or.setApplication(appName);
+    or.setType(entitlement.isGroupType() ? entitlement.getType() : ProvisioningPlan.OBJECT_TYPE_MANAGED_ATTRIBUTE);
+    String nativeIdentity = entitlement.getNativeIdentity();
+    if (ManagedAttribute.Type.Permission.name().equalsIgnoreCase(entitlement.getType())) {
+        nativeIdentity = entitlement.getAttribute();
+    }
+    or.setNativeIdentity(nativeIdentity);
+    or.setOp(ProvisioningPlan.ObjectOperation.Delete);
+    AttributeRequest referenceAttribute = new AttributeRequest(ManagedAttribute.PROV_ATTRIBUTE, entitlement.getAttribute());
+    AttributeRequest typeAttribute = new AttributeRequest(ManagedAttribute.PROV_MANAGED_ATTRIBUTE_TYPE, entitlement.getType().toString());
+    or.setAttributeRequests(Arrays.asList(new AttributeRequest[] { referenceAttribute, typeAttribute }));
+
+    ProvisioningPlan plan = new ProvisioningPlan();
+    plan.setSource(Source.RapidSetup);
+    String contextUserName = context.getUserName();
+    Identity contextIdentity = context.getObject(Identity.class, contextUserName);
+    plan.addRequester(contextIdentity);
+    plan.addRequest(or);
+
+    WorkflowLaunch wfl = new WorkflowLaunch();
+    wfl.setTargetClass(ManagedAttribute.class);
+    wfl.setTargetId(entitlement.getId());
+
+    wfl.setSessionOwner(contextUserName);
+
+    // this is the default workflow we'll run
+    String workflowName = Configuration.WORKFLOW_MANAGED_ATTRIBUTE;
+    wfl.setWorkflowRef(workflowName);
+
+    // generate a case name
+    String caseName = "Update Account Group " + containerName;
+    wfl.setCaseName(caseName);
+
+    Attributes vars = new Attributes();
+    vars.put("plan", plan);
+    wfl.setVariables(vars);
+
+    // launch a session
+    Workflower wf = new Workflower(context);
+    WorkflowSession session = wf.launchSession(wfl);
+  
+  </Source>
+</Rule>

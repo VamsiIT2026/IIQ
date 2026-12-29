@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_launchworkflow" type="Validation">
+  <Source>
+
+ import java.util.HashMap;                 
+
+import sailpoint.api.Workflower;         
+
+import sailpoint.object.Workflow;         
+
+import sailpoint.object.WorkflowLaunch;  
+  import sailpoint.object.*;
+  
+
+
+
+
+Workflow workFlow = context.getObjectByName(Workflow.class, "cp_test_workflow_launch");
+
+
+
+HashMap launchArgsMap = new HashMap();
+
+
+
+launchArgsMap.put("identityName", "vamsi");
+
+
+WorkflowLaunch wflaunch = new WorkflowLaunch();
+
+wflaunch.setWorkflowName(workFlow.getName());
+
+
+
+wflaunch.setWorkflowRef(workFlow.getName());
+
+
+
+wflaunch.setCaseName("MyWorkflowCaseInstance");
+
+
+wflaunch.setVariables(launchArgsMap);
+
+
+
+Workflower workflower = new Workflower(context);
+  
+  
+ WorkflowLaunch launch = workflower.launch(wflaunch);
+  
+  
+  
+
+
+
+
+
+log.info("Workflow Launched Successfully");
+
+
+
+return launch;
+
+// use: returns workflow object as rule result
+ 
+
+  </Source>
+</Rule>

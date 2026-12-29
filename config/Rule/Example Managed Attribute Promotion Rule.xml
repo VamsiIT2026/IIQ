@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Managed Attribute Promotion Rule" type="ManagedAttributePromotion">
+  <Description>
+    A ManagedAttributePromotion rule is called when ManagedAttributes are automatically created during aggregation, refresh, or from the missing entitlement descriptions task.
+
+    This can modify the ManagedAttribute that is passed in to set fields such as owner, requestable, or explanations before they are saved.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="attribute">
+        <Description>
+          The sailpoint.object.ManagedAttribute being promoted.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The sailpoint.object.Application the managed attribute is from.
+        </Description>
+      </Argument>
+      <Argument name="state" type="Map">
+        <Description>
+          A Map that contains managed attribute customization shared state during a task run.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    import sailpoint.object.*;
+
+    // This doesn't make much sense, but we'll set the owner to the managed of
+    // the application owner.
+    Identity owner = null;
+    if ((null != application) &amp;&amp; (null != application.getOwner())) {
+        owner = application.getOwner().getManager();
+    }
+    attribute.setOwner(owner);
+
+    // Make attribute values that start with the letter "A" not requestable.
+    String val = attribute.getValue();
+    if (val.toUpperCase().charAt(0) == 'A') {
+        attribute.setRequestable(false);
+    }
+
+    // Here we could look up an description from a file, application, etc...
+    String description =
+        "Description for " + attribute.getAttribute() + "/" + attribute.getValue();
+
+    // The first parameter is the locale.
+    attribute.addDescription("en_US", description);
+    
+  </Source>
+</Rule>

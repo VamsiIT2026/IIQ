@@ -1,0 +1,174 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CP_Test_Body" type="WebServiceBeforeOperationRule">
+  <Description>The Web Services connector will call this rule before performing ANY defined operation. This rule can be used to add/update values in the endpoint object before performing the operation and/or add persistent values to the application's data.
+(See information about what to return for more information)</Description>
+  <Signature returnType="Object">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>The application associated with the operation being processed.</Description>
+      </Argument>
+      <Argument name="requestEndPoint">
+        <Description>The current request information containing the header, body, context url, method type, response attribute map, 
+                and response code. This object can be modified directly and returned by the rule to update the endpoint information that is
+                used by the current operation.
+                </Description>
+      </Argument>
+      <Argument name="oldResponseMap">
+        <Description>Earlier response object </Description>
+      </Argument>
+      <Argument name="restClient">
+        <Description>REST Client Object</Description>
+      </Argument>
+      <Argument name="provisioningPlan">
+        <Description>A ProvisioningPlan object containing the payload of the http request. A provisioning plan has an account request which defines the operation to be performed on the account.
+                 An account request can contain multiple attribute requests and each attribute request represents an operation on a single account attribute.
+                </Description>
+      </Argument>
+      <Argument name="partition">
+        <Description>If applicable, a Partition object with the current aggregation's partitioning information.
+                </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="Map">
+        <Description>An updated or unmodified 'requestEndPoint' object. If application object modifications are desired, create a map containing keys 'updatedEndPoint' and 'connectorStateMap' and use it as the return value;
+                Within the new map, the 'updatedEndPoint' can be set to an updated or unmodified 'requestEndPoint' object. The 'connectorStateMap' will be saved as persistent values in the application definition.
+                </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import org.json.JSONObject;
+import org.json.JSONArray;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+import java.util.Map;
+
+log.error("===== CP_Test_Body Started =====");
+
+log.error("provisioningPlan = " + provisioningPlan.toXml());
+log.error("Identity= " +provisioningPlan.getIdentity() );
+
+if (provisioningPlan != null) {
+
+    log.error("Native Identity = " + provisioningPlan.getNativeIdentity());
+
+    for (AccountRequest accReq : provisioningPlan.getAccountRequests()) {
+
+        log.error("Account Request = " + accReq.toXml());
+        log.error("Operation = " + accReq.getOperation());
+
+        if (AccountRequest.Operation.Create.equals(accReq.getOperation())) {
+
+            log.error("Create operation found");
+
+            JSONObject body = new JSONObject();
+
+            body.put("userName", provisioningPlan.getNativeIdentity());
+            accReq.setNativeIdentity(provisioningPlan.getNativeIdentity());
+
+            log.error("userName = " + provisioningPlan.getNativeIdentity());
+          accReq.setNativeIdentity(provisioningPlan.getNativeIdentity());
+
+            AttributeRequest empNo =
+                accReq.getAttributeRequest("employeeNumber");
+            AttributeRequest email =
+                accReq.getAttributeRequest("email");
+            AttributeRequest firstName =
+                accReq.getAttributeRequest("firstName");
+            AttributeRequest lastName =
+                accReq.getAttributeRequest("lastName");
+            AttributeRequest status =
+                accReq.getAttributeRequest("status");
+            AttributeRequest entitlements =
+                accReq.getAttributeRequest("entitlements");
+
+            log.error("employeeNumber Attr = " + empNo);
+            log.error("email Attr = " + email);
+            log.error("firstName Attr = " + firstName);
+            log.error("lastName Attr = " + lastName);
+            log.error("status Attr = " + status);
+            log.error("entitlements Attr = " + entitlements);
+
+            body.put("employeeNumber",
+                     empNo != null ? empNo.getValue() : "");
+
+            body.put("email",
+                     email != null ? email.getValue() : "");
+
+            body.put("firstName",
+                     firstName != null ? firstName.getValue() : "");
+
+            body.put("lastName",
+                     lastName != null ? lastName.getValue() : "");
+
+            body.put("status",
+                     status != null ? status.getValue() : "");
+
+            log.error("employeeNumber Value = "
+                      + (empNo != null ? empNo.getValue() : "NULL"));
+
+            log.error("email Value = "
+                      + (email != null ? email.getValue() : "NULL"));
+
+            log.error("firstName Value = "
+                      + (firstName != null ? firstName.getValue() : "NULL"));
+
+            log.error("lastName Value = "
+                      + (lastName != null ? lastName.getValue() : "NULL"));
+
+            log.error("status Value = "
+                      + (status != null ? status.getValue() : "NULL"));
+
+            JSONArray entArray = new JSONArray();
+
+            if (entitlements != null @and entitlements.getValue() != null) {
+
+                log.error("Entitlement Value = "
+                          + entitlements.getValue());
+
+                entArray.put(entitlements.getValue().toString());
+            } else {
+
+                log.error("Entitlement is NULL");
+            }
+
+            body.put("entitlements", entArray);
+
+            log.error("Generated JSON = " + body.toString());
+
+            Map requestBody = requestEndPoint.getBody();
+
+            log.error("Existing Request Body = " + requestBody);
+
+            requestBody.put("jsonBody", body.toString());
+
+            log.error("Updated Request Body = " + requestBody);
+
+            requestEndPoint.setBody(requestBody);
+
+            log.error("Request Endpoint Body After Set = "
+                      + requestEndPoint.getBody());
+
+            log.error("FINAL JSON SENT = " + body.toString());
+        }
+    }
+} else {
+
+    log.error("Provisioning Plan is NULL");
+}
+
+log.error("===== CP_Test_Body Completed =====");
+
+return requestEndPoint;</Source>
+</Rule>

@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example WebServices AfterRule" type="WebServiceAfterOperationRule">
+  <Description>This rule is used by the  Web Services connector to update parsed resource object 
+     and save connectorStatemap values.Create List of Objects  which will later converted to Resource
+     object and save connectorStatemap values to the application object permanently.
+     The returned map will hold key 'data' for resource object list and key 'connectorStateMap' for updated
+     attribute that need to be saved in the application.
+     </Description>
+  <Signature returnType="Object">
+    <Inputs>
+      <Argument name="log">
+        <Description>The log object associated with the SailPointContext.
+                </Description>
+      </Argument>
+      <Argument name="context">
+        <Description>A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+                </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>The application whose data file is being processed.</Description>
+      </Argument>
+      <Argument name="requestEndPoint">
+        <Description>The current request information contain header, body ,response object</Description>
+      </Argument>
+      <Argument name="processedResponseObject">
+        <Description>Response Object processed by the Web services connector</Description>
+      </Argument>
+      <Argument name="rawResponseObject">
+        <Description>Response Object returned from the end system</Description>
+      </Argument>
+      <Argument name="restClient">
+        <Description>REST Client Object</Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="Map which contains updated Account/Group List and connectorStateMap">
+        <Description>Update information Map which contains parsed list of accounts/groups and connectorStateMap</Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+  
+    //This example will show this after operation rule can be used to update the accounts/groups and application attributes
+    //value after execution of the endpoint.
+  import java.util.*;
+  import java.util.HashMap;  
+  import java.util.List;
+  import java.util.Map;
+  import java.util.Map.Entry;
+  import java.util.Iterator;
+  Map updatedMapInfo = new HashMap();
+  if (parsedResponseObject != null){
+    log.info("Parsed response is not null");
+
+    for (Map iterateMap : parsedResponseObject) {
+      if (iterateMap != null ) {
+            Set keySet = iterateMap.keySet();
+            for (String s : keySet) {
+                log.info(s);
+                if (s.equals("given_name")) {
+           String forStr = (String) iterateMap.get("given_name");
+            forStr = "TEST"+ forStr;
+            log.info("forStr: " + forStr );
+            iterateMap.put("given_name", forStr);
+        }
+            }
+        }
+    }
+  updatedMapInfo.put("data", parsedResponseObject);
+  }
+  Map connectorStateMap = new HashMap();
+  connectorStateMap.put("refresh_token","refreshTokenGeneratedInAfterRuleScript");
+  updatedInfoMap.put("connectorStateMap",connectorStateMap);
+  return updatedMapInfo;
+  
+  </Source>
+</Rule>

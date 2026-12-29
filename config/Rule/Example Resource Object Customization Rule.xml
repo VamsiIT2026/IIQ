@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Resource Object Customization Rule" type="ResourceObjectCustomization">
+  <Description>
+ This example checks the account's group list, and if it finds the
+ Domain Admins group it sets the privileged flag. This flag will cause
+ the account (Link) to be markedf privileged.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="context">
+        <Description>
+           A SailPointContext object used if its necessary
+           to query objects from the database.
+        </Description>
+      </Argument>
+      <Argument name="object">
+        <Description>
+          The ResourceObject built by the connector.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          Application that references the connector
+        </Description>
+      </Argument>
+      <Argument name="connector">
+        <Description>
+          The connector object
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="A ResourceObject">
+        <Description>
+          The updated resource object.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+      import sailpoint.tools.xml.XMLObjectFactory;
+
+      List groups = (List)object.getAttribute("memberOf");
+      if ( groups != null ) {
+          for ( String group : groups ) {
+              if ( ( group != null ) &amp;&amp;
+                   ( group.startsWith("cn=Domain Admins") ) ) {
+                  object.put("isAdmin", true);
+              }
+          }
+      }
+//System.out.println("customized ro["+XMLObjectFactory.getInstance().toXml(object)+"]");
+      return object;
+    
+  </Source>
+</Rule>

@@ -1,0 +1,105 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Composite Remediation Rule" type="CompositeRemediation">
+  <Description>
+    A example rule that is called when provisioning is about to be performed
+    against a composite connector.  The rule needs to convert the
+    provisioning plan built up for the composite connector into a
+    plan that will target the applications that make up the
+    composite application.
+
+    In this example we have a composite rule for an application named
+    FinanceDemo that is made up of two "tiers" a db application named
+    OracleDB and an LDAP application named CorpDirectory.
+
+    The entitlements of the composite accounts all come from the
+    "groups" attribute on the CorpDirectory application which maps to the
+    "groupMember" attribute on the FinanceDemo application.
+
+    This rule will look through the AccountRequest for the FinanceDemo
+    application sifting through the attribute requests looking for
+    requests that target the groupMember attribute covert them to
+    target the groups attribute on the CorpDirectory application.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="identity">
+        <Description>
+           The Identity object that is going to be remediated.
+        </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+          The ProvisioningPlan created against the composite application.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="provisioningPlan">
+        <Description>
+          A converted provisioning plan that targets the applications
+          that make up the composite application.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+      import sailpoint.tools.GeneralException;
+      import sailpoint.tools.Util;
+      import sailpoint.object.Identity;
+      import sailpoint.object.ProvisioningPlan;
+      import sailpoint.object.ProvisioningPlan.AccountRequest;
+      import sailpoint.object.ProvisioningPlan.AttributeRequest;
+
+      ProvisioningPlan updatedPlan = null;
+      if ( plan != null ) {
+          // Get the account request for the composite application from the plan by app name
+          AccountRequest compositeRequest = plan.getAccountRequest("FinanceDemo");
+          if ( compositeRequest != null ) {
+              List convertedAttributeRequests = new ArrayList();
+              // Convert the attribute requests that refrence groupMember to just groups
+              List attributeRequests = compositeRequest.getAttributeRequests();
+              if ( Util.size(attributeRequests) &gt; 0 ) {
+                  for ( AttributeRequest request : attributeRequests ) {
+                      String attributeName = request.getName();
+                      if ( "groupMember".compareTo(attributeName) == 0 ) {
+                          AttributeRequest req = new AttributeRequest(request);
+                          req.setName("groups");
+                          convertedAttributeRequests.add(req);
+                      } else {
+                          convertedAttributeRequests.add(new AttributeRequest(req));
+                      }
+                  }
+              }
+
+              List updatedAccountRequests = new ArrayList();
+
+              // add in any other request that are part of the plan if any
+              List accountRequests = plan.getAccountRequests();
+              if ( Util.size(accountRequests) &gt; 0 ) {
+                  for ( AccountRequest accountRequest : accountRequests) {
+                      String appName = accountRequest.getApplication();
+                      if ( "FinanceDemo".compareTo(appName) != 0 ) {
+                          updatedAccountRequests.add(accountRequest);
+                      }
+                  }
+              }
+
+              // Convert the "FinanceDemo" request to "CorpDirectory" and add it
+              // to the updated account requests
+              AccountRequest convertedRequest = new AccountRequest(compositeRequest);
+              convertedRequest.setApplication("CorporateDirectory");
+              convertedRequest.setAttributeRequests(convertedAttributeRequests);
+              updatedAccountRequests.add(convertedRequest);
+
+              // build up the new plan based on the old plan the converted account request
+              // for the composite application
+              updatedPlan = new ProvisioningPlan(plan);
+              updatedPlan.setAccountRequests(updatedAccountRequests);
+          }
+      }
+      return updatedPlan;
+    
+  </Source>
+</Rule>

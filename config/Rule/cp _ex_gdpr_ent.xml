@@ -1,0 +1,143 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp _ex_gdpr_ent" type="CertificationExclusion">
+  <Description>This rule is an example Certification Exclusion rule that removes all of the certifiable items from a certification if the identity being certified is marked as inactive.</Description>
+  <Signature returnType="String" />
+  <Source>import java.util.Iterator;
+import java.util.List;
+
+import sailpoint.object.Attributes;
+import sailpoint.object.ManagedAttribute;
+import sailpoint.object.Application;
+import sailpoint.object.EntitlementSnapshot;
+import sailpoint.object.QueryOptions;
+import sailpoint.object.Filter;
+import sailpoint.api.certification.DataOwnerCertificationBuilder.DataOwnerCertifiable;
+
+log.debug("=== GDPR Exclusion Rule START ===");
+
+log.error("entity is = "+(Identity)entity);
+log.error("entity is = "+(managedAttribute)entity);
+log.error("entity is = "+(Bundle)entity);
+
+
+Application app = null;
+
+if (items != null) {
+
+    log.debug("Items size: " + items.size());
+
+    Iterator it = items.iterator();
+
+    while (it.hasNext()) {
+
+        log.debug("--------------------------------------------------");
+
+        Object obj = it.next();
+        log.debug("Processing object: " + obj);
+        log.debug("Class: " + obj.getClass().getName());
+
+        if (obj instanceof DataOwnerCertifiable) {
+
+            log.debug("Object is DataOwnerCertifiable");
+
+            DataOwnerCertifiable doc = (DataOwnerCertifiable) obj;
+
+            EntitlementSnapshot ents = (EntitlementSnapshot) doc.getEntitlements();
+            log.debug("EntitlementSnapshot: " + ents);
+
+            if (ents != null) {
+
+                log.debug("EntitlementSnapshot XML: " + ents.toXml());
+
+                String application = ents.getApplication();
+                log.debug("Application name: " + application);
+
+                if (application != null) {
+
+                    app = context.getObjectByName(Application.class, application);
+                    log.debug("Application object: " + app);
+
+                    if (app != null) {
+                        log.debug("Application XML: " + app.toXml());
+                    } else {
+                        log.debug("Application is NULL");
+                    }
+
+                } else {
+                    log.debug("No Application FOUND");
+                }
+
+                Attributes attrs = ents.getAttributes();
+                log.debug("Attributes object: " + attrs);
+
+                if (attrs != null) {
+
+                    String value = (String) attrs.getMap().get("entitlementname");
+                    log.debug("Extracted entitlement value: " + value);
+
+                    if (value != null) {
+
+                        log.debug("Value is NOT NULL, creating QueryOptions");
+
+                        QueryOptions queryOptions = new QueryOptions();
+                        queryOptions.addFilter(Filter.eq("value", value));
+                        queryOptions.addFilter(Filter.eq("application", app));
+
+                        log.debug("QueryOptions filters added");
+
+                        List managedAttributes = context.getObjects(ManagedAttribute.class, queryOptions);
+                        log.debug("ManagedAttributes fetched: " + managedAttributes);
+
+                        if (managedAttributes != null) {
+
+                            for (ManagedAttribute ma : managedAttributes) {
+
+                               
+                                log.debug("Processing ManagedAttribute: " + ma);
+
+                                String entType = (String) ma.getAttribute("ent_type");
+                                log.debug("ent_type: " + entType);
+
+                                if (entType != null &amp;&amp; entType.equalsIgnoreCase("gdpr")) {
+
+                                    log.debug("Matched GDPR → adding to itemsToExclude");
+
+                                    itemsToExclude.add(obj);
+
+                                } else {
+                                    log.debug("ent_type does not match GDPR");
+                                }
+                            }
+
+                        } else {
+                            log.debug("ManagedAttributes list is NULL");
+                        }
+
+                    } else {
+                        log.debug("value not FOUND");
+                    }
+
+                } else {
+                    log.debug("Attributes is NULL");
+                }
+
+                log.debug("Attributes: " + attrs);
+
+            } else {
+                log.debug("EntitlementSnapshot is NULL");
+            }
+
+        } else {
+            log.debug("Object is NOT DataOwnerCertifiable");
+        }
+    }
+
+} else {
+    log.debug("Items is NULL");
+}
+
+log.debug("=== GDPR Exclusion Rule END ===");
+
+return "Done";</Source>
+</Rule>

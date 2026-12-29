@@ -1,0 +1,486 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp-test" type="Validation">
+  <Source>
+
+
+  import java.sql.Connection;
+  import sailpoint.object.*;
+  import java.sql.DriverManager;
+  import java.sql.PreparedStatement;
+  import java.sql.SQLException;
+  import sailpoint.object.ProvisioningResult;import sailpoint.api.IdentityService;
+  import sailpoint.tools.Util;
+  import java.util.*;
+  import java.text.SimpleDateFormat;
+   import java.io.File;
+  
+  
+
+
+import sailpoint.object.*;
+import sailpoint.object.Bundle;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Iterator;
+  import java.nio.file.Files;
+  import sailpoint.api.IdentityService;
+  
+import sailpoint.object.Identity;
+import java.util.List;
+  import sailpoint.api.Terminator;
+  import sailpoint.object.EmailTemplate;
+import sailpoint.object.QueryOptions;
+import sailpoint.object.Filter;
+import sailpoint.api.Terminator;
+  import sailpoint.object.*;
+import sailpoint.object.QueryOptions;
+  
+  
+  import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
+
+
+  
+  
+import sailpoint.object.*;
+import sailpoint.api.Terminator;
+import java.util.List;
+  import sailpoint.object.Rule;
+
+
+Application appEPT = context.getObjectByName(Application.class, "EPT");
+Application appARCOS = context.getObjectByName(Application.class, "ARCOS");
+
+Terminator terminator = new Terminator(context);
+
+QueryOptions qo = new QueryOptions();
+qo.addFilter(Filter.or(
+    Filter.eq("application", appEPT),
+    Filter.eq("application", appARCOS)
+));
+  
+
+  
+
+ terminator.deleteObjects(Link.class, qo);
+              
+
+  
+
+return "success";
+  
+  
+  
+  
+
+Identity workgroup = context.getObjectByName(Identity.class, "CP BatchReqApprovals");
+Identity member = context.getObjectByName(Identity.class, "EMP_5022");
+
+List workgroups = new ArrayList();
+workgroups.add(workgroup);
+
+member.setWorkgroups(workgroups);
+
+context.saveObject(member);
+context.commitTransaction();
+
+
+member = context.getObjectByName(Identity.class, "EMP_5022");
+
+return member.toXml();
+
+
+
+  
+  Application app = context.getObjectByName(Application.class, "cp_target_git");
+
+QueryOptions qo = new QueryOptions();
+qo.addFilter(Filter.eq("application", app));
+
+List entitlements = context.getObjects(ManagedAttribute.class, qo);
+
+return entitlements;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+   Identity vamsi =
+    context.getObjectByName(Identity.class, "EMP_5079");
+  
+  return vamsi.toXml();
+  
+  
+  
+  
+  
+  
+  EmailTemplate emailTemplate =
+    context.getObject(EmailTemplate.class, "cp_Custom_email_not_for_web");
+  
+ 
+  byte[] fileData = Files.readAllBytes(
+    new File("C:\\Users\\Admin\\Desktop\\csv_folder\\employees_data.csv").toPath()
+);
+  
+  EmailOptions emailOptions = new EmailOptions();
+
+emailOptions.setTo("kandulavamsi58@gmail.com");
+
+Map args = new HashMap();
+args.put("result", "sent attachment");
+args.put("customMessage", "sent successfully");
+  args.put("identityName", "vamsi");
+  
+ emailTemplate.setBcc("kandulavamsi59@gmail.com");
+ emailTemplate.setCc("sabasagar180@gmail.com");
+emailOptions.setVariables(args);
+
+EmailFileAttachment attachment =
+    new EmailFileAttachment(
+        "users.csv",
+        EmailFileAttachment.MimeType.MIME_CSV,
+        fileData
+    );
+
+emailOptions.addAttachment(attachment);
+
+context.sendEmailNotification(emailTemplate, emailOptions);
+
+  return emailTemplate;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  ManagedAttribute ma =
+    context.getObjectByName(ManagedAttribute.class, "DB_ADMIN");
+
+return ma.toXMl();
+  
+
+  
+return context.getObjectByName(ManagedAttribute.class,"DB_ADMIN"); 
+  
+               List addList= new ArrayList();
+               
+               
+  for(Application app: objects){
+  
+  addList.add(Filter.eq("links.application.name",app.getName()));
+  
+  
+  }
+  
+  
+  QueryOptions qoo=new QueryOptions();
+  
+   qoo.addFilter(Filter.or(addList));
+  
+  
+   List objectswer = context.getObjects(Identity.class,qoo); 
+   List objectswer1 = context.getObjects(Identity.class); 
+  
+  List names= new ArrayList();
+  
+  for(Identity ide:objectswer){
+  
+  names.add(ide.getName());
+  
+  }
+  
+  return names;
+  
+
+// ALL identities
+List all = context.getObjects(Identity.class, new QueryOptions());
+
+List result = new ArrayList();
+
+for (Identity i : all) {
+    if (!valid.contains(i.getName())) {
+        result.add(i.getName());
+    }
+}
+
+return objectswer1;
+  
+  
+  
+  
+
+Identity ide = context.getObjectByName(Identity.class, "EMP_5001");
+
+// Make a copy
+ // return  ide.getAssignedRoles();
+  
+  
+  
+List roles = new ArrayList(ide.getAssignedRoles());
+
+for (Iterator it = roles.iterator(); it.hasNext();) {
+
+    Bundle bundle = (Bundle) it.next();
+    ide.removeAssignedRole(bundle);
+}
+
+context.saveObject(ide);
+context.commitTransaction();
+
+return ide.getAssignedRoles();
+  
+  
+  
+  
+   Application app=context.getObjectByName(Application.class, "cp_target_jira");
+  
+  QueryOptions qo=new QueryOptions();
+  
+  qo.addFilter(Filter.eq("identity",ide));
+   qo.addFilter(Filter.eq("application",app));  
+                
+                List ideent=context.getObjects(IdentityEntitlement.class, qo);
+                return ideent;
+               
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+   return context.getObjectByName(GroupFactory.class, "cp inactive");
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  department
+  
+  
+  //cp_target_git   Cp Certification Testing
+  Date incrementDateByDays = Util.incrementDateByDays(new Date(), 7);
+
+SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss");
+String formattedDate = sdf.format(incrementDateByDays);
+
+return formattedDate;
+      
+  
+  
+  
+   Identity ide = context.getObjectByName(Identity.class, "EMP_5034");
+   Application appObj = context.getObjectByName(Application.class, "cp_target_git");
+  
+  
+   QueryOptions qo = new QueryOptions();
+    qo.addFilter(Filter.eq("identity", ide));
+   qo.addFilter(Filter.eq("application", appObj));
+
+    return context.getObjects(IdentityEntitlement.class, qo);
+  
+  
+  Application appObj = context.getObjectByName(Application.class, "cp_target_git");
+  
+  IdentityService identityService=new IdentityService(context);
+  
+   List links2 = identityService.getLinks(ide, appObj);
+  
+  for(Link l:links2){
+  
+   log.debug("l is ="+l.toXml());
+  
+  
+  
+  }
+  
+  log.debug("link2 is ="+links2);
+  
+  return link2;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  Identity objectByName = context.getObjectByName(Identity.class, "Emp_5003");
+    QueryOptions qr= new QueryOptions();
+    
+    qr.addFilter(Filter.eq("nativeIdentity", objectByName.getName()));
+    
+    List objects2 = context.getObjects(IdentityEntitlement.class, qr);
+  
+  return objects2.toString();
+  
+  
+  
+  
+     QueryOptions qr= new QueryOptions();
+     
+    Identity ide= context.getObjectByName(Identity.class, "spadmin");
+    qr.addFilter(Filter.eq("owner", ide));
+     
+     List objects = context.getObjects(Application.class, qr);
+     
+  return objects;
+  
+ QueryOptions qo = new QueryOptions();
+qo.addFilter(Filter.eq("value", "E1"));
+
+List mas = context.getObjects(ManagedAttribute.class, qo);
+
+return mas;
+  
+  
+  
+  Bundle itrole = context.getObjectByName(Bundle.class, "cpt_git_service_buisness_role");
+  
+  log.debug("it role is = "+ itrole.toXml());
+  
+  return itrole.toXml();
+  
+  
+  
+  
+  Rule rules=context.getObjectByName(Rule.class, "cp-test1");
+    Rule rule2=context.getObjectByName(Rule.class, "cp-test2");
+    List &lt;Rule&gt; listOfRules =new ArrayList();
+    listOfRules.add(rule2);
+	rules.setReferencedRules(listOfRules);
+	context.saveObject(rules);
+	context.commitTransaction();
+  
+  return "success";
+
+ // QueryOptions op = new QueryOptions();
+ // Filter filter = Filter.eq("opeartion","Create");
+ // op.addFilter(filter);
+//  List apps =
+ //   context.getObjects(Application.class,op);
+
+ // return ""+apps;
+
+  //String operation = app.getOpeartion();
+
+  //return operation;
+  
+
+  ProvisioningResult result = new ProvisioningResult();
+  result.setStatus(ProvisioningResult.STATUS_COMMITTED);
+
+  PreparedStatement stmt = null;
+  Connection connection = null;
+
+  try {
+    log.info("========== JDBC PROVISION RULE START ==========");
+
+    // 1️⃣ Load MySQL JDBC Driver
+    Class.forName("com.mysql.cj.jdbc.Driver");
+
+    // 2️⃣ Create connection (test only; in real use, use a secure vault for password)
+    String url = "jdbc:mysql://localhost:3306/lcm_provisioning_db";
+    String user = "root";
+    String pass = "cyber@123";
+    connection = DriverManager.getConnection(url, user, pass);
+    connection.setAutoCommit(true);  // ensures insert is committed
+
+    log.info("Connection object is available: " + connection);
+
+    // 3️⃣ Employee values - you can replace these with rule inputs
+    String empid = "EMP1001";
+    String userName = "anwar";
+    String email = "anwar@test.com";
+
+    log.info("Inserting Employee - ID: " + empid + ", Username: " + userName + ", Email: " + email);
+
+    // 4️⃣ Prepare and execute INSERT
+    stmt = connection.prepareStatement(
+      "INSERT INTO employees_details (employeeId, username, email) VALUES (?,?,?)"
+    );
+    stmt.setString(1, empid);
+    stmt.setString(2, userName);
+    stmt.setString(3, email);
+
+    int rows = stmt.executeUpdate();
+    log.info("Rows inserted: " + rows);
+
+    result.setStatus(ProvisioningResult.STATUS_COMMITTED);
+
+  } catch (Exception e) {
+    log.error("JDBC provisioning FAILED", e);
+    result.addError(e);
+    result.setStatus(ProvisioningResult.STATUS_FAILED);
+
+  } finally {
+    try {
+      if (stmt != null) stmt.close();
+      if (connection != null) connection.close();
+      log.info("Statement and connection closed");
+    } catch (SQLException closeEx) {
+      log.error("Error while closing Statement/Connection", closeEx);
+    }
+    log.info("========== JDBC PROVISION RULE END ==========");
+  }
+
+  return result;
+  
+  
+  
+
+  </Source>
+</Rule>

@@ -1,0 +1,127 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Rule For Modifying Attributes In SuccessFactors" type="SuccessFactorsOperationProvisioning">
+  <Description>This rule is used by the SuccessFactors connector to do 
+  provisioning of username,business email and business phone number.</Description>
+  <Signature returnType="ProvisioningResult">
+    <Inputs>
+      <Argument name="application">
+        <Description>The application whose data file is being processed.</Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>The Schema currently in use.</Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>The ProvisioningPlan created against the 
+        SuccessFactors application.</Description>
+      </Argument>
+      <Argument name="request">
+        <Description>The ProvisioningRequest created against the 
+        SuccessFactors application.</Description>
+      </Argument>
+      <Argument name="connector">
+        <Description>Connector object created against the SuccessFactors
+         application.</Description>
+      </Argument>
+      <Argument name="provisionMap">
+        <Description>ProvisionMap object created against SuccessFactors
+         application which holds information for business phone,
+         business email and username.</Description>
+      </Argument>
+      <Argument name="successFactorsRestSession">
+        <Description>A connected/ready to use successFactorsRestSession
+         object which can be used for making calls to SuccessFactors 
+         ODATA API. This object already has the valid Bearer token.</Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>A Provisioning Result object is desirable to return
+         the status.IT can be a new object or part of Provisioning Plan</Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+      import sailpoint.object.ProvisioningPlan.AccountRequest;
+      import sailpoint.object.ProvisioningPlan.AttributeRequest;
+      import sailpoint.object.ProvisioningPlan.ObjectOperation;
+      import sailpoint.object.ProvisioningPlan.AccountRequest.Operation;
+      import sailpoint.connector.successfactors.SuccessFactorsConnectorImpl;
+      import sailpoint.tools.Util;
+      import sailpoint.connector.successfactors.SuccessFactorsConstants;
+      import sailpoint.object.ProvisioningResult;
+      import sailpoint.tools.Util;
+
+	  /**
+	  *  The SuccessFactors ODATA API requires picklist id for doing insert/update operation.
+	  *  These codes can be figured out from the SucessFactors instance by following below steps:
+	  *   a&gt; Login into your SuccessFactors instance.
+	  *   b&gt; Search for "Picklists Management" in search bar and select Export
+	  *       all picklist(s) radio button.
+	  *   c&gt; Click on Submit button.
+	  *   d&gt; Wait for few minutes, until the download button gets enabled.
+	  *
+	  *  In the below example the codes are considered for Business Phone
+	  *  and Business Email mapped to ecPhoneType and ecEmailType
+	  *  respectively as per SuccessFactors default Picklists values
+	  *  The service account should have the proper minimum privilege for performing the update operations.
+	  *
+	  *  NOTE: The order in which below attributes namely username, business email and business phone are updated should not
+	  *  be altered i.e. update order should be username, business email and business phone.
+	  */
+
+	  /**
+	  * ecEmailType for Business Email.
+	  */
+	  String BUSINESS_PHONE_TYPE = "10605";
+	
+	  /**
+	  * ecPhoneType for Business Phone.
+	  */
+	  String BUSINESS_EMAIL_TYPE = "8448";
+	
+	  ProvisioningResult result = new ProvisioningResult();
+	  result.setStatus(ProvisioningResult.STATUS_COMMITTED);
+	  boolean isPrimary = true;
+	  Map map = new HashMap();
+	
+	  /**
+	  * This method would provision a given business phone, business email and username.
+	  */
+	  public void doProvision() throws Exception {
+	  String accNativeIdentity = request.getNativeIdentity();
+	
+	  //Get handle of the implementation object.
+	  SuccessFactorsConnectorImpl sfObj = connector.getImplObject();
+	
+	  if (Util.isEmpty(provisionMap)) {
+	     throw new Exception("Empty provisionMap detected");
+	  }
+	  try {
+	      //updating username
+	      if (null != provisionMap.get(SuccessFactorsConstants.ATTR_USERNAME)) {
+	         sfObj.provisionUsername(accNativeIdentity,
+	         provisionMap.get(SuccessFactorsConstants.ATTR_USERNAME), map);
+	      }
+	  
+	     //updating business email
+	     if (null != provisionMap.get(SuccessFactorsConstants.ATTR_PRIMARY_EMAIL_ADDRESS)) {
+	        sfObj.provisionEmail(accNativeIdentity, isPrimary,
+	        provisionMap.get(SuccessFactorsConstants.ATTR_PRIMARY_EMAIL_ADDRESS),
+	        BUSINESS_EMAIL_TYPE, map);
+	     }
+	
+	    //updating business phone
+	    if (null != provisionMap.get(SuccessFactorsConstants.UPDATEPHONE)) {
+	       sfObj.provisionPhone(accNativeIdentity, isPrimary,
+	       provisionMap.get(SuccessFactorsConstants.UPDATEPHONE), BUSINESS_PHONE_TYPE, map);
+	    }
+	  } catch (Exception e) {
+	      log.error("Exception during provisioning ", e);
+	      throw e;
+	    }
+	  }
+	  doProvision();
+	  return result;
+  </Source>
+</Rule>

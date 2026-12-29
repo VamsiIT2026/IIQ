@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Certification Schedule Entity Selector by Name Rule" type="CertificationScheduleEntitySelector">
+  <Description>
+    This rule is optionally run to determine which entities to certify as part of a certification campaign. It can return either a Filter object or a list of identity names.
+    In this example, the rule searches for inactive identities with privileged accounts and returns their names.
+
+  </Description>
+  <Signature returnType="Filter or List of Strings">
+    <Inputs>
+      <Argument name="definition">
+        <Description>
+          The sailpoint.object.CertificationDefinition that is being used to generate the certification campaign
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="Filter or List of Strings">
+        <Description>
+          If returning a Filter, that will be used to query for sailpoint.object.Identity names to include. If returning a list of strings, those should be the names of sailpoint.object.Identity objects to include.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+    import java.lang.String;
+    import java.util.List;
+    import java.util.ArrayList;
+    import sailpoint.object.Filter;
+    import sailpoint.object.Identity;
+    import sailpoint.object.Link;
+    import sailpoint.object.QueryOptions;
+
+    List names = new ArrayList();
+    QueryOptions ops = new QueryOptions();
+    ops.add(Filter.eq("inactive", true));
+    Iterator identityNames = context.search(Identity.class, ops, "name");
+    while (identityNames.hasNext()) {
+        Object[] result = (Object[])identityNames.next();
+        String identityName = (String)result[0];
+        Identity identity = context.getObjectByName(Identity.class, identityName);
+        if (identity != null) {
+            boolean isPrivileged = false;
+            List&lt;Link&gt; links = identity.getLinks();
+            if (links != null) {
+                for (Link link : links) {
+                    if (link.getAttributes().getBoolean("privileged")) {
+                        isPrivileged = true;
+                        break;
+                    }
+                }
+            }
+
+            if (isPrivileged) {
+                names.add(identityName);
+            }
+        }
+    }
+
+    return names;
+    
+  </Source>
+</Rule>

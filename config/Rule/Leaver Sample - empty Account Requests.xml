@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Leaver Sample - empty Account Requests" type="LeaverAccountRequests">
+  <Description>
+    This example is for Leaver application-specific account requests rule.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="identityName">
+        <Description>
+          The name of the identity who is leaving.
+        </Description>
+      </Argument>
+      <Argument name="appName">
+        <Description>
+          The name of the application on which the identity (with name = identityName) has an account
+        </Description>
+      </Argument>
+      <Argument name="nativeId">
+        <Description>
+          The native id for the account that the identity (with name = identityName) has on the application
+          (with name = appName)
+        </Description>
+      </Argument>
+      <Argument name="requestType">
+        <Description>
+          The type of request being processed.  This is currently always set to "leaver".
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="accountRequests">
+        <Description>
+          The list of AccountRequest objects which should be executed to allow the given identity (identityName) to leave the
+          given account (nativeId) on the given application (appName)
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+
+    import java.util.List;
+    import java.util.ArrayList;
+    import sailpoint.object.ProvisioningPlan.AccountRequest;
+
+    // this is a stub example that returns an empty list of AccountRequest
+    List accountRequests = new ArrayList();
+
+    // Normally, you construct AccountRequest objects, and possibly add AttributeRequest objects
+    // into the AccountRequest objects
+
+    return accountRequests;
+    
+  </Source>
+</Rule>

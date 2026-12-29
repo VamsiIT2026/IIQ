@@ -1,0 +1,131 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_test_app_jdbc_delete" type="JDBCOperationProvisioning">
+  <Description>This rule is used by the JDBC connector to do provisioning of the data .</Description>
+  <Signature returnType="ProvisioningResult">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>The application whose data file is being processed.</Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>The Schema currently in use.</Description>
+      </Argument>
+      <Argument name="connection">
+        <Description>A connection object to connect to database.</Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>The ProvisioningPlan created against the JDBC application.</Description>
+      </Argument>
+      <Argument name="request">
+        <Description>The ProvisioningRequest created against the JDBC application.</Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>A Provisioning Result object is desirable to return the status.IT can be a new object or part of  Provisioning Plan</Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningResult;
+import sailpoint.object.AuditEvent;
+import sailpoint.server.Auditor;
+
+ProvisioningResult result = new ProvisioningResult();
+PreparedStatement ps = null;
+
+log.info("========== JDBC DELETE ACCOUNT RULE START ==========");
+
+try {
+
+    // ---- Safety check ----
+    if (plan == null || plan.getAccountRequests() == null) {
+        result.setStatus(ProvisioningResult.STATUS_COMMITTED);
+        return result;
+    }
+
+    // ---- Iterate account requests ----
+    for (ProvisioningPlan.AccountRequest acctReq : plan.getAccountRequests()) {
+
+        // Process DELETE only
+        if (acctReq.getOperation() != ProvisioningPlan.AccountRequest.Operation.Delete) {
+            continue;
+        }
+
+        // Validate application
+        if (!application.getName().equalsIgnoreCase(acctReq.getApplication())) {
+            continue;
+        }
+
+        String accountId = acctReq.getNativeIdentity();
+        if (accountId == null || accountId.trim().length() == 0) {
+            continue;
+        }
+
+        // ---- Delete entitlements ----
+        ps = connection.prepareStatement(
+            "DELETE FROM account_entitlement WHERE account_id = ?"
+        );
+        ps.setString(1, accountId);
+        ps.executeUpdate();
+        ps.close();
+        ps = null;
+
+        // ---- Delete account ----
+        ps = connection.prepareStatement(
+            "DELETE FROM accounts WHERE account_id = ?"
+        );
+        ps.setString(1, accountId);
+        ps.executeUpdate();
+        ps.close();
+        ps = null;
+
+        // ---- Set account result ----
+        acctReq.setResult(result);
+
+        // ---- Audit event ----
+        AuditEvent audit = new AuditEvent();
+        audit.setSource("cp_LifeCycleEvent_Leaver");
+        audit.setApplication(application.getName());
+        audit.setAction("Account Deleted");
+        audit.setAccountName(accountId);
+        Auditor.log(audit);
+    }
+
+    result.setStatus(ProvisioningResult.STATUS_COMMITTED);
+    plan.setResult(result);
+
+} catch (Exception e) {
+
+    log.error("Error during JDBC account deletion", e);
+    result.setStatus(ProvisioningResult.STATUS_FAILED);
+    result.addError(e);
+    plan.setResult(result);
+
+} finally {
+
+    try {
+        if (ps != null) {
+            ps.close();
+        }
+    } catch (SQLException e) {
+        log.error("Failed to close PreparedStatement", e);
+    }
+}
+
+log.info("========== JDBC DELETE ACCOUNT RULE END ==========");
+return result;</Source>
+</Rule>

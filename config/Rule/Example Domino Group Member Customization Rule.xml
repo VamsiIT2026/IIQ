@@ -1,0 +1,119 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Domino Group Member Customization Rule">
+  <Description>
+    This example can be used to derive a group attribute
+    that reflects only group objects.  Its specifically
+    designed with Domino in mind, but only uses the 
+    attribute name from Domino and can easliy be changed.
+      
+    The underlying issue is that Domino's member list for
+    groups includes both user's and group objects.  To use
+    IIQs group hierarchy the value needs to include only 
+    other group object dn's.
+    
+    This doesn't come for free, and requires us to query
+    back to ldap to try and bind to an object using the
+    connector.  If the bind throws ObjectNotFoundException
+    we can assume the object type.
+    
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="context">
+        <Description>
+           A SailPointContext object used if its necessary
+           to query objects from the database.
+        </Description>
+      </Argument>
+      <Argument name="object">
+        <Description>
+          The ResourceObject built by the connector.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          Application that references the connector
+        </Description>
+      </Argument>
+      <Argument name="connector">
+        <Description>
+          The connector object
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="A ResourceObject">
+        <Description>
+          The updated resource object.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+      import sailpoint.tools.Util;
+      import sailpoint.object.ResourceObject;
+      import sailpoint.connector.Connector;
+      import sailpoint.connector.ObjectNotFoundException;
+      
+      // Name of the attribute that contains both User and Groups
+      // in Domino this is an attribute on each group attribute and
+      // named "Member"
+      String GROUPS_AND_USERS_ATTRIBUTE_NAME = "Member";
+      
+      // The name of the assimilated attribute that has been filtered to 
+      // contain only groups in the value
+      String GROUPS_ONLY_ATTRIBUTE_NAME = "GroupOnlyMember";
+      
+      /**
+       * Iterate over the values in the attribute that represents
+       * all members and build a list that represent only 
+       * group objects.
+       */
+      private ResourceObject deriveGroupOnlyMemberAttribute(ResourceObject object) {
+          List groupsOnly = new ArrayList();
+          List members = Util.asList(object.getAttribute(GROUPS_AND_USERS_ATTRIBUTE_NAME));
+          if ( members != null ) {	
+             for ( String member : members ) {
+                 ResourceObject connectorObj = null;
+                 try {
+                     Map options = new HashMap();
+                     options.put("objectAttributeNames", Util.csvToList("cn"));
+                     connectorObj = connector.getObject(Connector.TYPE_GROUP, member, options);
+                 } catch(ObjectNotFoundException e ) {
+                     // this would indicate its not a group
+                 }
+                 if ( connectorObj != null ) {
+                     if ( !groupsOnly.contains(member) ) { 
+                         groupsOnly.add(member);
+                     }
+                 }
+              }
+          }
+          if ( Util.size(groupsOnly) &gt; 0 ) {
+               object.put(GROUPS_ONLY_ATTRIBUTE_NAME, groupsOnly);
+          }
+          return object;   
+      }
+ 
+      //
+      // Rule Entry
+      // 
+      
+      // abnormal condition but guard against it
+      if ( object == null ) {
+          return object;
+      }
+      
+      //
+      // Only interested in customizing group objects
+      // so check the type on each object
+      //
+      if ( Util.nullSafeCompareTo(object.getObjectType(),Connector.TYPE_GROUP ) == 0 ) {
+          object = deriveGroupOnlyMemberAttribute(object);
+      }       
+      return object;
+    
+  </Source>
+</Rule>

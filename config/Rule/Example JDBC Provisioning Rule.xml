@@ -1,0 +1,148 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example JDBC Provisioning Rule" type="JDBCProvision">
+  <Description>An example Provisioning rule for the JDBC Connector that deletes the Account(s) from the database.</Description>
+  <Signature returnType="ProvisioningResult">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+                The application whose data file is being processed.
+                </Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>
+                The Schema currently in use.
+                </Description>
+      </Argument>
+      <Argument name="connection">
+        <Description>
+                A connection object to connect to database.
+                </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+                The ProvisioningPlan created against the JDBC application.
+                </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>
+                A Provisioning Result object is desirable to return the status.IT can be a new object or part of  Provisioning Plan
+                </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import java.util.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+import org.apache.log4j.Logger;
+
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+import sailpoint.object.ProvisioningResult;
+
+Logger log = Logger.getLogger("com.aci.Entitlement.testing");
+
+ProvisioningResult provResult = new ProvisioningResult();
+
+log.debug("Provisioning Plan XML:\n" + plan.toXml());
+
+List&lt;AccountRequest&gt; accounts = plan.getAccountRequests();
+
+if (accounts != null &amp;&amp; !accounts.isEmpty()) {
+
+    for (AccountRequest accountReq : accounts) {
+
+        String accountId = accountReq.getNativeIdentity();
+        AccountRequest.Operation operation = accountReq.getOperation();
+
+        log.debug("Account ID:100 " + accountId);
+        log.debug("Operation: 100" + operation);
+
+        List&lt;AttributeRequest&gt; attrRequests = accountReq.getAttributeRequests();
+        if (attrRequests == null || attrRequests.isEmpty()) {
+            continue;
+        }
+
+        for (AttributeRequest attrReq : attrRequests) {
+
+            String attrName = attrReq.getName();
+            Object attrValue = attrReq.getValue();
+
+            log.debug("Attribute Name: " + attrName);
+            log.debug("Attribute Value: " + attrValue);
+
+            if (attrValue == null) {
+                continue;
+            }
+
+            List valuesToProcess = new ArrayList();
+
+            // Handle both single value and List
+            if (attrValue instanceof List) {
+                valuesToProcess.addAll((List) attrValue);
+            } else {
+                valuesToProcess.add(attrValue);
+            }
+
+            for (Object entitlementValue : valuesToProcess) {
+
+                PreparedStatement ps = null;
+
+                try {
+
+                    String sql = "DELETE FROM account_entitlement " +
+                                 "WHERE account_id = ? " +
+                                 "AND entitlementname = ?";
+
+                    ps = connection.prepareStatement(sql);
+                    ps.setString(1, accountId);
+                    ps.setString(2, entitlementValue.toString());
+
+                    log.debug("Executing SQL: " + sql +
+                              " | account_id=" + accountId +
+                              " | entitlement=" + entitlementValue);
+
+                    int rows = ps.executeUpdate();
+
+                    log.debug("Rows deleted: " + rows);
+
+                    provResult.setStatus(ProvisioningResult.STATUS_COMMITTED);
+
+                } catch (SQLException e) {
+
+                    log.error("Provisioning failed for account: " + accountId, e);
+                    provResult.setStatus(ProvisioningResult.STATUS_FAILED);
+                    provResult.addError(e);
+
+                } finally {
+
+                    if (ps != null) {
+                        try {
+                            ps.close();
+                        } catch (Exception e) {
+                            log.error("Error closing PreparedStatement", e);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+return provResult;</Source>
+</Rule>

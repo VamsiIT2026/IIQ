@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_afterprovsioing" type="AfterProvisioning">
+  <Description>An IdentityIQ server-side rule that is executed after the connector's provisioning method is called. This gives the customer the ability to customize or react to anything in the ProvisioningPlan AFTER it has been sent out to the specific applications. 
+
+This rule will be called for any application found in a plan that also has a configured 'afterProvisioningRule' configured.</Description>
+  <ReferencedRules>
+    <Reference class="sailpoint.object.Rule" name="cpt_launch_workflow" />
+  </ReferencedRules>
+  <Signature>
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+          The ProvisioningPlan object on its way to the Connector.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The application object that references this before/after script.
+        </Description>
+      </Argument>
+      <Argument name="result">
+        <Description>
+          The ProvisioningResult object returned by the connectors provision method. This can be null and in many cases the connector will  not return a result and instead will annotate the plan's ProvisioningResult either at the plan or account level.        
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>import sailpoint.object.Identity;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import java.util.List;
+
+log.debug("========== After Provisioning Rule Started ==========");
+
+try {
+
+    // Proceed only if result is available
+    if (result != null) {
+
+        log.debug("Provisioning Result Status = " + result.getStatus());
+
+        // Only proceed if provisioning is COMMITTED
+        if ("COMMITTED".equalsIgnoreCase(result.getStatus())) {
+
+            log.debug("Provisioning completed successfully with COMMITTED status");
+
+            // Check plan and identity
+            if (plan != null &amp;&amp; plan.getIdentity() != null) {
+
+                Identity identity = plan.getIdentity();
+                log.debug("Provisioning Plan Identity object found: " + identity.getName());
+
+                List accountRequests = plan.getAccountRequests();
+                log.debug("AccountRequests from Plan = " + accountRequests);
+               
+              
+
+                if (accountRequests != null) {
+                    for (Object obj : accountRequests) {
+
+                        if (obj instanceof AccountRequest) {
+                            AccountRequest accReq = (AccountRequest) obj;
+
+                            // Check if operation is Disable safely
+                            if (accReq.getOperation() != null
+                                    &amp;&amp; "Disable".equalsIgnoreCase(accReq.getOperation().name())) {
+
+                                log.debug("About to launch delayed workflow for account: " 
+                                           + accReq.getApplication());
+
+                                // Launch your delayed workflow
+                                launchDelayedWorkflow(
+                                    "spadmin",
+                                    identity.getName(),
+                                    accReq.getApplication(),
+                                    accReq.getNativeIdentity()
+                                );
+
+                                log.debug("Delayed workflow launched successfully");
+                            }
+                        }
+                    }
+                }
+
+            } else {
+                log.error("Plan or Plan Identity is null, cannot launch workflow");
+            }
+
+        } else {
+            log.error("Provisioning did NOT complete successfully. Status = " + result.getStatus());
+        }
+
+    } else {
+        log.error("Provisioning Result is null, cannot proceed");
+    }
+
+} catch (Exception e) {
+    log.error("Exception occurred in After Provisioning Rule", e);
+}
+
+log.debug("========== After Provisioning Rule Completed ==========");</Source>
+</Rule>

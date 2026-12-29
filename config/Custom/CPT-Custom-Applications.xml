@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Custom PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Custom name="CPT-Custom-Applications">
+  <Attributes>
+    <Map>
+      <entry key="applications">
+        <value>
+          <List>
+            <String>ARCOS</String>
+            <String>EPT</String>
+          </List>
+        </value>
+      </entry>
+    </Map>
+  </Attributes>
+</Custom>

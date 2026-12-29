@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-CustomTaskRule-RemoveOrphanIds">
+  <Source>
+import sailpoint.object.*;
+
+import sailpoint.api.IdentityService;
+import sailpoint.api.Terminator;
+
+import java.util.*;
+  
+  
+  
+  
+  QueryOptions query =new QueryOptions();
+  query.addFilter(Filter.eq("correlated",false)):
+  
+  List identities=context.getObjects(Identity.class,query);
+  
+  List result=new ArrayList();
+  
+  for(Identity ide:identities){
+  
+  result.add(ide.getName());
+  
+  
+  }
+  
+  
+  Terminator terminator=new Terminator(context);
+		
+  terminator.deleteObjects(Identity.class,query);
+  
+
+
+// Save result in task output 
+if (taskResult != null) {
+
+    log.info("Applications collected: " + resultTable);
+
+    taskResult.addMessage(result.toString());
+}
+
+
+return "Success";
+
+
+
+
+
+  
+
+  </Source>
+</Rule>

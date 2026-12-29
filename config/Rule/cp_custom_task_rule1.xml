@@ -1,0 +1,140 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_custom_task_rule1">
+  <Source>
+import sailpoint.object.Identity;
+import sailpoint.object.Link;
+import sailpoint.object.TaskDefinition;
+import sailpoint.object.Application;
+import sailpoint.api.IdentityService;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+import java.util.*;
+
+Log log = LogFactory.getLog("cp_custom_task_rule");
+
+log.info("===== Custom Task Rule Started =====");
+
+// Get the Task Definition object by name
+TaskDefinition taskDef = context.getObjectByName(TaskDefinition.class, "cp-custom-task-using-runrule-1");
+
+log.info("Task Definition: " + taskDef);
+
+// Fetch attributes from the task definition
+String idstr = taskDef.getString("ids");
+String appstr = taskDef.getString("applications");
+
+log.info("Identity received: " + idstr);
+
+// This list will store the final result rows
+List resultTable = new ArrayList();
+
+String resApp = "";
+
+  
+   IdentityService identityService=new IdentityService(context);
+if (idstr != null) {
+
+    // Split comma separated identities
+    String[] individualIdentities = idstr.split(",");
+
+    for (String identityName : individualIdentities) {
+
+        identityName = identityName.trim();
+        log.info("Processing Identity:1234 " + identityName);
+
+        // Fetch Identity object
+        Identity ide = context.getObjectByName(Identity.class, identityName);
+      
+         log.info("Processing Identity: object123 " + ide.toXml());
+      
+
+        if (ide != null) {
+
+            Map row = new HashMap();
+
+            if (appstr != null) {
+
+                String[] individualApplications = appstr.split(",");
+              
+              log.info("Processing applications: " + appstr);
+              
+                for (String application : individualApplications) {
+                  
+                   log.info("Processing application1234567: " + application);
+                  
+                  
+                  Application appObj = context.getObjectByName(Application.class, application.trim());
+                  
+
+                  
+                  log.info("Processing applicationobject: " + appObj);
+                   List links2 = identityService.getLinks(ide, appObj);
+                  
+                  
+                  
+                  log.debug("list of links2 123 = "+links2);
+                  
+                  if(links2 !=null){
+                  for(Link link3:links2){
+                    
+                     log.debug("list of links3 1234 = "+link3.toXml());
+                  
+                  }
+                  
+                  
+                  }
+                    Link l = ide.getLink(appObj);
+                    log.info("Processing links check:123456 " + l);
+
+                    if (l != null) {
+                       log.info("Processing links: " + l.toXml());
+
+                        resApp = l.getApplication().getName();
+                      
+                       log.info("Processing applicationname: " + resApp);
+                      
+                       if (row.containsKey(ide.getName())) {
+
+                        row.put(ide.getName(), row.get(ide.getName()) + " , " + resApp);
+
+                    } else {
+
+                        row.put(ide.getName(), resApp);
+                    }
+                      
+                      
+                    }
+
+                   
+                }
+
+                resultTable.add(row);
+            }
+        }
+    }
+}
+
+// Save result in task output 
+if (taskResult != null) {
+
+    log.info("Applications collected: " + resultTable);
+
+      // Store the result table as an attribute in task result
+    taskResult.setAttribute("application", resultTable);
+}
+
+log.info("===== Custom Task Rule Completed =====");
+
+return "Success";
+
+
+
+
+
+  
+
+  </Source>
+</Rule>

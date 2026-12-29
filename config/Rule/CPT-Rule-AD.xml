@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-AD" type="Validation">
+  <Source>
+  
+  import sailpoint.object.*;
+  import sailpoint.api.IdentityService;
+  
+  Identity ide=context.getObjectByName(Identity.class,"AKKU");
+  
+  Application app=context.getObjectByName(Application.class,"CP OneTrust");
+  
+  IdentityService isc=new IdentityService(context);
+  
+  Link link=isc.getLink(ide,app,null,"CN=AKKU,OU=vamsi_users,DC=cp,DC=local");
+  
+  return link;
+  
+
+
+ 
+ 
+  
+  
+  
+
+  </Source>
+</Rule>

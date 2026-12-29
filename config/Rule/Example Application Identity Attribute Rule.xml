@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example Application Identity Attribute Rule" type="IdentityAttribute">
+  <Description>
+    Example rule that can be used to generate an identity attribute value.
+    This is an application specific attribute promotion rule and it will be
+    called for each link found on the application specified along with
+    this rule.
+  </Description>
+  <Signature returnType="String">
+    <Inputs>
+      <Argument name="context">
+        <Description>
+           A SailPointContext object used if its necessary
+           to query objects from the database.
+        </Description>
+      </Argument>
+      <Argument name="environment" type="Map">
+        <Description>
+           Arguments passed to the aggregation or refresh task.
+        </Description>
+      </Argument>
+      <Argument name="identity">
+        <Description>
+           The Identity of the object where the account is
+           assigned.
+        </Description>
+      </Argument>
+      <Argument name="link">
+        <Description>
+           The Link object that represents the account that is
+           being processed.
+        </Description>
+      </Argument>
+      <Argument name="attributeDefininition">
+        <Description>
+           The AttributeDefinition object for this attribute.
+        </Description>
+      </Argument>
+      <Argument name="attributeSource">
+        <Description>
+           The AttributeSource object from the AttributeDefinition.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="attributeValue">
+        <Description>
+          The value of the attribute that should be populated. The rule
+          should return this value.
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+    
+    import sailpoint.object.Link;
+    import sailpoint.object.Attributes;
+
+    String isContractor = "false";
+    Attributes attrs = link.getAttributes();
+    if ( attrs != null ) {
+        int userCode = attrs.getInt("userCode");
+        if ( userCode == 6501 ) {
+            isContractor = "true";
+        }
+    }
+    return isContractor;
+    
+  </Source>
+</Rule>

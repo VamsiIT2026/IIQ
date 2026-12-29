@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-SingleAccountAggregation" type="Validation">
+  <Source>
+
+import sailpoint.object.Application;
+import sailpoint.object.Attributes;
+import sailpoint.object.ResourceObject;
+import sailpoint.object.TaskResult;
+import sailpoint.api.Aggregator;
+import sailpoint.connector.Connector;
+import sailpoint.connector.ConnectorFactory;
+import sailpoint.connector.ConnectorException;
+  import sailpoint.tools.GeneralException;
+  
+
+
+
+/* Aggregate the account and update the link */
+
+public ResourceObject getUser(Application application,String nativeIdentity)
+        throws GeneralException {
+
+    Connector appConnector =
+        ConnectorFactory.getConnector(application, null);
+
+    ResourceObject resObj = null;
+
+    try {
+
+        resObj = (ResourceObject)
+            appConnector.getObject(
+                "account",
+                nativeIdentity,
+                null
+            );
+      resObj.put("IIQDisabled", true);
+
+        Attributes atr = new Attributes();
+
+        Aggregator aggregator =
+            new Aggregator(context, atr);
+
+        TaskResult taskResult =
+            aggregator.aggregate(this.application, resObj);
+
+    } catch (ConnectorException e) {
+
+        /* Don't throw */
+        e.printStackTrace();
+    }
+
+    return resObj;
+}
+  
+  
+  Application app=context.getObjectByName(Application.class,"ARCOS");
+  getUser(app,"EMP_5060");
+  
+                                          
+  </Source>
+</Rule>

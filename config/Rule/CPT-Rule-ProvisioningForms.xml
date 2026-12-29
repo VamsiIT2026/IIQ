@@ -1,0 +1,122 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-ProvisioningForms" type="Validation">
+  <Source>
+
+
+  
+
+
+import java.util.*;
+
+import sailpoint.api.Provisioner;
+import sailpoint.object.Application;
+import sailpoint.object.Identity;
+import sailpoint.object.Form;
+import sailpoint.object.Field;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+import sailpoint.object.ProvisioningProject;
+import sailpoint.tools.GeneralException;
+
+Application app = context.getObjectByName(
+    Application.class, "valut Application"
+);
+
+if (app == null) {
+    throw new GeneralException("Application not found");
+}
+
+Identity identity = context.getObjectByName(
+    Identity.class, "VAKR"
+);
+
+if (identity == null) {
+    throw new GeneralException("Identity not found");
+}
+
+// Retrieve the configured Create Account form
+Form createForm = null;
+List forms = app.getProvisioningForms();
+
+if (forms != null) {
+    for (Object obj : forms) {
+        Form form = (Form) obj;
+
+        if ("creat account".equalsIgnoreCase(form.getName())) {
+            createForm = form;
+            break;
+        }
+    }
+}
+
+if (createForm == null) {
+    throw new GeneralException("Create form not found");
+}
+
+// Create account request
+AccountRequest accountRequest = new AccountRequest();
+accountRequest.setApplication(app.getName());
+accountRequest.setOperation(AccountRequest.Operation.Create);
+
+// Read the form's fields from its XML representation.
+// This preserves fields nested inside sections.
+String formXml = createForm.toXml();
+
+sailpoint.tools.xml.XMLObjectFactory factory = null;
+
+// Inspect the form definition and its configured fields.
+List fields = createForm.getFields();
+
+if (fields != null) {
+    for (Object obj : fields) {
+        Field field = (Field) obj;
+
+        String attributeName = field.getName();
+        Object attributeValue = field.getValue();
+
+        if (attributeName == null) {
+            continue;
+        }
+
+        // Evaluate the identity-based fields explicitly.
+        if ("username".equals(attributeName)) {
+            attributeValue = identity.getName();
+        } else if ("email".equals(attributeName)) {
+            attributeValue = identity.getEmail();
+        }
+
+        if (attributeValue != null) {
+            accountRequest.add(
+                new AttributeRequest(
+                    attributeName,
+                    ProvisioningPlan.Operation.Set,
+                    attributeValue
+                )
+            );
+        }
+    }
+}
+
+// Build the provisioning plan
+ProvisioningPlan plan = new ProvisioningPlan();
+plan.setIdentity(identity);
+plan.add(accountRequest);
+
+// Compile the plan
+Provisioner provisioner = new Provisioner(context);
+ProvisioningProject project = provisioner.compile(plan);
+
+if (project == null) {
+    throw new GeneralException("Compilation returned no project");
+}
+
+return project.toXml();
+
+
+  
+
+  
+  </Source>
+</Rule>

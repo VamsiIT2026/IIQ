@@ -1,0 +1,123 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Render SOD Entitlements" type="Violation">
+  <Description>
+
+An example rendering rule that will generate a multi-line
+string containing details of the entitlements involved in
+a polcy violation.  This may be used for both Role SOD policies
+and Entitlement SOD policies.
+
+sailpoint.api.PolicyUtil does most of the work, we render
+the resulting EntitlementSummary.
+
+EntitlementSummary is an object with two lists one for the "left"
+side and one for the "right".  Due to space limitations in
+description table cells we'll render the left on top and right on the
+bottom seperated by a line of text "--- conflicts with ---".
+
+</Description>
+  <Source>
+  import java.util.List;
+  import sailpoint.api.PolicyUtil;
+  import sailpoint.api.PolicyUtil.EntitlementSummary;
+  import sailpoint.api.PolicyUtil.RoleSummary;
+  import sailpoint.api.PolicyUtil.ApplicationSummary;
+  import sailpoint.api.PolicyUtil.ItemSummary;
+
+  private summarizeApp(StringBuilder b, ApplicationSummary app) {
+      List atts = app.attributes;
+      if (atts != null &amp;&amp; atts.size() &gt; 0) {
+          b.append(app.name);
+          b.append(": ");
+          for (int i = 0 ; i &lt; atts.size() ; i++) {
+              ItemSummary as = atts.get(i);
+              if (i &gt; 0) b.append(" ");
+              b.append(as.name);
+              b.append("=");
+              List values = as.values;
+              if (values == null) {
+                  b.append("null");
+              }
+              else if (values.size() &gt; 1) {
+                  // this will bracket it with []
+                  b.append(values.toString());
+              }
+              else if(values.size() == 1){
+                  b.append("'");
+                  b.append(values.get(0).toString());
+                  b.append("'");
+              }
+          }
+          b.append(" ");
+      }
+
+      // let's put permissions each on a line since they
+      // tend to be larger than attribute values?
+      List perms = app.permissions;
+      if (perms != null &amp;&amp; perms.size() &gt; 0) {
+          for (int i = 0 ; i &lt; perms.size() ; i++) {
+              ItemSummary ps = perms.get(i);
+
+              b.append(app.name);
+              b.append(": ");
+
+              List values = ps.values;
+              if (values == null) {
+                  b.append("none");
+              }
+              else if (values.size() &gt; 1) {
+                  // this will bracket it with []
+                  b.append(values.toString());
+              }
+              else {
+                  b.append("'");
+                  b.append(values.get(i).toString());
+                  b.append("'");
+              }
+
+              b.append(" on ");
+              b.append(ps.name);
+              b.append(" ");
+          }
+      }
+
+  }
+
+  private summarizeRole(StringBuilder b, RoleSummary role) {
+      // you won't have a role name for Entitlement SOD
+      if (role.name != null) {
+          b.append("Role: ");
+          b.append(role.name);
+          b.append(" ");
+      }
+      List apps = role.applications;
+      if (apps != null) {
+          for (int i = 0 ; i &lt; apps.size() ; i++)
+              summarizeApp(b, apps.get(i));
+      }
+  }
+
+  private summarizeRoles(StringBuilder b, List roles) {
+      // in practice there will only be one role
+      if (roles != null) {
+          for (int i = 0 ; i &lt; roles.size() ; i++) {
+              summarizeRole(b, roles.get(i));
+          }
+      }
+  }
+
+  // here is where the model is built
+  EntitlementSummary summary =
+    PolicyUtil.summarizeViolationEntitlements(context, identity,
+                                              violation, null);
+
+  if (summary != null) {
+      StringBuilder b = new StringBuilder();
+      summarizeRoles(b, summary.left);
+      b.append("--- conflicts with --- ");
+      summarizeRoles(b, summary.right);
+      violation.setDescription(b.toString());
+  }
+</Source>
+</Rule>

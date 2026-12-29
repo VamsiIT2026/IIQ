@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="AfterProvisioningRule-KeyLock" type="AfterProvisioning">
+  <Description>An IdentityIQ server-side rule that is executed after the connector's provisioning method is called. This gives the customer the ability to customize or react to anything in the ProvisioningPlan AFTER it has been sent out to the specific applications. 
+
+This rule will be called for any application found in a plan that also has a configured 'afterProvisioningRule' configured.</Description>
+  <Signature>
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+          The ProvisioningPlan object on its way to the Connector.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The application object that references this before/after script.
+        </Description>
+      </Argument>
+      <Argument name="result">
+        <Description>
+          The ProvisioningResult object returned by the connectors provision method. This can be null and in many cases the connector will  not return a result and instead will annotate the plan's ProvisioningResult either at the plan or account level.        
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>import java.net.*;
+import java.util.regex.*;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+
+String call(String method, String url, String type, String token, String body) {
+  HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+  c.setRequestMethod(method);
+  if (token != null) c.setRequestProperty("Authorization", "Bearer " + token);
+  if (body != null) {
+    c.setDoOutput(true);
+    c.setRequestProperty("Content-Type", type);
+    c.getOutputStream().write(body.getBytes("UTF-8"));
+  }
+  if (c.getResponseCode() &gt;= 300) throw new Exception("Keycloak HTTP " + c.getResponseCode());
+  if (c.getResponseCode() == 204) return "";
+  return new Scanner(c.getInputStream(), "UTF-8").useDelimiter("\\A").next();
+}
+
+String find(String json, String key) {
+  Matcher m = Pattern.compile("\"" + key + "\":\"([^\"]+)\"").matcher(json);
+  if (!m.find()) throw new Exception("No " + key + " in Keycloak response");
+  return m.group(1);
+}
+
+if (plan.getAccountRequests() == null) return;
+for (AccountRequest a : plan.getAccountRequests()) {
+  if (a.getOperation() != AccountRequest.Operation.Create) continue;
+  AttributeRequest p = a.getAttributeRequest("password");
+  if (p == null) p = a.getAttributeRequest("*password*");
+  AttributeRequest u = a.getAttributeRequest("userName");
+  if (p == null || u == null) continue;
+
+  String base = "http://localhost:8081";
+  String secret = context.decrypt((String) application.getAttributeValue("client_secret"));
+  String token = find(call("POST", base + "/realms/iiq/protocol/openid-connect/token",
+      "application/x-www-form-urlencoded", null,
+      "grant_type=client_credentials&amp;client_id=iiq-scim&amp;client_secret=" + URLEncoder.encode(secret, "UTF-8")),
+      "access_token");
+
+  String users = base + "/admin/realms/iiq/users";
+  String id = find(call("GET", users + "?exact=true&amp;username=" + URLEncoder.encode((String) u.getValue(), "UTF-8"),
+      null, token, null), "id");
+
+  String pwd = context.decrypt((String) p.getValue()).replace("\\", "\\\\").replace("\"", "\\\"");
+  call("PUT", users + "/" + id + "/reset-password", "application/json", token,
+      "{\"type\":\"password\",\"temporary\":true,\"value\":\"" + pwd + "\"}");
+}</Source>
+</Rule>

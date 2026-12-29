@@ -1,0 +1,128 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_test_app_jdbc_disable" type="JDBCOperationProvisioning">
+  <Description>This rule is used by the JDBC connector to do provisioning of the data .</Description>
+  <Signature returnType="ProvisioningResult">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>The application whose data file is being processed.</Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>The Schema currently in use.</Description>
+      </Argument>
+      <Argument name="connection">
+        <Description>A connection object to connect to database.</Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>The ProvisioningPlan created against the JDBC application.</Description>
+      </Argument>
+      <Argument name="request">
+        <Description>The ProvisioningRequest created against the JDBC application.</Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>A Provisioning Result object is desirable to return the status.IT can be a new object or part of  Provisioning Plan</Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+import sailpoint.server.Auditor;
+import sailpoint.object.ProvisioningResult;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.AuditEvent;
+
+ProvisioningResult result = new ProvisioningResult();
+PreparedStatement ps = null;
+
+log.info("========== JDBC DISABLE ACCOUNT RULE START ==========");
+
+try {
+
+    // Safety check
+    if (plan == null || plan.getAccountRequests() == null || plan.getAccountRequests().isEmpty()) {
+        log.warn("No AccountRequests found in provisioning plan.");
+        result.setStatus(ProvisioningResult.STATUS_COMMITTED);
+        return result;
+    }
+
+    for (AccountRequest acctReq : plan.getAccountRequests()) {
+
+        // Process ONLY Disable operations
+        if (acctReq.getOperation() != AccountRequest.Operation.Disable) {
+            continue;
+        }
+
+        // Ensure request belongs to this application
+        if (!application.getName().equalsIgnoreCase(acctReq.getApplication())) {
+            continue;
+        }
+
+        String accountId = acctReq.getNativeIdentity();
+        if (accountId == null) {
+            log.warn("Skipping request: nativeIdentity is null");
+            continue;
+        }
+
+        log.info("Disabling account: " + accountId);
+
+        // ---- Disable account ----
+        ps = connection.prepareStatement(
+            "UPDATE accounts SET status = ? WHERE account_id = ?"
+        );
+        ps.setString(1, "inactive");
+        ps.setString(2, accountId);
+        ps.executeUpdate();
+        ps.close();
+        ps = null;
+
+        acctReq.setResult(result);
+
+        // ---- Audit ----
+        AuditEvent event = new AuditEvent();
+        event.setSource("cp_LifeCycleEvent_Leaver");
+        event.setApplication(application.getName());
+        event.setAction("Account Disabled");
+        event.setAccountName(accountId);
+        Auditor.log(event);
+
+        log.info("Account disabled successfully: " + accountId);
+    }
+
+    result.setStatus(ProvisioningResult.STATUS_COMMITTED);
+    plan.setResult(result);
+
+} catch (Exception e) {
+
+    log.error("JDBC Disable Account FAILED", e);
+    result.setStatus(ProvisioningResult.STATUS_FAILED);
+    result.addError(e);
+    plan.setResult(result);
+
+} finally {
+
+    try {
+        if (ps != null) {
+            ps.close();
+        }
+    } catch (SQLException e) {
+        log.error("Error closing PreparedStatement", e);
+    }
+}
+
+log.info("========== JDBC DISABLE ACCOUNT RULE END ==========");
+return result;</Source>
+</Rule>

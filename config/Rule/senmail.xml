@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="senmail">
+  <Description>An IdentityIQ server-side rule that is executed after the connector's provisioning method is called. This gives the customer the ability to customize or react to anything in the ProvisioningPlan AFTER it has been sent out to the specific applications. 
+
+    This rule will be called for any application found in a plan that also has a configured 'afterProvisioningRule' configured.</Description>
+  <Signature>
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+          The ProvisioningPlan object on its way to the Connector.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The application object that references this before/after script.
+        </Description>
+      </Argument>
+      <Argument name="result">
+        <Description>
+          The ProvisioningResult object returned by the connectors provision method. This can be null and in many cases the connector will  not return a result and instead will annotate the plan's ProvisioningResult either at the plan or account level.        
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>import sailpoint.object.*;
+  import sailpoint.api.*;
+  import java.util.*;
+
+
+  EmailTemplate emailTemplate = context.getObjectByName(
+    EmailTemplate.class,
+    "cp_Custom_email_not_for_web"
+  );
+
+  // Check required objects
+
+  log.debug("email templete= " +emailTemplate ); 
+  if (emailTemplate != null) {
+
+    Map args = new HashMap();   
+
+    // Check provisioning result
+
+
+    args.put("customMessage", "Entitlement added successfully.");
+
+
+    // Prepare Email Options
+    EmailOptions options = new EmailOptions();
+    options.setTo("pavankumar64171@gmail.com");
+    options.setVariables(args);
+
+    // Send Email
+    context.sendEmailNotification(emailTemplate, options);
+
+    log.debug("Custom email triggered successfully for: ");
+  }
+  return "success";
+  </Source>
+</Rule>

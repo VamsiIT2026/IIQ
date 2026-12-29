@@ -1,0 +1,95 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Example PreIterate Rule" type="PreIterate">
+  <Description>
+     An example Preiterate rule for the DelimitedFileConnector that
+     can check stats of the file being processed against stats
+     collected and persisted during the last aggregation
+     in the PostIterate rule.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="context">
+        <Description>
+           A SailPointContext object used if its necessary
+           to query objects from the database.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          Application being iterated.
+        </Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>
+          Schema representing the data being iterated
+        </Description>
+      </Argument>
+      <Argument name="stats">
+        <Description>
+          A map passed by the connector of the stats for the file about to be iterated.
+          Contains keys:
+            fileName : (String) filename of the file about to be processed
+            absolutePath : (String) absolute filename
+            length : (Long) length in bytes
+            lastModified : (Long) last time the file was updated Java GMT
+        </Description>
+      </Argument>
+      <Argument name="log">
+        <Description>
+          log for debugging
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    
+      import sailpoint.api.SailPointFactory;
+      import sailpoint.api.SailPointContext;
+      import sailpoint.tools.GeneralException;
+      import sailpoint.tools.xml.XMLObjectFactory;
+      import sailpoint.object.Configuration;
+
+      SailPointContext ctx = SailPointFactory.getCurrentContext();
+      if ( ctx == null ) {
+          throw new GeneralException("Unable to get sailpoint context.");
+      }
+
+      String name = application.getName() + "_aggregationStats";
+      Configuration config = ctx.getObject(Configuration.class,name);
+      // The existance of a config object means the post rule
+      // has created an object and the stats should be checked
+      if ( config != null ) {
+          if ( log.isDebugEnabled() ) {
+              log.debug("CurrentStats: \n" + XMLObjectFactory.getInstance().toXml(stats));
+              log.debug("Config : \n" + config.toXml());
+          }
+          String key = schema.getObjectType();
+          Map lastStats = (Map)config.get(key);
+          if ( lastStats != null ) {
+              Long lastMod = (Long)lastStats.get("lastModified");
+              Long currentMod = (Long)stats.get("lastModified");
+              if ( currentMod &lt; lastMod ) {
+                  throw new GeneralException("Last modification date is older then it was during the last aggregation!");
+              }
+
+              // This probably isn't real world (the size could decrease without a problem)
+              // I'm including it here for illustration
+              Long currentLength = (Long)stats.get("length");
+              Long lastLength = (Long)lastStats.get("length");
+              if ( currentLength &gt; lastLength ) {
+                  throw new GeneralException("The data file's length is less then it was during the last aggregation!");
+              }
+          } else {
+              if ( log.isDebugEnabled() ) {
+                  log.debug("Configuration for ["+key+"] was not found...Nothing checked.");
+              }
+          }
+      } else {
+          if ( log.isDebugEnabled() ) {
+              log.debug("Configuration ["+name+"] was not found...Nothing checked.");
+          }
+      }
+    
+  </Source>
+</Rule>

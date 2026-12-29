@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="SCIM 2 - Sample BeforeProvisioning Rule" type="BeforeProvisioning">
+  <Description>This beforeProvisioning rule would modify the ProvisioningPlan and parse JSON 
+  value of an attribute and  modifies it to hold right value extracted from the big JSON string.</Description>
+  <Signature>
+    <Inputs>
+      <Argument name="log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+          The ProvisioningPlan object on its way to the Connector.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The application object that references this before script.
+        </Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Source>
+    import com.google.gson.Gson;
+    import com.google.gson.JsonObject;
+    import com.google.gson.JsonParser;
+    import com.google.gson.reflect.TypeToken;
+    import sailpoint.object.Application;
+    import sailpoint.object.ProvisioningPlan;
+    import sailpoint.object.ProvisioningPlan.AttributeRequest;
+    import sailpoint.tools.JsonHelper;
+    import java.util.HashMap;
+    import java.util.List;
+    import java.util.Map;
+
+    try {
+        AttributeRequest attrReq = plan.getAccountRequest(application.getName()).getAttributeRequest("manager");
+        String valueList = attrReq.getValue().toString();
+        // Here you get a value in JSON format, fetch your interesting value from the JSON
+        // Parser Logic goes here.
+        Map map = JsonHelper.mapFromJson(String.class, String.class, valueList);
+        String value = (String) map.get("value");
+        // Prepare the right AttributeRequest
+        attrReq.setName("manager.value");
+        attrReq.setValue(value);
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+  </Source>
+</Rule>

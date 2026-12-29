@@ -1,0 +1,274 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="CPT-Rule-JDBC-GlobaleRule-EPT" type="JDBCProvision">
+  <Description>This rule is used by the JDBC connector to do provisioning of the data .</Description>
+  <Signature returnType="ProvisioningResult">
+    <Inputs>
+      <Argument name="log" type="org.apache.commons.logging.Log">
+        <Description>
+          The log object associated with the SailPointContext.
+        </Description>
+      </Argument>
+      <Argument name="context" type="sailpoint.api.SailPointContext">
+        <Description>
+          A sailpoint.api.SailPointContext object that can be used to query the database if necessary.
+        </Description>
+      </Argument>
+      <Argument name="application">
+        <Description>
+          The application whose data file is being processed.
+        </Description>
+      </Argument>
+      <Argument name="schema">
+        <Description>
+          The Schema currently in use.
+        </Description>
+      </Argument>
+      <Argument name="connection">
+        <Description>
+          A connection object to connect to database.
+        </Description>
+      </Argument>
+      <Argument name="plan">
+        <Description>
+          The ProvisioningPlan created against the JDBC application.
+        </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="result">
+        <Description>
+          A Provisioning Result object is desirable to return the status.IT can be a new object or part of  Provisioning Plan
+        </Description>
+      </Argument>
+    </Returns>
+  </Signature>
+  <Source>
+  import java.sql.PreparedStatement;
+  import java.util.List;
+
+  import sailpoint.object.ProvisioningPlan;
+  import sailpoint.object.ProvisioningPlan.AccountRequest;
+  import sailpoint.object.ProvisioningPlan.AttributeRequest;
+  import sailpoint.object.ProvisioningResult;
+  import sailpoint.api.IdentityService;
+   import sailpoint.object.Link;
+   import sailpoint.object.Identity;
+
+
+
+
+
+
+
+  public String removeBrackets(String input) {
+
+    if (input == null) {
+      return null;
+    }
+
+    return input.replace("[", "").replace("]", "");
+  }
+
+
+
+
+
+  ProvisioningResult result = new ProvisioningResult();
+
+  log.info("Rule starting...");
+  log.info("Plan: " + plan.toXml());
+  IdentityService isc =new IdentityService(context);
+
+ Identity identity = plan.getIdentity();
+
+  try {
+
+    for (AccountRequest accReq : plan.getAccountRequests()) {
+
+      String lanId =accReq.getNativeIdentity();
+
+      if (AccountRequest.Operation.Create.equals(accReq.getOperation())) {
+
+
+
+        String firstName = accReq.getAttributeRequest("firstName") != null
+          ? (String) accReq.getAttributeRequest("firstName").getValue()
+          : null;
+
+        String lastName = accReq.getAttributeRequest("lastName") != null
+          ? (String) accReq.getAttributeRequest("lastName").getValue()
+          : null;
+
+        String email = accReq.getAttributeRequest("email") != null
+          ? (String) accReq.getAttributeRequest("email").getValue()
+          : null;
+
+        String status = accReq.getAttributeRequest("status") != null
+          ? (String) accReq.getAttributeRequest("status").getValue()
+          : null;
+
+
+
+        List groups = accReq.getAttributeRequests("groups");
+
+        List resultGroups = new ArrayList();
+
+        if (groups != null) {
+
+          for (AttributeRequest attReq : groups) {
+
+            Object obj = attReq.getValue();
+
+            if (obj instanceof List) {
+
+              resultGroups.addAll((List) obj);
+
+            } else  {
+
+              resultGroups.add(obj.toString());
+
+            }
+          }
+        }
+
+        String value = removeBrackets(resultGroups.toString());
+
+        log.debug("Groups after removing brackets: " + value);
+
+
+
+
+
+
+        log.info("lanId-----"+lanId);
+        log.info("status-----"+status);
+        log.info("email-----"+email);
+        log.info("lastName-----"+lastName);
+        log.info("firstName-----"+firstName);
+        PreparedStatement ps = connection.prepareStatement(
+          "INSERT INTO ept.corp_employee_accounts " +
+          "(lanId, email, userName, firstName, lastName, `groups`, source, `role`, roleId, company, status) " +
+          "VALUES (?, ?, NULL, ?, ?, ?, NULL, NULL, NULL, NULL, ?)"
+        );
+
+        ps.setString(1, lanId);
+        ps.setString(2, email);
+        ps.setString(3, firstName);
+        ps.setString(4, lastName);
+        ps.setString(5, value);
+        ps.setString(6, status);
+
+
+
+
+        ps.executeUpdate();
+        ps.close();
+
+
+        log.info("Account Created: " + accountId);
+
+      }
+
+      // =========================
+      // MODIFY ACCOUNT
+      // =========================
+      if (AccountRequest.Operation.Modify.equals(accReq.getOperation())) {
+
+        List groups = accReq.getAttributeRequests("groups");
+        Link link=isc.getLink(identity, application, null, lanId);
+
+        List obj=(List)link.getAttribute("groups");
+        
+
+
+        if (groups != null) {
+
+          for (AttributeRequest attReq : groups) {
+            if (ProvisioningPlan.Operation.Add.equals(attReq.getOperation())) {
+              Object attobj = attReq.getValue();
+
+              if (attobj instanceof List) {
+
+                obj.addAll((List) attobj);
+
+              } else  {
+
+                obj.add(attobj.toString());
+
+              }
+
+            } else if (ProvisioningPlan.Operation.Remove.equals(attReq.getOperation())) {
+              
+              Object attobj = attReq.getValue();
+
+              if (attobj instanceof List) {
+
+                obj.removeAll((List) attobj);
+
+              } else  {
+
+                obj.remove(attobj.toString());
+
+              }
+
+            }
+
+
+          }
+        }
+
+        
+        String value = removeBrackets(obj.toString());
+
+
+        PreparedStatement ps = connection.prepareStatement(
+          "UPDATE ept.corp_employee_accounts " +
+          "SET  `groups`=? WHERE lanId=?"
+        );
+
+        ps.setString(1,value);
+        ps.setString(2, lanId);
+
+        ps.executeUpdate();
+        ps.close();
+
+        
+
+
+      }
+
+
+      // =========================
+      // DISABLE ACCOUNT
+      // =========================
+      if (AccountRequest.Operation.Disable.equals(accReq.getOperation())) {
+
+        PreparedStatement ps = connection.prepareStatement(
+          "UPDATE sailpoint_demo.accounts " +
+          "SET status=? WHERE account_id=?"
+        );
+
+        ps.setString(1, "Disabled");
+        ps.setString(2, accountId);
+
+        ps.executeUpdate();
+        ps.close();
+
+        log.info("Account Disabled: " + accountId);
+        result.addWarning("Account " + accountId + " disabled successfully");
+      }
+     
+    
+    }
+
+    result.setStatus(ProvisioningResult.STATUS_COMMITTED);
+
+  } catch (Exception e) {
+    log.error("Provisioning Failed", e);
+    result.setStatus(ProvisioningResult.STATUS_FAILED);
+    result.addError(e);
+  }
+  log.info("rule ending-----");
+  return result;</Source>
+</Rule>

@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="Testing-Prov" type="Validation">
+  <Source>
+
+import sailpoint.object.*;
+import sailpoint.tools.*;
+import java.util.*;
+import org.apache.log4j.Logger;
+
+import sailpoint.object.*;
+import sailpoint.api.Provisioner;
+  import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningProject;
+
+  log.info("Joiner workflow triggered for identity: " + identityName);
+  
+  String identityName="adad";
+
+
+Identity identityObj = context.getObjectByName(Identity.class, identityName);
+
+
+
+
+if (identityObj != null) {
+
+    ProvisioningPlan plan = new ProvisioningPlan();
+    plan.setIdentity(identityObj);
+
+    Custom CustomApps=context.getObjectByName(Custom.class,"CPT-Custom-Applications");
+    List applications=CustomApps.get("applications");
+
+    for(String app:applications){
+   
+     AccountRequest acctReq = new AccountRequest();
+    acctReq.setApplication(app);
+    acctReq.setOperation(AccountRequest.Operation.Create);
+     plan.add(acctReq);
+
+   }
+
+    Provisioner provisioner = new Provisioner(context);
+    log.info("Executing Create Account provisioning...");
+   ProvisioningProject project = provisioner.compile(plan);
+   provisioner.execute(project);
+  return project.toXml();
+  
+}
+  
+  </Source>
+</Rule>

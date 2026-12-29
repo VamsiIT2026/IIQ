@@ -1,0 +1,267 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Application PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Application connector="sailpoint.connector.JDBCConnector" featuresString="DISCOVER_SCHEMA, DIRECT_PERMISSIONS, SEARCH, ENABLE, UNLOCK, PROVISIONING, ACCOUNT_ONLY_REQUEST" icon="databaseIcon" name="cp_target_git" profileClass="" type="JDBC">
+  <Attributes>
+    <Map>
+      <entry key="Entitlement.SQL" value="SELECT * FROM cp_target_git.entitlement" />
+      <entry key="Entitlement.aggregationMode">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlement.deltaTable" />
+      <entry key="Entitlement.driverClass" value="com.mysql.cj.jdbc.Driver" />
+      <entry key="Entitlement.getDeltaSQL" />
+      <entry key="Entitlement.getDirectPermObjectSQL" />
+      <entry key="Entitlement.getObjectSQL" />
+      <entry key="Entitlement.isPermissionEnabled">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlement.mergeRows">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlement.password" value="1:ACP:PPwdBuFwHQIkTyvjG2b0PpsB/0Tj5VSbwQ8X/a/yjHk=" />
+      <entry key="Entitlement.url" value="jdbc:mysql://localhost:3306/cp_target_git" />
+      <entry key="Entitlement.useExecuteQuery">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlement.useStoredProcedureDelta">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlement.useStoredProcedureDirectPermission">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlement.useStoredProcedureGetObject">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlement.useStoredProcedureSqlStmt">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="Entitlement.user" value="root" />
+      <entry key="SQL" value="SELECT&#xD;&#xA;    a.account_id,&#xD;&#xA;    a.email,&#xD;&#xA;    a.status,&#xD;&#xA;    ae.entitlementname&#xD;&#xA;FROM accounts a&#xD;&#xA;LEFT JOIN account_entitlement ae&#xD;&#xA;    ON a.account_id = ae.account_id&#xD;&#xA;LEFT JOIN entitlement e&#xD;&#xA;    ON ae.entitlementname = e.entitlementname;" />
+      <entry key="acctAggregationEnd">
+        <value>
+          <Date>1782797445526</Date>
+        </value>
+      </entry>
+      <entry key="acctAggregationStart">
+        <value>
+          <Date>1782797445030</Date>
+        </value>
+      </entry>
+      <entry key="afterProvisioningRule" />
+      <entry key="aggregationMode">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="aggregationPartitioned">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="aggregationType" value="account" />
+      <entry key="beforeProvisioningRule" value="TEST" />
+      <entry key="compositeDefinition" />
+      <entry key="connMaxRetry" value="3" />
+      <entry key="connRetryEnable">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="connWaitTimeForRetry" value="2" />
+      <entry key="deltaTable" />
+      <entry key="driverClass" value="com.mysql.cj.jdbc.Driver" />
+      <entry key="getDeltaSQL" />
+      <entry key="group.SQL" value="select * from entitlement;" />
+      <entry key="group.aggregationMode">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.driverClass" value="com.mysql.cj.jdbc.Driver" />
+      <entry key="group.isPermissionEnabled">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.mergeRows">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.password" value="1:ACP:aCqg68RpcrjK5dXXvX1/u2LJt8nbw9/9NgU1RnETWpg=" />
+      <entry key="group.url" value="jdbc:mysql://localhost:3306/cp_target_git" />
+      <entry key="group.useExecuteQuery">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.useStoredProcedureDelta">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.useStoredProcedureDirectPermission">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.useStoredProcedureGetObject">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.useStoredProcedureSqlStmt">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="group.user" value="root" />
+      <entry key="indexColumns">
+        <value>
+          <List>
+            <String>account_id</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="isPermissionEnabled">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="jdbcExceptionBucketing">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="jdbcModifyProvisioningRule" value="cp_target_git_modify" />
+      <entry key="mergeColumns">
+        <value>
+          <List>
+            <String>entitlementname</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="mergeRows">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="nativeChangeDetectionAttributeScope" value="userDefined" />
+      <entry key="nativeChangeDetectionAttributes">
+        <value>
+          <List>
+            <String>account_id</String>
+            <String>email</String>
+            <String>status</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="nativeChangeDetectionEnabled">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="nativeChangeDetectionOperations">
+        <value>
+          <List>
+            <String>Create</String>
+            <String>Modify</String>
+            <String>Delete</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="noPermissions" value="false" />
+      <entry key="operations" value="Create, Modify, Delete, Enable, Disable, Unlock" />
+      <entry key="partitionMode">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="partitionStatements" />
+      <entry key="password" value="1:ACP:ZfjsbTyxm43UaRMzOqnC4Wvee2nUO9DJjI21A5AJZc8=" />
+      <entry key="provisionRule" value="operationRule" />
+      <entry key="sysDescriptions">
+        <value>
+          <Map>
+            <entry key="en_US" />
+          </Map>
+        </value>
+      </entry>
+      <entry key="templateApplication" value="JDBC Template" />
+      <entry key="testConnSQL" />
+      <entry key="trace" value="true" />
+      <entry key="url" value="jdbc:mysql://localhost:3306/cp_target_git" />
+      <entry key="useExecuteQuery">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureDelta">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureDirectPermission">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureGetObject">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedurePartition">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureSqlStmt">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="useStoredProcedureTestConn">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="user" value="root" />
+    </Map>
+  </Attributes>
+  <CorrelationRule>
+    <Reference class="sailpoint.object.Rule" name="cp_correlation_rule" />
+  </CorrelationRule>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="CP BatchReqApprovals" />
+  </Owner>
+  <Schemas>
+    <Schema displayAttribute="" identityAttribute="account_id" instanceAttribute="" nativeObjectType="account" objectType="account" permissionsRemediationModificationType="None">
+      <AttributeDefinition name="account_id" type="string" />
+      <AttributeDefinition name="email" type="string" />
+      <AttributeDefinition name="status" type="string" />
+      <AttributeDefinition entitlement="true" managed="true" multi="true" name="entitlementname" schemaObjectType="Entitlement" type="string" />
+    </Schema>
+    <Schema aggregationType="group" descriptionAttribute="" displayAttribute="" identityAttribute="entitlementname" instanceAttribute="" nativeObjectType="Entitlement" objectType="Entitlement" permissionsRemediationModificationType="None">
+      <AttributeDefinition entitlement="true" name="entitlementname" schemaObjectType="Entitlement" type="string" />
+      <AttributeDefinition name="entitlement_description" type="string" />
+    </Schema>
+  </Schemas>
+  <ApplicationScorecard />
+</Application>

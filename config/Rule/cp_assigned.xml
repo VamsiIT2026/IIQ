@@ -1,0 +1,144 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Rule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Rule language="beanshell" name="cp_assigned">
+  <Source>
+
+import sailpoint.api.IdentityService;
+import sailpoint.object.Application;
+import sailpoint.object.AttributeAssignment;
+import sailpoint.object.Link;
+import sailpoint.object.Attributes;
+import sailpoint.object.Identity;
+import sailpoint.tools.Util;
+   import sailpoint.object.IdentityEntitlement;
+  import sailpoint.api.Terminator;
+  import sailpoint.object.Filter;
+  import sailpoint.object.QueryOptions;
+   //remove  disconnected 
+  
+   // Create QueryOptions object to build filter criteria
+  QueryOptions queryOptions = new QueryOptions();
+ 
+  // Add filter to fetch only disconnected entitlements from aggregation_state( sticky entitlments)
+  queryOptions.addFilter(Filter.eq("aggregationState", "Disconnected"));
+  // queryOptions.addFilter(Filter.eq("identity", identity));
+ 
+ 
+  // Create Terminator object for bulk deletion
+  Terminator term = new Terminator(context);
+ 
+  // Delete all IdentityEntitlement objects matching the filter
+  term.deleteObjects(IdentityEntitlement.class, queryOptions);
+ 
+
+log.debug("=== Sticky Entitlement Cleanup Rule END ===");
+
+
+return "success";
+  
+  
+  //  remove assignment attibute
+
+log.debug("=== Sticky Entitlement Cleanup Rule START ===");
+
+Identity identity = context.getObjectByName(Identity.class, "EMP_5023");
+log.debug("Fetched identity = " + identity);
+
+log.debug("Initializing IdentityService...");
+IdentityService iSvc = new IdentityService(context);
+
+boolean dirty = false;
+log.debug("Initial dirty flag value: " + dirty);
+
+log.debug("Fetching AttributeAssignments for identity: " + identity.getName());
+List assignments = identity.getAttributeAssignments();
+log.debug("Total assignments found = " + (assignments != null ? assignments.size() : 0));
+List removeAttibute = new ArrayList();
+log.debug("Initialized removeAttibute list");
+
+for (Object assignmentObj : assignments) {
+
+    log.debug("Processing next assignment object = " + assignmentObj);
+
+    AttributeAssignment assignment = (AttributeAssignment) assignmentObj;
+    log.debug("Assignment value = " + assignment.getValue());
+    log.debug("Assignment native identity = " + assignment.getNativeIdentity());
+    log.debug("Assignment applicationId = " + assignment.getApplicationId());
+
+    Link matched = null;
+    Application assApp = null;
+
+    if (assignment.getApplicationId() != null) {
+        assApp = context.getObject(Application.class, assignment.getApplicationId());
+        log.debug("Resolved application = " + assApp);
+    }
+
+    String nativeIdentity = assignment.getNativeIdentity();
+
+    matched = iSvc.getLink(identity, assApp, null, nativeIdentity);
+    log.debug("Matched link object = " + matched);
+
+    if (matched != null) {
+        log.debug("the entitlement link is = " + matched.toXml());
+        log.debug("the entitlement value is = " + assignment.getValue());
+
+        log.debug("the entitlementattribute is = " + matched.getEntitlementAttributes());
+
+        Attributes entitlementAttributes = matched.getEntitlementAttributes();
+        Map map = entitlementAttributes.getMap();
+
+        log.debug("Entitlement attributes map = " + map);
+
+        List result = (List) map.get("entitlementname");
+        log.debug("the result is = " + result);
+
+        if (!result.contains(assignment.getValue())) {
+            log.debug("the not containsed value = " + assignment.getValue());
+            removeAttibute.add(assignment);
+            log.debug("Added assignment to removeAttibute list");
+        }
+ 
+    } else {
+        log.debug("Matched link is NULL for assignment value = " + assignment.getValue());
+    }
+}
+
+log.debug("Total assignments marked for removal = " + removeAttibute.size());
+
+if (removeAttibute.size() &gt; 0) {
+    
+    log.debug("Removing assignments from main assignments list...");// FIXED ONLY THIS LINE
+    log.debug("removing assignmnet is = " + removeAttibute);
+    log.debug("Assignments after removal count = " + assignments.size());
+  
+    assignments.removeAll(removeAttibute);
+    log.debug("after removing assigmnets = " + assignments);
+
+    identity.setAttributeAssignments(assignments);
+    log.debug("Updated identity attribute assignments");
+}
+
+  
+  
+  context.saveObject(identity);
+     
+     context.commitTransaction();
+     
+  
+  
+  return assignments;
+
+
+
+
+ 
+  
+  
+
+
+
+
+  
+
+  </Source>
+</Rule>
