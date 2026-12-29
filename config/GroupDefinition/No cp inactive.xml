@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE GroupDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<GroupDefinition indexed="true" name="No cp inactive" nullGroup="true">
+  <Description>cp inactive</Description>
+  <Factory>
+    <Reference class="sailpoint.object.GroupFactory" name="cp inactive" />
+  </Factory>
+  <GroupFilter>
+    <Filter operation="ISNULL" property="manager" />
+  </GroupFilter>
+  <Index>
+    <Reference class="sailpoint.object.GroupIndex" name="No cp inactive" />
+  </Index>
+</GroupDefinition>

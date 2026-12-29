@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Workflow PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Workflow explicitTransitions="true" name="Create_User">
+  <Step icon="Start" name="Start" posX="54" posY="17">
+    <Transition to="Generate Form" />
+  </Step>
+  <Step icon="Default" name="Generate Form" posX="250" posY="25">
+    <Approval name="Create__User_Identity" owner="spadmin" return="employee_id,user_name,first_name,last_name" send="">
+      <Form name="Create__User_Identity">
+        <Attributes>
+          <Map>
+            <entry key="pageTitle" value="Create__User_Identity" />
+          </Map>
+        </Attributes>
+        <Section name="Section 1">
+          <Field displayName="Employee Id" name="employee_id" type="string" />
+          <Field displayName="User Name" name="user_name" type="string" />
+          <Field displayName="First Name" name="first_name" type="string" />
+          <Field displayName="Last Name" name="last_name" type="string" />
+        </Section>
+        <Button action="next" label="Next" />
+      </Form>
+    </Approval>
+    <Transition to="Generic Step" />
+  </Step>
+  <Step icon="Default" name="Generic Step" posX="481" posY="25">
+    <Script>
+      <Source>
+import sailpoint.object.Identity;
+import sailpoint.tools.*;
+
+// Log start
+log.debug("Create Identity Script started");
+
+// Use workflow variables from form
+log.debug("Received inputs: employee_id=" + employee_id + 
+          ", first_name=" + first_name + 
+          ", last_name=" + last_name + 
+          ", user_name=" + user_name);
+
+// Create new Identity object
+Identity identity = new Identity();
+identity.setName(employee_id); // Identity name = Employee ID
+identity.setFirstname(first_name);
+identity.setLastname(last_name);
+identity.setAttribute("username", user_name);
+
+try {
+    context.saveObject(identity);
+    context.commitTransaction();
+    log.info("Identity created successfully via script: " + employee_id);
+} catch (Exception e) {
+    log.error("Error creating identity: " + e.getMessage(), e);
+    throw e;
+}
+
+return identity;
+      </Source>
+    </Script>
+    <Transition to="Stop" />
+  </Step>
+  <Step icon="Stop" name="Stop" posX="787" posY="32" />
+</Workflow>

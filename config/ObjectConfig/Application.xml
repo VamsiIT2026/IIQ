@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE ObjectConfig PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<ObjectConfig name="Application">
+  <ObjectAttribute displayName="Operation" editMode="Permanent" name="opeartion" namedColumn="true">
+    <AllowedValues>
+      <String>Create</String>
+      <String>Update</String>
+      <String>Delete</String>
+      <String>Disable</String>
+    </AllowedValues>
+  </ObjectAttribute>
+</ObjectConfig>

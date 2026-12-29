@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition name="Test_mining1" resultAction="Rename" subType="task_item_type_it_role_mining" type="ITRoleMining">
+  <Attributes>
+    <Map>
+      <entry key="TaskDefinition.runLengthAverage" value="0" />
+      <entry key="TaskDefinition.runLengthTotal" value="0" />
+      <entry key="TaskDefinition.runs" value="1" />
+      <entry key="applications" value="c0a81d0c9c8f162d819c8feb66cd004a" />
+      <entry key="identityFilter" value="&lt;List&gt;&#xA;  &lt;Filter operation=&quot;EQ&quot; property=&quot;managerStatus&quot;&gt;&#xA;    &lt;Value&gt;&#xA;      &lt;Boolean&gt;true&lt;/Boolean&gt;&#xA;    &lt;/Value&gt;&#xA;  &lt;/Filter&gt;&#xA;  &lt;Filter operation=&quot;IN&quot; property=&quot;links.application.id&quot;&gt;&#xA;    &lt;Value&gt;&#xA;      &lt;List&gt;&#xA;        &lt;String&gt;c0a81d0c9c8f162d819c8feb66cd004a&lt;/String&gt;&#xA;      &lt;/List&gt;&#xA;    &lt;/Value&gt;&#xA;  &lt;/Filter&gt;&#xA;&lt;/List&gt;&#xA;" />
+      <entry key="includedEntitlements" />
+      <entry key="isExcluded">
+        <value>
+          <Boolean>true</Boolean>
+        </value>
+      </entry>
+      <entry key="itRoleMiningResultName" value="Test_mining1" />
+      <entry key="maxCandidateRoles">
+        <value>
+          <Integer>1000</Integer>
+        </value>
+      </entry>
+      <entry key="minEntitlementsPerRole">
+        <value>
+          <Integer>0</Integer>
+        </value>
+      </entry>
+      <entry key="minIdentitiesPerRole">
+        <value>
+          <Integer>0</Integer>
+        </value>
+      </entry>
+      <entry key="populationName" />
+      <entry key="roleMiningFilterType" value="searchByAttributes" />
+    </Map>
+  </Attributes>
+  <Description>
+      IT Role Mining based on a population, List of applications/entitlements and thresholds.
+    </Description>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <Parent>
+    <Reference class="sailpoint.object.TaskDefinition" name="New IT Role Mining" />
+  </Parent>
+</TaskDefinition>

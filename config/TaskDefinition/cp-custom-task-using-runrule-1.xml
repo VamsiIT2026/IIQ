@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition name="cp-custom-task-using-runrule-1" resultAction="Delete" subType="task_item_type_generic" type="Generic">
+  <Attributes>
+    <Map>
+      <entry key="TaskDefinition.runLengthAverage" value="0" />
+      <entry key="TaskDefinition.runLengthTotal" value="0" />
+      <entry key="TaskDefinition.runs" value="23" />
+      <entry key="TaskSchedule.host" />
+      <entry key="applications" value="cp_target_git, cp_target_jira, lcm_csv" />
+      <entry key="ids" value="EMP_5011, EMP_5002" />
+      <entry key="ruleName" value="cp_custom_task_rule1" />
+      <entry key="taskCompletionEmailNotify" value="Disabled" />
+      <entry key="taskCompletionEmailRecipients" />
+      <entry key="taskCompletionEmailTemplate" />
+    </Map>
+  </Attributes>
+  <Description>A task that can be used to run an arbitrary rule.</Description>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <Parent>
+    <Reference class="sailpoint.object.TaskDefinition" name="Run Rule" />
+  </Parent>
+  <Signature>
+    <Inputs>
+      <Argument helpKey="help_task_run_rule_rule" name="ruleName" type="Rule">
+        <Prompt>label_rule</Prompt>
+      </Argument>
+      <Argument helpKey="Select Identities" multi="true" name="ids" type="Identity">
+        <Prompt>Identities</Prompt>
+      </Argument>
+      <Argument helpKey="Select Applications" multi="true" name="applications" type="Application">
+        <Prompt>Applications</Prompt>
+      </Argument>
+      <Argument helpKey="help_task_run_rule_ruleconfig" name="ruleConfig" type="string">
+        <Prompt>label_rule_config</Prompt>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="application" type="string">
+        <Prompt>application names</Prompt>
+      </Argument>
+    </Returns>
+  </Signature>
+</TaskDefinition>

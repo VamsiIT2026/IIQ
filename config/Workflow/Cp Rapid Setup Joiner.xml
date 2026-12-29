@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Workflow PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Workflow explicitTransitions="true" name="Cp Rapid Setup Joiner" type="">
+  <Variable name="trigger" />
+  <Variable name="event" />
+  <Variable name="identityNmae" />
+  <Step icon="Stop" name="Stop" posX="414" posY="70" />
+  <Step action="script:log.debug(&quot;identityName is = &quot;+identityName);" icon="Default" name="Generic Step" posX="217" posY="40">
+    <Transition to="Stop" />
+  </Step>
+  <Step icon="Start" name="Start" posX="24" posY="57">
+    <Transition to="Generic Step" />
+  </Step>
+</Workflow>

@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskSchedule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskSchedule name="Trigger Cert - Tue Apr 28 14:18:51 IST 2026">
+  <Arguments>
+    <Map>
+      <entry key="certificationDefinitionId" value="c0a81d0c9dd21dd2819dd346e37501b8" />
+      <entry key="launcher" value="spadmin" />
+    </Map>
+  </Arguments>
+</TaskSchedule>

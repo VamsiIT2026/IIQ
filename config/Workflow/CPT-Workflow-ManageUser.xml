@@ -1,0 +1,177 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Workflow PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Workflow explicitTransitions="true" name="CPT-Workflow-ManageUser" type="">
+  <Step icon="Start" name="Start" posX="20" posY="20">
+    <Transition to="Generic Step" />
+  </Step>
+  <Step icon="Default" name="Generic Step" posX="200" posY="26">
+    <Approval name="ManageUser" owner="spadmin" return="Identities,Applications,Event" send="">
+      <Form name="ManageUser">
+        <Attributes>
+          <Map>
+            <entry key="pageTitle" value="ManageUser" />
+          </Map>
+        </Attributes>
+        <Section name="Section 1">
+          <Field displayName="Identities" multi="true" name="Identities" postBack="true" required="true" type="sailpoint.object.Identity">
+            <Script>
+              <Source> import sailpoint.object.Identity;
+
+            return context.getObjects(Identity.class);</Source>
+            </Script>
+            <ValidationScript>
+              <Source>return hi</Source>
+            </ValidationScript>
+          </Field>
+          <Field displayName="Applications" multi="true" name="Applications" postBack="true" required="true" type="Application">
+            <Script>
+              <Source>import sailpoint.object.Application;
+
+return context.getObjects(Application.class);</Source>
+            </Script>
+          </Field>
+          <Field displayName="Event" name="Event" postBack="true" required="true" type="string">
+            <AllowedValuesDefinition>
+              <Value>
+                <List>
+                  <String>Create</String>
+                  <String>Modify</String>
+                  <String>Disable</String>
+                  <String>Enable</String>
+                  <String>Terminate</String>
+                </List>
+              </Value>
+            </AllowedValuesDefinition>
+          </Field>
+        </Section>
+        <Button action="next" label="Submit" />
+      </Form>
+    </Approval>
+    <Transition to="Generic Step (1)" />
+  </Step>
+  <Step icon="Stop" name="Stop" posX="431" posY="22" />
+  <Step icon="Default" name="Generic Step (1)" posX="298" posY="143">
+    <Script>
+      <Source>
+import sailpoint.object.*;
+import sailpoint.api.Workflower;
+import java.util.*;
+        
+        
+log.error("second step started");
+
+log.error("identities is ="+Identities);
+
+log.error("Applications is = "+Applications);
+
+log.error("Event is = "+Event);
+
+
+
+import sailpoint.object.*;
+import sailpoint.api.Workflower;
+import java.util.*;
+
+List identityIds = (List) Identities;
+List applicationIds = (List) Applications;
+String event = Event.toString();
+
+for (Object identityId : identityIds) {
+
+    Identity identity =
+        context.getObjectById(Identity.class, identityId.toString());
+
+    ProvisioningPlan plan = new ProvisioningPlan();
+    plan.setIdentity(identity);
+
+    boolean hasRequests = false;
+
+    for (Object applicationId : applicationIds) {
+
+        Application app =
+            context.getObjectById(Application.class, applicationId.toString());
+
+        Link link = identity.getLink(app);
+
+        // CREATE
+        if ("Create".equalsIgnoreCase(event)) {
+
+            if (link != null) {
+                continue;
+            }
+
+            ProvisioningPlan.AccountRequest ar =
+                new ProvisioningPlan.AccountRequest();
+
+            ar.setApplication(app.getName());
+            ar.setOperation(ProvisioningPlan.AccountRequest.Operation.Create);
+
+            plan.add(ar);
+            hasRequests = true;
+        }
+
+        // DISABLE
+        else if ("Disable".equalsIgnoreCase(event)) {
+
+            if (link == null) {
+                continue;
+            }
+
+            ProvisioningPlan.AccountRequest ar =
+                new ProvisioningPlan.AccountRequest();
+
+            ar.setApplication(app.getName());
+            ar.setNativeIdentity(link.getNativeIdentity());
+            ar.setOperation(ProvisioningPlan.AccountRequest.Operation.Disable);
+
+            plan.add(ar);
+            hasRequests = true;
+        }
+
+        // ENABLE
+        else if ("Enable".equalsIgnoreCase(event)) {
+
+            if (link == null) {
+                continue;
+            }
+
+            ProvisioningPlan.AccountRequest ar =
+                new ProvisioningPlan.AccountRequest();
+
+            ar.setApplication(app.getName());
+            ar.setNativeIdentity(link.getNativeIdentity());
+            ar.setOperation(ProvisioningPlan.AccountRequest.Operation.Enable);
+
+            plan.add(ar);
+            hasRequests = true;
+        }
+    }
+
+    if (hasRequests) {
+
+       HashMap args = new HashMap();
+
+args.put("identityName", identity.getName());
+args.put("plan", plan);
+args.put("flow", "AccountRequest");        
+
+Workflow wf = context.getObjectByName(
+        Workflow.class,
+        "LCM Provisioning");
+
+Workflower workflower = new Workflower(context);
+
+workflower.launch(wf, args);
+    }
+}
+
+
+
+
+
+
+</Source>
+    </Script>
+    <Transition to="Stop" />
+  </Step>
+</Workflow>

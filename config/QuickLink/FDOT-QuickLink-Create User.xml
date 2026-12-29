@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE QuickLink PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<QuickLink action="workflow" category="user" messageKey="New Identity / Rehire" name="FDOT-QuickLink-Create User">
+  <Attributes>
+    <Map>
+      <entry key="requester">
+        <value>
+          <Script>
+            <Source>
+                            return currentUser.getName();
+                        </Source>
+          </Script>
+        </value>
+      </entry>
+      <entry key="workflowName" value="CP-Rehire" />
+    </Map>
+  </Attributes>
+  <Description>Useful to create FDOT User</Description>
+  <QuickLinkOptions allowSelf="true">
+    <DynamicScopeRef>
+      <Reference class="sailpoint.object.DynamicScope" name="Everyone" />
+    </DynamicScopeRef>
+  </QuickLinkOptions>
+</QuickLink>

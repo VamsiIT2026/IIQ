@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Bundle PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Bundle name="Test IT Role2" type="business">
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <Requirements>
+    <Reference class="sailpoint.object.Bundle" name="ARCOS-IT" />
+  </Requirements>
+</Bundle>

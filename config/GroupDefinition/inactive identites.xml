@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE GroupDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<GroupDefinition indexed="true" name="inactive identites" private="true">
+  <Description> will get the all inactive idebtites with ther manager, firstname,lastNmae,displayname,username</Description>
+  <GroupFilter>
+    <CompositeFilter operation="AND">
+      <Filter operation="EQ" property="inactive">
+        <Value>
+          <Boolean>true</Boolean>
+        </Value>
+      </Filter>
+    </CompositeFilter>
+  </GroupFilter>
+  <Index>
+    <Reference class="sailpoint.object.GroupIndex" name="inactive identites" />
+  </Index>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+</GroupDefinition>

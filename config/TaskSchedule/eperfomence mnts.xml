@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskSchedule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskSchedule lastExecution="1798542660000" name="eperfomence mnts" nextExecution="1798546260000">
+  <Arguments>
+    <Map>
+      <entry key="TaskSchedule.host" />
+      <entry key="executor" value="Perform Maintenance" />
+      <entry key="launcher" value="spadmin" />
+      <entry key="nextActualFireTime" value="1798546260000" />
+    </Map>
+  </Arguments>
+  <CronExpressions>
+    <String>0 41 * * * ? </String>
+  </CronExpressions>
+  <Description />
+</TaskSchedule>

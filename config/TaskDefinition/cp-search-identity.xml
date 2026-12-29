@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition name="cp-search-identity" resultAction="Rename" type="Generic">
+  <Attributes>
+    <Map>
+      <entry key="TaskDefinition.runLengthAverage" value="0" />
+      <entry key="TaskDefinition.runLengthTotal" value="0" />
+      <entry key="TaskDefinition.runs" value="8" />
+      <entry key="TaskSchedule.host" />
+      <entry key="search_name" value="0000000020" />
+      <entry key="taskCompletionEmailNotify" value="Disabled" />
+      <entry key="taskCompletionEmailRecipients" />
+      <entry key="taskCompletionEmailTemplate" />
+    </Map>
+  </Attributes>
+  <Description>Runs a search for an identity against a specific First Name.</Description>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <Parent>
+    <Reference class="sailpoint.object.TaskDefinition" name="cp_cutom_task_to_serchidentity" />
+  </Parent>
+</TaskDefinition>

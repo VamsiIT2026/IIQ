@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition name="Cp Test Buisness Role Mining" resultAction="Rename" subType="Business Role Mining" type="RoleMining">
+  <Attributes>
+    <Map>
+      <entry key="TaskDefinition.runLengthAverage" value="0" />
+      <entry key="TaskDefinition.runLengthTotal" value="0" />
+      <entry key="TaskDefinition.runs" value="1" />
+      <entry key="bfrPrefix" />
+      <entry key="businessRoleType" value="business" />
+      <entry key="computeCoverage" value="false" />
+      <entry key="createSubRoles" value="false" />
+      <entry key="genContainerRole" value="false" />
+      <entry key="itRoleType" value="it" />
+      <entry key="mineITRoles" value="false" />
+      <entry key="minimumRoleSize" />
+      <entry key="orgRoleType" value="organizational" />
+      <entry key="owner" value="spadmin" />
+      <entry key="resultName" value="Cp Test Buisness Role Mining" />
+      <entry key="simulate" value="false" />
+      <entry key="tieredIdentityMiningAttrs" value="department" />
+      <entry key="uidNaming" value="false" />
+    </Map>
+  </Attributes>
+  <Description>
+        Mine Business Roles based on organizational and functional identity attributes
+      </Description>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <Parent>
+    <Reference class="sailpoint.object.TaskDefinition" name="Business Role Mining" />
+  </Parent>
+</TaskDefinition>

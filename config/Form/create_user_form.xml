@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Form PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Form name="create_user_form" type="Workflow">
+  <Attributes>
+    <Map>
+      <entry key="pageTitle" value="create_user_form" />
+    </Map>
+  </Attributes>
+  <Description />
+  <Section label="Employee Id" name="Employee_id" />
+  <Section label="username" name="User Name" />
+  <Section label="First Nmae" name="FirstName" />
+  <Section label="Last Name" name="LastName" />
+</Form>

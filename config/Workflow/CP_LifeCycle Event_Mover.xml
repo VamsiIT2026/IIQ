@@ -1,0 +1,165 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Workflow PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Workflow explicitTransitions="true" name="CP_LifeCycle Event_Mover" type="IdentityLifecycle">
+  <Variable input="true" name="event">
+    <Description>The IdentityChangeEvent. Can be used to build the provisioning plan, transient.</Description>
+  </Variable>
+  <Variable input="true" name="identityName">
+    <Description>The name of the identity.</Description>
+  </Variable>
+  <Variable input="true" name="trigger">
+    <Description>The IdentityTrigger</Description>
+  </Variable>
+  <Variable name="provisioningPlan" />
+  <Step icon="Start" name="Start" posX="23" posY="17">
+    <Transition to="Generic Step" />
+  </Step>
+  <Step icon="Stop" name="Stop" posX="766" posY="24" />
+  <Step icon="Default" name="Generic Step" posX="176">
+    <Script>
+      <Source>import sailpoint.object.*;
+import sailpoint.object.AbstractChangeEvent;
+import sailpoint.tools.Util;
+import sailpoint.api.SailPointContext;
+import sailpoint.object.Identity;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.api.Provisioner;
+
+
+
+if(event == null){
+  log.debug("event object was null");
+return null;
+}
+
+   Identity old_Ide=(Identity)  event. getOldObject(); 
+   Identity new_Ide =(Identity)  event.getNewObject();   
+
+
+log.debug("old identity1234 "+ old_Ide.toXml());
+log.debug("new Ideneity1234 "+ new_Ide.toXml());
+
+if(new_Ide  == null){
+log.debug("new Ideneity is not avilable ");
+return null;
+}
+        
+String emplid   = new_Ide .getStringAttribute("employee_id");
+String userName = new_Ide .getName();
+String email    = new_Ide .getEmail();
+String firstName=new_Ide .getFirstname();
+String Status=new_Ide .getStringAttribute("status");
+        
+        log.debug("empid ="+emplid);
+
+//provisioning plan
+
+ProvisioningPlan provisioningPlan= new ProvisioningPlan();
+provisioningPlan.setIdentity(new_Ide);
+AccountRequest acctReq=new AccountRequest();
+
+acctReq.setOperation(AccountRequest.Operation.Modify);
+acctReq.setApplication("LCM_Provisioning");
+acctReq.setNativeIdentity(emplid);
+
+acctReq.add(new AttributeRequest(
+        "username",
+        ProvisioningPlan.Operation.Set,
+        userName
+));
+
+acctReq.add(new AttributeRequest(
+        "employeeId",
+        ProvisioningPlan.Operation.Set,
+        emplid
+));
+
+acctReq.add(new AttributeRequest(
+        "email",
+        ProvisioningPlan.Operation.Set,
+        email
+));
+acctReq.add(new AttributeRequest(
+        "firstName",
+        ProvisioningPlan.Operation.Set,
+        firstName
+));
+acctReq.add(new AttributeRequest(
+        "Status",
+        ProvisioningPlan.Operation.Set,
+        Status
+));
+
+
+ provisioningPlan.add(acctReq);
+
+workflow.put("provisioningPlan", provisioningPlan);
+ 
+
+
+
+</Source>
+    </Script>
+    <Transition to="cp_mover_lcm" />
+  </Step>
+  <Step icon="Default" name="cp_mover_lcm" posX="433" posY="26">
+    <Arg name="identityEmailTemplate" />
+    <Arg name="enableRetryRequest" />
+    <Arg name="securityOfficerElectronicSignature" />
+    <Arg name="fallbackApprover" />
+    <Arg name="endOnManualWorkItems" />
+    <Arg name="userEmailTemplate" />
+    <Arg name="policiesToCheck" />
+    <Arg name="project" />
+    <Arg name="workItemComments" />
+    <Arg name="identityRequestId" />
+    <Arg name="approvalSplitPoint" />
+    <Arg name="source" />
+    <Arg name="identityDisplayName" />
+    <Arg name="foregroundProvisioning" />
+    <Arg name="ownerElectronicSignature" />
+    <Arg name="batchRequestItemId" />
+    <Arg name="saveUnmanagedPlan_WithProjectArgument" />
+    <Arg name="splitPlans" />
+    <Arg name="doRefresh" />
+    <Arg name="plan" value="ref:provisioningPlan" />
+    <Arg name="flow" value="AccountsRequest" />
+    <Arg name="identityElectronicSignature" />
+    <Arg name="identityName" value="ref:identityName" />
+    <Arg name="approvalSet" />
+    <Arg name="violationReviewDecision" />
+    <Arg name="filterRejects" />
+    <Arg name="splitProjects" />
+    <Arg name="requireCommentsForDenial" />
+    <Arg name="requesterEmailTemplate" />
+    <Arg name="approvalEmailTemplate" />
+    <Arg name="ticketManagementApplication" />
+    <Arg name="securityOfficerName" />
+    <Arg name="approvingIdentities" />
+    <Arg name="managerEmailTemplate" />
+    <Arg name="ticketId" />
+    <Arg name="approvalScheme" value="spadmin" />
+    <Arg name="allowRequestsWithViolations" />
+    <Arg name="workItemPriority" />
+    <Arg name="managerElectronicSignature" />
+    <Arg name="requireViolationReviewComments" />
+    <Arg name="splitApprovalSet" />
+    <Arg name="approvalMode" />
+    <Arg name="trace" />
+    <Arg name="endOnProvisioningForms" />
+    <Arg name="splitWorkItemComments" />
+    <Arg name="requireCommentsForApproval" />
+    <Arg name="notificationScheme" />
+    <Arg name="policyViolations" />
+    <Arg name="policyScheme" />
+    <Arg name="setPreviousApprovalDecisions" />
+    <Arg name="optimisticProvisioning" />
+    <Arg name="securityOfficerEmailTemplate" />
+    <WorkflowRef>
+      <Reference class="sailpoint.object.Workflow" name="LCM Provisioning" />
+    </WorkflowRef>
+    <Transition to="Stop" />
+  </Step>
+</Workflow>

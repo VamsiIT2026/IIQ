@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE GroupDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<GroupDefinition indexed="true" name="new Testq" private="true">
+  <Description />
+  <GroupFilter>
+    <CompositeFilter operation="AND">
+      <Filter operation="EQ" property="workgroups.id" value="c0a81d0c9ddd10a2819dde2ea3fa0098" />
+    </CompositeFilter>
+  </GroupFilter>
+  <Index>
+    <Reference class="sailpoint.object.GroupIndex" name="new Testq" />
+  </Index>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+</GroupDefinition>

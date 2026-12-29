@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Form PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Form name="cp create" type="CreateIdentity">
+  <Attributes>
+    <Map>
+      <entry key="pageTitle" value="cp create" />
+    </Map>
+  </Attributes>
+  <Description />
+  <Section name="Section 1">
+    <Field displayName="Username" name="name" required="true" type="string" />
+    <Field displayName="Password" name="password" type="secret" />
+    <Field displayName="Password Confirmation" name="passwordConfirm" type="secret" />
+  </Section>
+</Form>

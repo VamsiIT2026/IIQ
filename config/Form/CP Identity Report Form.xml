@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Form PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Form hidden="true" name="CP Identity Report Form" type="Report">
+  <Section columns="2" label="Identity Filters" name="identitySection">
+    <Field displayName="Identities" multi="true" name="identities" type="Identity" />
+  </Section>
+</Form>

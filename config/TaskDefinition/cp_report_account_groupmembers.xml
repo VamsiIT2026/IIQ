@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition name="cp_report_account_groupmembers" resultAction="Delete" subType="Account Group Reports" type="LiveReport">
+  <Attributes>
+    <Map>
+      <entry key="TaskDefinition.runLengthAverage" value="2" />
+      <entry key="TaskDefinition.runLengthTotal" value="14" />
+      <entry key="TaskDefinition.runs" value="5" />
+      <entry key="TaskSchedule.host" />
+      <entry key="application">
+        <value>
+          <List>
+            <String>ARCOS</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="disableDetail" value="false" />
+      <entry key="disableHeader" value="false" />
+      <entry key="disableSummary" value="false" />
+      <entry key="dontEmailEmptyReport">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="enableCsvHeader" value="true" />
+      <entry key="reportColumnOrder" value="accountGroupName, accountGroupDisplayName, accountGroupType, application, identity" />
+    </Map>
+  </Attributes>
+  <Description>Displays Account Group members</Description>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <Parent>
+    <Reference class="sailpoint.object.TaskDefinition" name="Account Group Members Report" />
+  </Parent>
+  <SignoffConfig>
+    <WorkItemConfig escalationStyle="none">
+      <NotificationEmailTemplateRef>
+        <Reference class="sailpoint.object.EmailTemplate" name="cp_Custom_email_not_for_web" />
+      </NotificationEmailTemplateRef>
+      <Owners>
+        <Reference class="sailpoint.object.Identity" name="spadmin" />
+      </Owners>
+    </WorkItemConfig>
+  </SignoffConfig>
+</TaskDefinition>

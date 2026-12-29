@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE IdentityTrigger PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<IdentityTrigger attributeName="email" disabled="true" handler="sailpoint.api.WorkflowTriggerHandler" name="CP_Mover" newValueFilter="kandulavamsi68@gmail.com" oldValueFilter="kandulavamsi67@gmail.com" type="AttributeChange">
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <HandlerParameters>
+    <Attributes>
+      <Map>
+        <entry key="businessProcess" />
+        <entry key="identityProcessingThreshold" />
+        <entry key="identityProcessingThresholdType" />
+        <entry key="workflow" value="CP_LifeCycle Event_Mover" />
+      </Map>
+    </Attributes>
+  </HandlerParameters>
+</IdentityTrigger>

@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Configuration PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Configuration name="SAML">
+  <Attributes>
+    <Map>
+      <entry key="IdentityNow">
+        <value>
+          <SAMLConfig assertionConsumerService="http://localhost:8080/identityiq/home.jsf" bindingMethod="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" entityId="http://localhost:8080/identityiq" idpServiceUrl="http://localhost:8081/realms/iiq/protocol/saml" issuer="http://localhost:8081/realms/iiq" nameIdFormat="urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified">
+            <IdpPublicKey>-----BEGIN CERTIFICATE-----MIIClTCCAX0CBgGinF4OXDANBgkqhkiG9w0BAQsFADAOMQwwCgYDVQQDDANpaXEwHhcNMjYxMjIyMDYwNzE5WhcNMzYxMjIyMDYwODU5WjAOMQwwCgYDVQQDDANpaXEwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCOKJv9nKaYBv/plCCMYLbb/e2txMzNRyMCp6nkr4wSDIXuAmqoabbY3q1Coq0BQpoyTrGKAWnRUlEqh/+13kaYI/npe0aYfCsK5wUOs6DY4OiKy6zdIUNzERNDxYIVRdxnXVkK/1AQjnu7YJSp73TRoMbxxQqB4Ds4/LwJ/P/F86kbid1gykgkZKQ1d8xQBOs7/gHjVl25bSqpYYARxjxjWERdN5YG7idCPMllDoKHWBIovoEvIvehpqzjCGCILVHHbgF//kbAJ8ck+O2V8Ic+7xbpzRBKKZwY9m0poI08EMf03hIlbGnTTezBeNEK5n3PjdkMNqjTqTR+K1b9HlnXAgMBAAEwDQYJKoZIhvcNAQELBQADggEBAAvXxRqVeGdThQgk1/7ipkJTjHRmF0VBytc8j6u7+08h3+o/qVTc61hLinav4eO6MfrwVQDMLZK8V/eSDszo1TixZtcKsWDkTX66U1RWb2hEx4Y0qnQ/LXS33dkXEF4jYL06+/dL1wM4lgH8K6uXrXhOPazVtBehXqs46j5d6B3k+cCebnXN1yay9dv6ZU3HWOvhQAzhE7sVcuHVEyHzTKRUazWFbLBpqicM+VXOnlnkdonPRvYTFf4iD7luHYLDdxwbtX71l8zhe6FxSxznO5GDFD5Cc/3lOKHCK9Wg0Xo8Ja06guj4VsUz5G8J7B1Hm6oPyNfoZvez8wABbkitZI8=
+-----END CERTIFICATE-----</IdpPublicKey>
+            <RuleRef>
+              <Reference class="sailpoint.object.Rule" name="Test-SSO" />
+            </RuleRef>
+          </SAMLConfig>
+        </value>
+      </entry>
+    </Map>
+  </Attributes>
+</Configuration>

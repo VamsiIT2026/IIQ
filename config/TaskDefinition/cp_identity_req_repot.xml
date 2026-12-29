@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition name="cp_identity_req_repot" resultAction="Rename" subType="Lifecycle Manager Reports" type="LiveReport">
+  <Attributes>
+    <Map>
+      <entry key="TaskDefinition.runLengthAverage" value="2" />
+      <entry key="TaskDefinition.runLengthTotal" value="2" />
+      <entry key="TaskDefinition.runs" value="1" />
+      <entry key="TaskSchedule.host" />
+      <entry key="approvers">
+        <value>
+          <List>
+            <String>spadmin</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="auditEventTypes">
+        <value>
+          <List>
+            <String>IdentityEditRequest</String>
+            <String>IdentityCreateRequest</String>
+            <String>Registration</String>
+            <String>AttributeSync</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="disableDetail" value="false" />
+      <entry key="disableHeader" value="false" />
+      <entry key="disableSummary" value="false" />
+      <entry key="dontEmailEmptyReport">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="enableCsvHeader" value="false" />
+      <entry key="reportColumnOrder" value="requestId, requester, requestedFor, owner, created, operation, attribute, attributeValue, approvers, rejecters, status, completionDateString, requestorComments, workItemComments, completionComments" />
+      <entry key="reportTitle" value="rept_lcm_attribute_request_status_title" />
+      <entry key="requestors">
+        <value>
+          <List>
+            <String>spadmin</String>
+          </List>
+        </value>
+      </entry>
+    </Map>
+  </Attributes>
+  <Description>Displays information about identity requests from LCM in detailed format.</Description>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <Parent>
+    <Reference class="sailpoint.object.TaskDefinition" name="Identity Requests Status Report" />
+  </Parent>
+</TaskDefinition>

@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition executor="sailpoint.reporting.LiveReportExecutor" name="Cpt_Application_filter_Entitlement_Report" subType="Custom Reports" template="true" type="LiveReport">
+  <Attributes>
+    <Map>
+      <entry key="report">
+        <value>
+          <LiveReport title="Application Entitlement Report">
+            <DataSource objectType="ManagedAttribute" type="Filter">
+              <QueryParameters>
+                <Parameter argument="entitlement" valueClass="jdbc" />
+              </QueryParameters>
+            </DataSource>
+            <Columns>
+              <ReportColumnConfig field="application" header="Application Name" property="application.name" sortable="true" width="110" />
+              <ReportColumnConfig field="value" header="Entitlement Name" property="value" sortable="true" width="110" />
+            </Columns>
+          </LiveReport>
+        </value>
+      </entry>
+    </Map>
+  </Attributes>
+  <RequiredRights>
+    <Reference class="sailpoint.object.SPRight" name="TestRight" />
+  </RequiredRights>
+  <Signature>
+    <Inputs>
+      <Argument name="application" type="Application" />
+      <Argument name="entitlement" type="ManagedAttribute" />
+    </Inputs>
+  </Signature>
+</TaskDefinition>

@@ -1,0 +1,135 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Configuration PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Configuration name="ValidateMetadata">
+  <Attributes>
+    <Map>
+      <entry key="entitlement">
+        <value>
+          <Map>
+            <entry key="catalog">
+              <value>
+                <List>
+                  <Map>
+                    <entry key="displayName" value="ui_metadata_validation_catalog_attr_owner" />
+                    <entry key="fieldType">
+                      <value>
+                        <Map>
+                          <entry key="columnName" value="owner" />
+                          <entry key="nativeType" value="identity" />
+                          <entry key="uiViewer" value="identitySelector" />
+                        </Map>
+                      </value>
+                    </entry>
+                    <entry key="id" value="owner" />
+                    <entry key="type" value="IDENTITY_REF" />
+                  </Map>
+                  <Map>
+                    <entry key="displayName" value="ui_metadata_validation_catalog_attr_description" />
+                    <entry key="fieldType">
+                      <value>
+                        <Map>
+                          <entry key="columnName" value="description" />
+                          <entry key="nativeType" value="string" />
+                          <entry key="uiViewer" value="textSelector" />
+                        </Map>
+                      </value>
+                    </entry>
+                    <entry key="id" value="description" />
+                    <entry key="type" value="STRING" />
+                  </Map>
+                </List>
+              </value>
+            </entry>
+            <entry key="chooseReviewerPrimary">
+              <value>
+                <List>
+                  <Map>
+                    <entry key="displayName" value="Application Owner" />
+                    <entry key="id" value="ApplicationOwner" />
+                  </Map>
+                  <Map>
+                    <entry key="displayName" value="Entitlement Owner" />
+                    <entry key="id" value="EntitlementOwner" />
+                  </Map>
+                  <Map>
+                    <entry key="displayName" value="Single Reviewer" />
+                    <entry key="id" value="Identity" />
+                  </Map>
+                </List>
+              </value>
+            </entry>
+            <entry key="chooseReviewerUnowned">
+              <value>
+                <List>
+                  <Map>
+                    <entry key="displayName" value="Application Owner" />
+                    <entry key="id" value="ApplicationOwner" />
+                  </Map>
+                  <Map>
+                    <entry key="displayName" value="Select Identity" />
+                    <entry key="id" value="Identity" />
+                  </Map>
+                </List>
+              </value>
+            </entry>
+          </Map>
+        </value>
+      </entry>
+      <entry key="role">
+        <value>
+          <Map>
+            <entry key="catalog">
+              <value>
+                <List>
+                  <Map>
+                    <entry key="displayName" value="ui_metadata_validation_catalog_attr_owner" />
+                    <entry key="fieldType">
+                      <value>
+                        <Map>
+                          <entry key="columnName" value="owner" />
+                          <entry key="nativeType" value="identity" />
+                          <entry key="uiViewer" value="identitySelector" />
+                        </Map>
+                      </value>
+                    </entry>
+                    <entry key="id" value="owner" />
+                    <entry key="type" value="IDENTITY_REF" />
+                  </Map>
+                  <Map>
+                    <entry key="displayName" value="ui_metadata_validation_catalog_attr_description" />
+                    <entry key="fieldType">
+                      <value>
+                        <Map>
+                          <entry key="columnName" value="description" />
+                          <entry key="nativeType" value="string" />
+                          <entry key="uiViewer" value="textSelector" />
+                        </Map>
+                      </value>
+                    </entry>
+                    <entry key="id" value="description" />
+                    <entry key="type" value="STRING" />
+                  </Map>
+                </List>
+              </value>
+            </entry>
+            <entry key="chooseReviewerPrimary">
+              <value>
+                <List>
+                  <Map>
+                    <entry key="displayName" value="Role Owner" />
+                    <entry key="id" value="RoleOwner" />
+                  </Map>
+                  <Map>
+                    <entry key="displayName" value="Single Reviewer" />
+                    <entry key="id" value="Identity" />
+                  </Map>
+                </List>
+              </value>
+            </entry>
+          </Map>
+        </value>
+      </entry>
+    </Map>
+  </Attributes>
+  <Description>Catalog and Choose Reviewer option lists for the Metadata Validation wizard (entitlement and role).</Description>
+</Configuration>

@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE EmailTemplate PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<EmailTemplate name="CPT-EmailTemplete-EPTCreateAccount">
+  <Body>
+&lt;html&gt;
+&lt;body style="font-family:Arial, sans-serif;"&gt;
+
+&lt;h2&gt;
+&lt;span style="color:black;font-weight:bold;"&gt;Cyber&lt;/span&gt;
+&lt;span style="color:blue;font-weight:bold;"&gt; Priority&lt;/span&gt;
+&lt;/h2&gt;
+
+&lt;hr/&gt;
+
+&lt;p&gt;Hello,&lt;/p&gt;
+
+&lt;p&gt;
+A new account request has been created successfully for the following user:
+&lt;/p&gt;
+
+&lt;table border="1" cellpadding="5" cellspacing="0"
+       style="border-collapse:collapse;"&gt;
+  &lt;tr&gt;
+    &lt;th align="left"&gt;Identity&lt;/th&gt;
+    &lt;td&gt;$identityName&lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;th align="left"&gt;Application&lt;/th&gt;
+    &lt;td&gt;$application&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;
+
+&lt;br/&gt;
+
+&lt;p&gt;
+The account creation request has been submitted successfully and is being processed.
+&lt;/p&gt;
+
+&lt;br/&gt;
+
+&lt;p&gt;
+Thanks,&lt;br/&gt;
+IdentityIQ System
+&lt;/p&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+  </Body>
+  <Description>
+    Custom email template used to notify user when entitlement is added successfully.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="deletedRoles" type="string" />
+      <Argument name="privilegedRoles" type="string" />
+    </Inputs>
+  </Signature>
+  <Subject>
+    New Account Request Created : $identityName
+  </Subject>
+</EmailTemplate>

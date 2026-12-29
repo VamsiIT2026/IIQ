@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Form PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Form hidden="true" name="Metadata Reviews Sign-off Report Form" type="Report">
+  <Section columns="2" label="rept_metav_signoff_section_title" name="customProperties">
+    <Field columnSpan="1" displayName="rept_metav_signoff_field_campaign_group" helpKey="rept_metav_signoff_help_campaign_group" multi="true" name="campaignGroup" type="MetadataValidationCampaign" value="ref:campaignGroup" />
+    <Field columnSpan="1" displayName="rept_metav_signoff_field_reviewers" helpKey="rept_metav_signoff_help_reviewers" multi="true" name="reviewers" type="Identity" value="ref:reviewers" />
+    <Field columnSpan="1" displayName="rept_metav_signoff_field_signers" helpKey="rept_metav_signoff_help_signers" multi="true" name="signers" type="Identity" value="ref:signers" />
+    <Field columnSpan="1" displayName="rept_metav_signoff_field_creation_date" helpKey="rept_metav_signoff_help_creation_date" name="creationDate" type="string" value="ref:creationDate">
+      <Attributes>
+        <Map>
+          <entry key="xtype" value="daterange" />
+        </Map>
+      </Attributes>
+    </Field>
+    <Field columnSpan="1" defaultValue="null" displayName="rept_metav_signoff_field_type" helpKey="rept_metav_signoff_help_type" name="type" type="string" value="ref:type">
+      <AllowedValues>
+        <List>
+          <String>null</String>
+          <String>rept_metav_type_all</String>
+        </List>
+        <List>
+          <String>Entitlement</String>
+          <String>rept_metav_type_entitlement</String>
+        </List>
+        <List>
+          <String>Role</String>
+          <String>rept_metav_type_role</String>
+        </List>
+      </AllowedValues>
+      <Attributes>
+        <Map>
+          <entry key="xtype" value="spDropdown" />
+        </Map>
+      </Attributes>
+    </Field>
+    <Field columnSpan="1" displayName="rept_metav_signoff_field_due_date" helpKey="rept_metav_signoff_help_due_date" name="dueDate" type="string" value="ref:dueDate">
+      <Attributes>
+        <Map>
+          <entry key="xtype" value="daterange" />
+        </Map>
+      </Attributes>
+    </Field>
+    <Field columnSpan="1" displayName="rept_metav_signoff_field_signed_date" helpKey="rept_metav_signoff_help_signed_date" name="signedDate" type="string" value="ref:signedDate">
+      <Attributes>
+        <Map>
+          <entry key="xtype" value="daterange" />
+        </Map>
+      </Attributes>
+    </Field>
+    <Field columnSpan="1" defaultValue="null" displayName="rept_metav_signoff_field_signed_off" helpKey="rept_metav_signoff_help_signed_off" name="signedOff" type="string" value="ref:signedOff">
+      <Attributes>
+        <Map>
+          <entry key="xtype" value="spBooleanCombo" />
+        </Map>
+      </Attributes>
+    </Field>
+  </Section>
+</Form>

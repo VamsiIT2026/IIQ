@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE EmailTemplate PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<EmailTemplate name="Metadata Campaign Bulk Reassignment">
+  <Body>$!requesterName has assigned $numNewEntities entities to you for Metadata Campaign.  These have been added to $metadataCampaignName.
+
+  Description: $!description
+
+  Comments from $!requesterName:
+  --------------------------------------------------------------------------------
+  $!comments
+  --------------------------------------------------------------------------------
+
+  Login and view your work item inbox to complete this Metadata Campaign report.
+    </Body>
+  <Description>
+      Email Template for notifying a user when they have been reassigned identities
+      from an existing Metadata Campaign.
+    </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="metadataCampaignName" type="string">
+        <Description>The name of the Metadata Campaign containing the items to reassign.</Description>
+      </Argument>
+      <Argument name="metadataCampaign" type="MetadataCampaign">
+        <Description>The Metadata Campaign object containing the items to reassign.</Description>
+      </Argument>
+      <Argument name="owner" type="Identity">
+        <Description>The Identity object receiving the reassignment request.</Description>
+      </Argument>
+      <Argument name="comments" type="string">
+        <Description>Comments from the reassigner.</Description>
+      </Argument>
+      <Argument name="description" type="string">
+        <Description>Description of the reassignment.</Description>
+      </Argument>
+      <Argument name="numNewEntities" type="string">
+        <Description>Number of identities reassigned, passed as a string.</Description>
+      </Argument>
+      <Argument name="requesterName" type="string">
+        <Description>The display name of the Identity that requested the reassignment.</Description>
+      </Argument>
+    </Inputs>
+  </Signature>
+  <Subject>New Metadata Campaign reassignment request: $metadataCampaignName</Subject>
+</EmailTemplate>

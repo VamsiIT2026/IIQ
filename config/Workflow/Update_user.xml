@@ -1,0 +1,178 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Workflow PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Workflow explicitTransitions="true" name="Update_user">
+  <Step icon="Start" name="Start" posX="21" posY="20">
+    <Transition to="update identites" />
+  </Step>
+  <Step icon="Default" name="update identites" posX="337" posY="23">
+    <Approval name="Update_Identity" owner="spadmin" return="IdentityName,first_name,last_name,email" send="IdentityName">
+      <Form name="Update_Identity">
+        <Attributes>
+          <Map>
+            <entry key="pageTitle" value="Update_Identity" />
+          </Map>
+        </Attributes>
+        <Section label="UPDATE IDENTITY" name="update_identity">
+          <Field displayName="IDENTYTIES" displayType="combobox" helpKey="select id" name="IdentityName" postBack="true" type="sailpoint.object.Identity" />
+        </Section>
+        <Section label="IDENTITY DETAILS" name="identity_details">
+          <Field displayName="FIRST NAME" name="first_name" postBack="true" type="string">
+            <AllowedValuesDefinition>
+              <Script>
+                <Source>import sailpoint.object.Custom;
+
+Custom object2 = context.getObject(Custom.class, "Some Custom Object");
+      
+     return  object2.get("entitlments")</Source>
+              </Script>
+            </AllowedValuesDefinition>
+          </Field>
+          <Field displayName="LAST NAME" name="last_name" type="string">
+            <Script>
+              <Source>
+                import sailpoint.object.*;
+
+if (IdentityName == null) {
+    return "";
+}
+
+String name = IdentityName.toString();
+
+Identity id = context.getObjectById(Identity.class, name);
+
+if (id == null) {
+    return "there is no data";
+}
+
+
+return id.getLastname();
+              
+</Source>
+            </Script>
+          </Field>
+          <Field displayName="EMAIL" helpKey="add some email address" name="email" type="string">
+            <AllowedValuesDefinition>
+              <Value>
+                <List>
+                  <String>vamsis</String>
+                  <String>dfdssd</String>
+                  <String>sdfsd</String>
+                </List>
+              </Value>
+            </AllowedValuesDefinition>
+            <Attributes>
+              <Map>
+                <entry key="hidden">
+                  <value>
+                    <Script>
+                      <Source>
+                import sailpoint.object.*;
+
+if (IdentityName == null) {
+    return "";
+}
+
+String name = IdentityName.toString();
+
+Identity id = context.getObjectById(Identity.class, name);
+
+if (id == null) {
+   return true;
+}else{
+if(email     !=null){
+return true;
+}else{
+return false;
+}
+
+}
+
+
+
+        
+</Source>
+                    </Script>
+                  </value>
+                </entry>
+              </Map>
+            </Attributes>
+            <Script>
+              <Source>
+                import sailpoint.object.*;
+
+if (IdentityName == null) {
+    return "";
+}
+
+String name = IdentityName.toString();
+
+Identity id = context.getObjectById(Identity.class, name);
+
+if (id == null) {
+    return "there is no data";
+}
+
+
+return id.getEmail();
+              
+</Source>
+            </Script>
+          </Field>
+        </Section>
+        <Button action="next" label="Next" />
+      </Form>
+    </Approval>
+    <Transition to="Identity detials" />
+  </Step>
+  <Step icon="Stop" name="Stop" posX="832" posY="25" />
+  <Step icon="Default" name="Identity detials" posX="605" posY="19">
+    <Script>
+      <Source>import sailpoint.object.*;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+Log log = LogFactory.getLog("UpdateUserWorkflow");
+
+try {
+
+    log.debug("DEBUG :: IdentityName = " + IdentityName);
+    log.debug("DEBUG :: first_name = " + first_name);
+    log.debug("DEBUG :: last_name = " + last_name);
+    log.debug("DEBUG :: email= " + email);
+    log.debug("DEBUG :: manager= " + manager);
+        String name = IdentityName.toString();
+
+    Identity identity = context.getObjectById(Identity.class, name);
+
+    log.debug("DEBUG :: Identity object fetched = " + identity);
+
+    if (identity != null) {
+
+        identity.setFirstname(first_name);
+        identity.setLastname(last_name);
+        identity.setEmail(email);
+       // identity.setManager(manager);
+
+        log.debug("DEBUG :: Updated firstname/lastname, saving object");
+
+        context.saveObject(identity);
+        context.commitTransaction();
+
+        log.debug("DEBUG :: Identity saved successfully");
+
+    } else {
+        log.debug("DEBUG :: Identity is NULL, nothing to update");
+    }
+
+    return identity;
+
+} catch (Exception e) {
+
+    log.error("ERROR while updating identity in UpdateUserWorkflow", e);
+    return null;
+}
+</Source>
+    </Script>
+    <Transition to="Stop" />
+  </Step>
+</Workflow>

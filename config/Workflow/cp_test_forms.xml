@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Workflow PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Workflow explicitTransitions="true" name="cp_test_forms" type="">
+  <Step icon="Default" name="Generic Step" posX="221" posY="30">
+    <Approval name="cp_test_forms" owner="spadmin" return="Name" send="">
+      <Form name="cp_test_forms">
+        <Attributes>
+          <Map>
+            <entry key="pageTitle" value="cp_test_forms" />
+          </Map>
+        </Attributes>
+        <Section label="Test" name="Testing form">
+          <Field displayName="First Name" helpKey="enter first name" multi="true" name="Name" type="sailpoint.object.Identity">
+            <RuleRef>
+              <Reference class="sailpoint.object.Rule" name="cp_test_forms" />
+            </RuleRef>
+          </Field>
+        </Section>
+        <Button action="next" label="Next" />
+      </Form>
+    </Approval>
+    <Transition to="Generic Step (1)" />
+  </Step>
+  <Step icon="Start" name="Start" posX="54">
+    <Transition to="Generic Step" />
+  </Step>
+  <Step icon="Stop" name="Stop" posX="803" posY="65" />
+  <Step action="script:log.debug(&quot;the values are = &quot;+Name);" icon="Default" name="Generic Step (1)" posX="480" posY="34">
+    <Transition to="Stop" />
+  </Step>
+</Workflow>

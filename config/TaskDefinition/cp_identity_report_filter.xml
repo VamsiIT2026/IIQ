@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition executor="sailpoint.reporting.LiveReportExecutor" name="cp_identity_report_filter" resultAction="Rename" subType="Administration Reports" type="LiveReport">
+  <Attributes>
+    <Map>
+      <entry key="TaskDefinition.runLengthAverage" value="2" />
+      <entry key="TaskDefinition.runLengthTotal" value="30" />
+      <entry key="TaskDefinition.runs" value="12" />
+      <entry key="TaskSchedule.host" />
+      <entry key="disableDetail" value="false" />
+      <entry key="disableHeader" value="false" />
+      <entry key="disableSummary" value="false" />
+      <entry key="enableCsvHeader" value="false" />
+      <entry key="identities">
+        <value>
+          <List>
+            <String>c0a81d0c9c991f81819c99f0222e0086</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="report">
+        <value>
+          <LiveReport title="CP Identity Report">
+            <DataSource objectType="Identity" type="Filter">
+              <QueryParameters>
+                <Parameter argument="identites" operation="IN" property="name" />
+              </QueryParameters>
+            </DataSource>
+            <ReportForm>
+              <Reference class="sailpoint.object.Form" name="CP Identity Report Form" />
+            </ReportForm>
+            <Columns>
+              <ReportColumnConfig field="name" header="Identity Name" property="name" sortable="true" width="120" />
+              <ReportColumnConfig field="displayName" header="Display Name" property="displayName" sortable="true" width="120" />
+              <ReportColumnConfig field="firstname" header="First Name" property="firstname" sortable="true" width="120" />
+              <ReportColumnConfig field="lastname" header="Last Name" property="lastname" sortable="true" width="120" />
+              <ReportColumnConfig field="email" header="Email" property="email" sortable="true" width="150" />
+            </Columns>
+          </LiveReport>
+        </value>
+      </entry>
+      <entry key="reportColumnOrder" value="name, displayName, firstname, lastname, email, status" />
+    </Map>
+  </Attributes>
+  <Description>Displays the capabilities associated with an identity.</Description>
+  <Signature>
+    <Inputs>
+      <Argument multi="true" name="identites" type="Identity" />
+    </Inputs>
+  </Signature>
+</TaskDefinition>

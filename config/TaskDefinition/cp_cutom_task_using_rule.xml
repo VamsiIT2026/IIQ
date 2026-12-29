@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition executor="sailpoint.custom.tasks.getObjectParameters" name="cp_cutom_task_using_rule" progressInterval="5000" progressMode="String" resultAction="Rename" template="true" type="Generic">
+  <Description>
+
+                                Runs a search for an identity against a specific First Name.
+
+                </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="search_name" required="true" type="ManagedAttribute">
+        <Prompt>Check status of Identity Request</Prompt>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="completion_status" type="String">
+        <Prompt>Completion Status</Prompt>
+      </Argument>
+    </Returns>
+  </Signature>
+</TaskDefinition>

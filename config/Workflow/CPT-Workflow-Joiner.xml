@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Workflow PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Workflow explicitTransitions="true" name="CPT-Workflow-Joiner" type="IdentityLifecycle">
+  <Variable input="true" name="event" />
+  <Variable input="true" name="trigger" />
+  <Variable name="plan" />
+  <Variable input="true" name="identityName" />
+  <Variable initializer="AccountRequest" input="true" name="flow" />
+  <Step icon="Start" name="Start" posX="20" posY="20">
+    <Transition to="Generic Step" />
+  </Step>
+  <Step icon="Default" name="Generic Step" posX="230" posY="18">
+    <Script>
+      <Source>import sailpoint.object.Identity;
+        import sailpoint.object.Custom;
+        import sailpoint.object.ProvisioningPlan;
+        import sailpoint.object.ProvisioningPlan.AccountRequest;
+
+        import java.util.ArrayList;
+        import java.util.List;
+
+
+
+
+        Identity identity = context.getObjectByName(Identity.class, identityName);
+
+        Custom custom = context.getObjectByName(Custom.class, "CPT-Custom-Applications");
+
+        List applications = (List) custom.get("applications");
+
+        ProvisioningPlan plan = new ProvisioningPlan();
+        plan.setIdentity(identity);
+
+        for (String app : applications) {
+
+        AccountRequest accountRequest = new AccountRequest();
+
+        accountRequest.setApplication(app);
+
+        accountRequest.setOperation(AccountRequest.Operation.Create);
+
+        accountRequest.setNativeIdentity(identity.getName());
+
+        plan.add(accountRequest);
+        }
+
+        workflow.put("plan", plan);
+
+
+        </Source>
+    </Script>
+    <Transition to="Generic Step (1)" />
+  </Step>
+  <Step icon="Default" name="Generic Step (1)" posX="388" posY="14">
+    <Arg name="identityEmailTemplate" />
+    <Arg name="enableRetryRequest" />
+    <Arg name="securityOfficerElectronicSignature" />
+    <Arg name="fallbackApprover" />
+    <Arg name="endOnManualWorkItems" />
+    <Arg name="userEmailTemplate" />
+    <Arg name="policiesToCheck" />
+    <Arg name="project" />
+    <Arg name="workItemComments" />
+    <Arg name="identityRequestId" />
+    <Arg name="approvalSplitPoint" />
+    <Arg name="source" />
+    <Arg name="identityDisplayName" />
+    <Arg name="foregroundProvisioning" />
+    <Arg name="ownerElectronicSignature" />
+    <Arg name="batchRequestItemId" />
+    <Arg name="saveUnmanagedPlan_WithProjectArgument" />
+    <Arg name="splitPlans" />
+    <Arg name="doRefresh" />
+    <Arg name="plan" value="ref:plan" />
+    <Arg name="flow" value="ref:flow" />
+    <Arg name="identityElectronicSignature" />
+    <Arg name="identityName" />
+    <Arg name="approvalSet" />
+    <Arg name="violationReviewDecision" />
+    <Arg name="filterRejects" />
+    <Arg name="splitProjects" />
+    <Arg name="requireCommentsForDenial" />
+    <Arg name="requesterEmailTemplate" />
+    <Arg name="approvalEmailTemplate" />
+    <Arg name="ticketManagementApplication" />
+    <Arg name="securityOfficerName" />
+    <Arg name="approvingIdentities" />
+    <Arg name="managerEmailTemplate" />
+    <Arg name="ticketId" />
+    <Arg name="approvalScheme" value="none" />
+    <Arg name="allowRequestsWithViolations" />
+    <Arg name="workItemPriority" />
+    <Arg name="managerElectronicSignature" />
+    <Arg name="requireViolationReviewComments" />
+    <Arg name="splitApprovalSet" />
+    <Arg name="approvalMode" />
+    <Arg name="trace" />
+    <Arg name="endOnProvisioningForms" />
+    <Arg name="splitWorkItemComments" />
+    <Arg name="requireCommentsForApproval" />
+    <Arg name="notificationScheme" />
+    <Arg name="policyViolations" />
+    <Arg name="policyScheme" />
+    <Arg name="setPreviousApprovalDecisions" />
+    <Arg name="optimisticProvisioning" />
+    <Arg name="securityOfficerEmailTemplate" />
+    <WorkflowRef>
+      <Reference class="sailpoint.object.Workflow" name="LCM Provisioning" />
+    </WorkflowRef>
+    <Transition to="Stop" />
+  </Step>
+  <Step icon="Stop" name="Stop" posX="525" />
+</Workflow>

@@ -1,0 +1,154 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Workflow PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Workflow explicitTransitions="true" name="CPT-Workflow-Leaver" type="IdentityLifecycle">
+  <Variable name="trigger">
+    <Description>The IdentityTrigger</Description>
+  </Variable>
+  <Variable input="true" name="identityName">
+    <Description>The name of the identity.</Description>
+  </Variable>
+  <Variable input="true" name="event">
+    <Description>The IdentityChangeEvent. Can be used to build the provisioning plan, transient.</Description>
+  </Variable>
+  <Variable name="provisioningPlan" />
+  <Step icon="Start" name="Start" posX="20" posY="20">
+    <Transition to="Generic Step" />
+  </Step>
+  <Step icon="Stop" name="Stop" posX="716" posY="23" />
+  <Step icon="Default" name="Generic Step" posX="248" posY="25">
+    <Script>
+      <Source>import sailpoint.object.*;
+import sailpoint.tools.*;
+import java.util.*;
+import org.apache.log4j.Logger;
+
+import sailpoint.api.Provisioner;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningProject;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+import sailpoint.object.Filter;
+import sailpoint.api.Terminator;        
+
+String identityName = "adad";
+
+log.info("Joiner workflow triggered for identity: " + identityName);
+
+Identity identityObj = context.getObjectByName(Identity.class, identityName);
+
+if (identityObj != null) {
+
+    ProvisioningPlan plan = new ProvisioningPlan();
+    plan.setIdentity(identityObj);
+
+    Custom customApps = context.getObjectByName(Custom.class, "CPT-Custom-Applications");
+    List applications = (List) customApps.get("applications");
+
+    for (String app : (List&lt;String&gt;) applications) {
+
+        QueryOptions qoo = new QueryOptions();
+        qoo.addFilter(Filter.eq("application.name", app));
+        qoo.addFilter(Filter.eq("identity", identityObj));
+
+        List ents = context.getObjects(IdentityEntitlement.class, qoo);
+
+        AccountRequest acctReq = new AccountRequest();
+        acctReq.setApplication(app);
+        acctReq.setOperation(AccountRequest.Operation.Delete);
+         acctReq.setNativeIdentity(identityName);
+
+        if (app.equalsIgnoreCase("ARCOS")) {
+
+            acctReq.add(new AttributeRequest(
+                "entitlements",
+                ProvisioningPlan.Operation.Set,
+                ents
+            ));
+
+        } else {
+
+            acctReq.add(new AttributeRequest(
+                "groups",
+                ProvisioningPlan.Operation.Set,
+                ents
+            ));
+        }
+
+        plan.add(acctReq);
+      //  Terminator terminator= new Terminator(context);
+     //  terminator.deleteObjects(IdentityEntitlement.class, qoo);
+        
+        
+        
+    }
+workflow.put("provisioningPlan",plan);
+
+    // Deactivate the identity
+    identityObj.setInactive(true);
+    identityObj.setDisabled(true);
+
+    context.saveObject(identityObj);
+    context.commitTransaction();
+}</Source>
+    </Script>
+    <Transition to="Lcm work flow" />
+  </Step>
+  <Step icon="Default" name="Lcm work flow" posX="463" posY="21">
+    <Arg name="identityEmailTemplate" />
+    <Arg name="enableRetryRequest" />
+    <Arg name="securityOfficerElectronicSignature" />
+    <Arg name="fallbackApprover" />
+    <Arg name="endOnManualWorkItems" />
+    <Arg name="userEmailTemplate" />
+    <Arg name="policiesToCheck" />
+    <Arg name="project" />
+    <Arg name="workItemComments" />
+    <Arg name="identityRequestId" />
+    <Arg name="approvalSplitPoint" />
+    <Arg name="source" />
+    <Arg name="identityDisplayName" />
+    <Arg name="foregroundProvisioning" />
+    <Arg name="ownerElectronicSignature" />
+    <Arg name="batchRequestItemId" />
+    <Arg name="saveUnmanagedPlan_WithProjectArgument" />
+    <Arg name="splitPlans" />
+    <Arg name="doRefresh" />
+    <Arg name="plan" value="ref:provisioningPlan" />
+    <Arg name="flow" value="AccountsRequest" />
+    <Arg name="identityElectronicSignature" />
+    <Arg name="identityName" value="ref:identityName" />
+    <Arg name="approvalSet" />
+    <Arg name="violationReviewDecision" />
+    <Arg name="filterRejects" />
+    <Arg name="splitProjects" />
+    <Arg name="requireCommentsForDenial" />
+    <Arg name="requesterEmailTemplate" />
+    <Arg name="approvalEmailTemplate" />
+    <Arg name="ticketManagementApplication" />
+    <Arg name="securityOfficerName" />
+    <Arg name="approvingIdentities" />
+    <Arg name="managerEmailTemplate" />
+    <Arg name="ticketId" />
+    <Arg name="approvalScheme" />
+    <Arg name="allowRequestsWithViolations" />
+    <Arg name="workItemPriority" />
+    <Arg name="managerElectronicSignature" />
+    <Arg name="requireViolationReviewComments" />
+    <Arg name="splitApprovalSet" />
+    <Arg name="approvalMode" />
+    <Arg name="trace" />
+    <Arg name="endOnProvisioningForms" />
+    <Arg name="splitWorkItemComments" />
+    <Arg name="requireCommentsForApproval" />
+    <Arg name="notificationScheme" />
+    <Arg name="policyViolations" />
+    <Arg name="policyScheme" />
+    <Arg name="setPreviousApprovalDecisions" />
+    <Arg name="optimisticProvisioning" value="false" />
+    <Arg name="securityOfficerEmailTemplate" />
+    <WorkflowRef>
+      <Reference class="sailpoint.object.Workflow" name="LCM Provisioning" />
+    </WorkflowRef>
+    <Transition to="Stop" />
+  </Step>
+</Workflow>

@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition executor="sailpoint.reporting.LiveReportExecutor" name="Role Metadata Reviews Live Report" progressMode="Percentage" resultAction="Rename" subType="Metadata Reviews Report" template="true" type="LiveReport">
+  <Attributes>
+    <Map>
+      <entry key="report">
+        <value>
+          <LiveReport title="Role Metadata Reviews Live Report">
+            <DataSource dataSourceClass="sailpoint.reporting.datasource.MetadataValidationLiveReportDataSource" objectType="MetadataValidationSet" type="Java">
+              <QueryParameters>
+                <Parameter argument="type" property="type" />
+                <Parameter argument="campaignGroup" property="metadataValidationCampaign.id" />
+                <Parameter argument="signedDate" property="signOffHistory.date" valueClass="daterange" />
+                <Parameter argument="creationDate" property="metadataValidationCampaign.created" valueClass="daterange" />
+                <Parameter argument="dueDate" property="metadataValidationCampaign.dueDate" valueClass="daterange" />
+                <Parameter argument="signedOff" property="signed" valueClass="boolean">
+                  <QueryScript>
+                    <Source>
+                      import sailpoint.object.*;
+                      import sailpoint.reporting.MetadataValidationReportHelper;
+                      MetadataValidationReportHelper.applySignedOffQueryFilter(queryOptions, value);
+                      return queryOptions;
+                    </Source>
+                  </QueryScript>
+                </Parameter>
+              </QueryParameters>
+            </DataSource>
+            <ReportForm>
+              <Reference class="sailpoint.object.Form" name="Role Metadata Reviews Live Report Form" />
+            </ReportForm>
+            <Columns>
+              <ReportColumnConfig field="name" header="rept_metav_live_col_name" property="name" sortable="true" width="110" />
+              <ReportColumnConfig field="campaignName" header="rept_metav_live_col_campaign_name" property="campaignName" sortable="true" width="110" />
+              <ReportColumnConfig field="primaryReviewer" header="rept_metav_live_col_primary_reviewer" property="primaryReviewer" sortable="true" width="110" />
+              <ReportColumnConfig field="role" header="rept_metav_live_col_role" property="role" sortable="true" width="110" />
+              <ReportColumnConfig field="type" header="rept_metav_live_col_role_type" property="type" sortable="true" width="110" />
+              <ReportColumnConfig field="attributeName" header="rept_metav_live_col_attribute_name" property="attributeName" sortable="true" width="110" />
+              <ReportColumnConfig field="oldAttributeValue" header="rept_metav_live_col_old_attribute_value" property="oldAttributeValue" sortable="true" width="110" />
+              <ReportColumnConfig field="newAttributeValue" header="rept_metav_live_col_new_attribute_value" property="newAttributeValue" sortable="true" width="110" />
+              <ReportColumnConfig field="status" header="rept_metav_live_col_status" property="status" sortable="true" width="110" />
+              <ReportColumnConfig field="startDate" header="rept_metav_live_col_start_date" property="startDate" sortable="true" width="110" />
+              <ReportColumnConfig field="dueDate" header="rept_metav_live_col_due_date" property="dueDate" sortable="true" width="110" />
+              <ReportColumnConfig field="signOffDate" header="rept_metav_live_col_signoff_date" property="signOffDate" sortable="true" width="110" />
+            </Columns>
+          </LiveReport>
+        </value>
+      </entry>
+    </Map>
+  </Attributes>
+  <Description>Displays information about role metadata campaigns in detailed format.</Description>
+  <RequiredRights>
+    <Reference class="sailpoint.object.SPRight" name="ManageMetavSchedule" />
+    <Reference class="sailpoint.object.SPRight" name="ListMetavCampaign" />
+    <Reference class="sailpoint.object.SPRight" name="ManageMetavCampaign" />
+    <Reference class="sailpoint.object.SPRight" name="ValidateMetavSet" />
+  </RequiredRights>
+  <Signature>
+    <Inputs>
+      <Argument defaultValue="Role" name="type" type="string" />
+      <Argument name="creationDate" type="date" />
+      <Argument name="signedDate" type="date" />
+      <Argument name="dueDate" type="date" />
+      <Argument multi="true" name="campaignGroup" type="MetadataValidationCampaign" />
+      <Argument multi="true" name="selectAttribute" type="string" />
+      <Argument name="signedOff" type="boolean" />
+    </Inputs>
+  </Signature>
+</TaskDefinition>

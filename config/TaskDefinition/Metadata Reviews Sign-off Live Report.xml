@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition executor="sailpoint.reporting.LiveReportExecutor" name="Metadata Reviews Sign-off Live Report" progressMode="Percentage" resultAction="Rename" subType="Metadata Reviews Report" template="true" type="LiveReport">
+  <Attributes>
+    <Map>
+      <entry key="report">
+        <value>
+          <LiveReport title="Metadata Reviews Sign-off Live Report">
+            <DataSource dataSourceClass="sailpoint.reporting.datasource.MetadataValidationSignoffReportDataSource" objectType="MetadataValidationSet" type="Java">
+              <QueryParameters>
+                <Parameter argument="campaignGroup" property="metadataValidationCampaign.id" />
+                <Parameter argument="reviewers" property="primaryReviewerIdentity.id" />
+                <Parameter argument="signers" property="signOffHistory.signerId" />
+                <Parameter argument="signedDate" property="signOffHistory.date" valueClass="daterange" />
+                <Parameter argument="creationDate" property="metadataValidationCampaign.created" valueClass="daterange" />
+                <Parameter argument="dueDate" property="metadataValidationCampaign.dueDate" valueClass="daterange" />
+                <Parameter argument="type" property="type">
+                  <QueryScript>
+                    <Source>
+                      import sailpoint.object.*;
+                      import sailpoint.reporting.MetadataValidationReportHelper;
+                      if (value != null) {
+                        String raw = value.toString().trim();
+                        if (raw.length() &gt; 0
+                                &amp;&amp; !MetadataValidationReportHelper.TYPE_SELECTION_NULL.equalsIgnoreCase(raw)
+                                &amp;&amp; !MetadataValidationReportHelper.TYPE_SELECTION_ALL.equalsIgnoreCase(raw)) {
+                          for (MetadataValidationCampaign.Type type : MetadataValidationCampaign.Type.values()) {
+                            if (type.name().equalsIgnoreCase(raw)) {
+                              queryOptions.addFilter(Filter.eq("type", type));
+                              break;
+                            }
+                          }
+                        }
+                      }
+                      return queryOptions;
+                    </Source>
+                  </QueryScript>
+                </Parameter>
+                <Parameter argument="signedOff" property="signed" valueClass="boolean">
+                  <QueryScript>
+                    <Source>
+                      import sailpoint.object.*;
+                      import sailpoint.reporting.MetadataValidationReportHelper;
+                      MetadataValidationReportHelper.applySignedOffQueryFilter(queryOptions, value);
+                      return queryOptions;
+                    </Source>
+                  </QueryScript>
+                </Parameter>
+              </QueryParameters>
+            </DataSource>
+            <ReportForm>
+              <Reference class="sailpoint.object.Form" name="Metadata Reviews Sign-off Report Form" />
+            </ReportForm>
+            <Columns>
+              <ReportColumnConfig field="name" header="rept_metav_signoff_col_name" property="name" sortExpression="shortName,name" sortable="true" width="110" />
+              <ReportColumnConfig field="campaignName" header="rept_metav_signoff_col_campaign_name" property="campaignName" sortExpression="metadataValidationCampaign.name" sortable="true" width="110" />
+              <ReportColumnConfig field="type" header="rept_metav_signoff_col_type" property="type" sortExpression="type" sortable="true" width="110" />
+              <ReportColumnConfig field="owner" header="rept_metav_signoff_col_owner" property="owner" sortExpression="metadataValidationCampaign.owner.displayName,metadataValidationCampaign.owner.name" sortable="true" width="110" />
+              <ReportColumnConfig field="primaryReviewer" header="rept_metav_signoff_col_primary_reviewer" property="primaryReviewer" sortExpression="primaryReviewerIdentity.displayName,primaryReviewerIdentity.name" sortable="true" width="110" />
+              <ReportColumnConfig field="signOffDate" header="rept_metav_signoff_col_signoff_date" property="signOffDate" sortable="true" width="110" />
+              <ReportColumnConfig field="startDate" header="rept_metav_signoff_col_start_date" property="startDate" sortExpression="metadataValidationCampaign.created" sortable="true" width="110" />
+              <ReportColumnConfig field="dueDate" header="rept_metav_signoff_col_due_date" property="dueDate" sortExpression="metadataValidationCampaign.dueDate" sortable="true" width="110" />
+            </Columns>
+          </LiveReport>
+        </value>
+      </entry>
+    </Map>
+  </Attributes>
+  <Description>Displays information about the activity on the metadata campaigns in the system in detailed format.</Description>
+  <RequiredRights>
+    <Reference class="sailpoint.object.SPRight" name="ManageMetavSchedule" />
+    <Reference class="sailpoint.object.SPRight" name="ListMetavCampaign" />
+    <Reference class="sailpoint.object.SPRight" name="ManageMetavCampaign" />
+    <Reference class="sailpoint.object.SPRight" name="ValidateMetavSet" />
+  </RequiredRights>
+  <Signature>
+    <Inputs>
+      <Argument name="type" type="string" />
+      <Argument multi="true" name="reviewers" type="Identity" />
+      <Argument multi="true" name="signers" type="Identity" />
+      <Argument name="creationDate" type="date" />
+      <Argument name="signedDate" type="date" />
+      <Argument name="dueDate" type="date" />
+      <Argument multi="true" name="campaignGroup" type="MetadataValidationCampaign" />
+      <Argument name="signedOff" type="boolean" />
+    </Inputs>
+  </Signature>
+</TaskDefinition>

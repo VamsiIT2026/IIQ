@@ -1,0 +1,341 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Workflow PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Workflow explicitTransitions="true" name="CP-Rehire">
+  <Step icon="Start" name="Start" posX="20" posY="20">
+    <Transition to="Generic Step" />
+  </Step>
+  <Step icon="Stop" name="Stop" posX="432" posY="86" />
+  <Step icon="Default" name="Generic Step" posX="153" posY="26">
+    <Approval name="CP-Rehire Form" owner="spadmin" return="" send="">
+      <Form name="CP-Rehire Form">
+        <Attributes>
+          <Map>
+            <entry key="pageTitle" value="CP-Rehire Form" />
+          </Map>
+        </Attributes>
+        <Section label="Request Type:New Identity Form" name="employeeInfo">
+          <Field displayName="Identity Type" displayType="radio" dynamic="true" helpKey="Please Select Identity Type, then move the courser to ? for more information" name="identity_type" postBack="true" required="true" type="string">
+            <AllowedValuesDefinition>
+              <Value>
+                <List>
+                  <String>Employee/OPS</String>
+                  <String>Consultant/Contractor</String>
+                  <String>Outside Agency</String>
+                </List>
+              </Value>
+            </AllowedValuesDefinition>
+            <Attributes>
+              <Map>
+                <entry key="hidden">
+                  <value>
+                    <Script>
+                      <Source>
+                        
+                  String employeeHelpText = "This Identity type is used for all individuals filling a legislatively authorized Department position.  All Career Service, Select Exempt Service, Senior Management Service, and Other Personnel Service positions fall into the Employee/OPS Identity Type. These users are assigned a Department User ID, FDOT Active Directory, Email, and Learning Curve access as birthright.";
+                  String consultantHelpText="This Identity type is used for all individuals working for a firm engaged to perform work on behalf of the Department.  ";
+                  String outsideAgencyHelpText ="This Identity type is used to request access to Department resources for employees from another state agency, local or federal government agency, or members of Metropolitan Planning Organizations.";
+ 
+                  if(identity_type != null @and "Consultant/Contractor".equals(identity_type)){
+                  field.setHelpKey(consultantHelpText);
+                 }
+                  if(identity_type != null @and "Employee/OPS".equals(identity_type)){
+                  field.setHelpKey(employeeHelpText);
+                        
+                  }
+                 
+                  if(identity_type != null @and "Outside Agency".equals(identity_type)){
+                  field.setHelpKey(outsideAgencyHelpText);
+                        
+                  }
+                       
+ </Source>
+                    </Script>
+                  </value>
+                </entry>
+              </Map>
+            </Attributes>
+          </Field>
+          <Field displayName="Augments Staff" displayType="radio" dynamic="true" helpKey="Staff Augmentation is defined as an hourly contractor who receives daily work from the department. These users are assigned a Department User ID, FDOT Active Directory, and Email access as birthright. Examples of Staff Augmentation are General Engineering Consultant (GEC) or Information Technology Staff Augmentation Services." name="augmentStaff" postBack="true" required="true" type="string">
+            <AllowedValuesDefinition>
+              <Value>
+                <List>
+                  <String>yes</String>
+                  <String>No</String>
+                </List>
+              </Value>
+            </AllowedValuesDefinition>
+            <Attributes>
+              <Map>
+                <entry key="hidden">
+                  <value>
+                    <Script>
+                      <Source>
+                        
+                       
+                        
+                        if(identity_type != null @and "Consultant/Contractor".equals(identity_type)
+)
+                  {
+                  field.setRequired(true);
+                  return false;
+                  }
+                  else
+                  {
+                  field.setRequired(false);
+                  field.setValue(null);
+                  return true;
+                  }</Source>
+                    </Script>
+                  </value>
+                </entry>
+              </Map>
+            </Attributes>
+          </Field>
+          <Field displayName="External Email" dynamic="true" name="email" postBack="true" required="true" type="string">
+            <Attributes>
+              <Map>
+                <entry key="hidden">
+                  <value>
+                    <Script>
+                      <Source> 
+                        log.error("tye ="+identity_type);
+                         log.error("augmentStaff ="+augmentStaff);
+                        
+ String selectedIdentityType = form.getField("identity_type").getValue();
+        String selectedAugmentStaff = form.getField("augmentStaff").getValue();
+
+        log.error("External Email - identity_type = " + selectedIdentityType);
+        log.error("External Email - augmentStaff = " + selectedAugmentStaff);
+
+        if("Consultant/Contractor".equals(selectedIdentityType)
+           &amp;&amp; "No".equals(augmentStaff))
+        {
+          field.setAttribute("width","1000");
+          return false;
+        }
+
+        if("Outside Agency".equals(selectedIdentityType))
+        {
+          field.setAttribute("width","1000");
+          return false;
+        }
+
+        return true;
+            </Source>
+                    </Script>
+                  </value>
+                </entry>
+              </Map>
+            </Attributes>
+            <ValidationScript>
+              <Source>
+if(value != null) 
+{ 
+  String regex = "^[\\w-_\\.+]*[\\w-_\\.]\\@([\\w-]+\\.)+[\\w]+[\\w]$"; 
+
+  if(!value.matches(regex)) 
+    return "Invalid Email Address"; 
+} 
+
+return null;
+    </Source>
+            </ValidationScript>
+          </Field>
+          <Field displayName="First Name" filterString="" name="firstname" postBack="true" required="true" type="string">
+            <Attributes>
+              <Map>
+                <entry key="width" value="350" />
+              </Map>
+            </Attributes>
+            <ValidationScript>
+              <Source>
+                if(value != null)
+                {
+                  if(Character.isWhitespace(value.charAt(0)))
+                  {
+                    return "Please remove leading space from First Name";
+                  }
+                  else if(Character.isWhitespace(value.charAt(value.length() -1)))
+                  {
+                    return "Please remove trailing space from First Name";
+                  }
+                  else
+                  {
+                    return null;
+                  }
+                }
+              </Source>
+            </ValidationScript>
+          </Field>
+          <Field displayName="Last Name" filterString="" name="lastname" postBack="true" required="true" type="string">
+            <Attributes>
+              <Map>
+                <entry key="width" value="350" />
+              </Map>
+            </Attributes>
+            <ValidationScript>
+              <Source>
+                if(value != null)
+                {
+                  if(Character.isWhitespace(value.charAt(0)))
+                  {
+                    return "Please remove leading space from First Name";
+                  }
+                  else if(Character.isWhitespace(value.charAt(value.length() -1)))
+                  {
+                    return "Please remove trailing space from First Name";
+                  }
+                  else
+                  {
+                    return null;
+                  }
+                }
+              </Source>
+            </ValidationScript>
+          </Field>
+          <Field displayName="Position #" dynamic="true" name="position_number">
+            <Attributes>
+              <Map>
+                <entry key="hidden">
+                  <value>
+                    <Script>
+                      <Source> 
+                        String identityType  = form.getField("identity_type").getValue();
+                  if(identityType !=null &amp;&amp; "Employee/OPS".equals(identityType))
+                  {
+                  field.setRequired(true);
+                  field.setAttribute("width","1000");
+                  return false;
+                  }
+                  else
+                  {
+                  field.setValue(null);
+                  field.setRequired(false);
+                  return true;
+                  }
+         
+            </Source>
+                    </Script>
+                  </value>
+                </entry>
+              </Map>
+            </Attributes>
+            <ValidationScript>
+              <Source>
+ if(value != null)
+          {
+ 
+ 
+          if (value.length()&gt;4 &amp;&amp; value.length() &lt;7) {
+          return null;
+          }
+          else{ return "Position Number sholud be 5-6 digits";}
+          }
+          return null;
+ 
+    </Source>
+            </ValidationScript>
+          </Field>
+          <Field displayName="Phoen Number" dynamic="true" name="phone_number">
+            <ValidationScript>
+              <Source>
+ if(value != null)
+          {
+ 
+ 
+         if(value != null)
+          {
+          if (value.matches("\\d{3}-\\d{3}-\\d{4}")) return null;
+          else return "Invalid Phone Number";
+          }
+          else
+          return "Phone Number is Mandatory field";
+ 
+    </Source>
+            </ValidationScript>
+          </Field>
+          <Field displayName="Supervisor" name="manager" required="true" type="Identity">
+            <Attributes>
+              <Map>
+                <entry key="filterString">
+                  <value>
+                    <Map>
+                      <entry key="compilation" />
+                      <entry key="includes" />
+                      <entry key="language" />
+                      <entry key="source" value=" &#xA;                         import sailpoint.object.Filter;&#xA;                  import sailpoint.object.GroupDefinition;&#xA;                  Filter finalFilter = null;&#xA;                 &#xA;                  Filter inactveFilter = Filter.eq(&quot;inactive&quot;,new Boolean(false));&#xA;                  Filter emailFilter = Filter.and(Filter.not(Filter.isnull(&quot;email&quot;)),Filter.like(&quot;email&quot;,&quot;SailPoint.dot.state.fl.us&quot;,Filter.MatchMode.END));&#xA;                  Filter adFilter = Filter.eq(&quot;links.application.name&quot;,&quot;Active Directory&quot;);&#xA;                  Filter humanFilter = Filter.or(Filter.eq(&quot;identity_type&quot;,&quot;Employee/OPS&quot;),Filter.eq(&quot;identity_type&quot;,&quot;Consultant/Contractor&quot;));&#xA;                 &#xA;                  GroupDefinition gp = context.getObjectByName(GroupDefinition.class,&quot;All-Managers&quot;);&#xA;                  if( gp != null ){&#xA;                              Filter softLaunchFilter = gp.getFilter();&#xA;                              finalFilter = Filter.and(inactveFilter,emailFilter,adFilter,humanFilter,softLaunchFilter);&#xA;                 &#xA;                  }else{&#xA;                              finalFilter = Filter.and(inactveFilter,emailFilter,adFilter,humanFilter);&#xA;                  }&#xA;                &#xA;    &#xA;                  field.setFilterString(finalFilter.toString());&#xA;                  return null;&#xA;         &#xA;            " />
+                    </Map>
+                  </value>
+                </entry>
+              </Map>
+            </Attributes>
+          </Field>
+          <Field displayName="Effective Date" name="start_date" required="true" type="date">
+            <Attributes>
+              <Map>
+                <entry key="dateFormat" value="MM/dd/yyyy" />
+              </Map>
+            </Attributes>
+            <Script>
+              <Source> return new java.util.Date();</Source>
+            </Script>
+            <ValidationScript>
+              <Source>
+  import java.text.SimpleDateFormat;
+          import sailpoint.object.Field;
+ 
+          if(value != null)
+          {
+          SimpleDateFormat formatter = new SimpleDateFormat("MM/dd/yyyy");
+         
+          String dateStr = formatter.format(value);
+          if(dateStr != null)
+          {
+          Field field = form.getField("start_date");
+          field.setValue(dateStr);
+          }
+          }
+          return null;
+ 
+ 
+ 
+ 
+    </Source>
+            </ValidationScript>
+          </Field>
+          <Field displayName="Geo District" displayType="combo" dynamic="true" helpKey="Where the individual’s facility is physically located." name="district_code_description" postBack="true" required="true">
+            <AllowedValuesDefinition>
+              <Script>
+                <Source> 
+                  import sailpoint.object.Custom;
+import java.util.List;
+                  Custom custom = context.getObjectByName(Custom.class, "FDOT-Custom");
+
+                   List dist = (List) custom.get("Districts");
+                  
+                  return dist;
+</Source>
+              </Script>
+            </AllowedValuesDefinition>
+          </Field>
+          <Field columnSpan="2" dependencies="district_code_description" displayName="Cost Center" displayType="combo" dynamic="true" filterString="" name="cost_center" postBack="true" required="true" type="string">
+            <AllowedValuesDefinition>
+              <Script>
+                <Source> 
+                  import sailpoint.object.Custom;
+import java.util.List;
+                  Custom custom = context.getObjectByName(Custom.class, "FDOT-Custom");
+
+                   List dist = (List) custom.get("Districts");
+                  
+                  return dist;
+</Source>
+              </Script>
+            </AllowedValuesDefinition>
+          </Field>
+        </Section>
+      </Form>
+    </Approval>
+    <Transition to="Stop" />
+  </Step>
+</Workflow>

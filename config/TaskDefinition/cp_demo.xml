@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition name="cp_demo" resultAction="Rename" subType="Extended Reports" type="LiveReport">
+  <Attributes>
+    <Map>
+      <entry key="TaskDefinition.runLengthAverage" value="9" />
+      <entry key="TaskDefinition.runLengthTotal" value="65" />
+      <entry key="TaskDefinition.runs" value="7" />
+      <entry key="TaskSchedule.host" />
+      <entry key="disableDetail" value="false" />
+      <entry key="disableHeader" value="false" />
+      <entry key="disableSummary" value="false" />
+      <entry key="dontEmailEmptyReport">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="emailFileFormat">
+        <value>
+          <List>
+            <String>PDF</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="enableCsvHeader" value="false" />
+      <entry key="prioritize" value="Task Definition" />
+      <entry key="reportColumnOrder" value="name, type, created, status, runlength, messages" />
+      <entry key="status" value="All" />
+    </Map>
+  </Attributes>
+  <Description>Displays information regarding bulk request processes.</Description>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <Parent>
+    <Reference class="sailpoint.object.TaskDefinition" name="Demo Task Report" />
+  </Parent>
+  <SignoffConfig>
+    <WorkItemConfig escalationStyle="none">
+      <NotificationEmailTemplateRef>
+        <Reference class="sailpoint.object.EmailTemplate" name="cp_Custom_email_not_for_web" />
+      </NotificationEmailTemplateRef>
+      <Owners>
+        <Reference class="sailpoint.object.Identity" name="spadmin" />
+      </Owners>
+    </WorkItemConfig>
+  </SignoffConfig>
+</TaskDefinition>

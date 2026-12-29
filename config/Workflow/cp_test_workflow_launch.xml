@@ -1,0 +1,195 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Workflow PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Workflow explicitTransitions="true" name="cp_test_workflow_launch" type="IdentityLifecycle">
+  <Variable input="true" name="identityName" />
+  <Variable input="true" name="applicationName" />
+  <Variable name="plan" />
+  <Variable input="true" name="nativeIdentity" />
+  <Step icon="Start" name="Start" posX="20" posY="20">
+    <Transition to="Generic Step" />
+  </Step>
+  <Step icon="Stop" name="Stop" posX="501" posY="7" />
+  <Step icon="Default" name="Generic Step" posX="192" posY="28">
+    <Script>
+      <Source>import sailpoint.object.Identity;
+import sailpoint.object.IdentityEntitlement;
+import sailpoint.object.ProvisioningPlan;
+import sailpoint.object.ProvisioningPlan.AccountRequest;
+import sailpoint.object.ProvisioningPlan.AttributeRequest;
+import sailpoint.object.QueryOptions;
+import sailpoint.object.Filter;
+import sailpoint.object.Application;
+
+
+import java.util.Iterator;
+
+log.debug("========== Entitlement Removal Plan Creation Started ==========");
+log.debug("identityName = " + identityName);
+log.debug("applicationName = " + applicationName);
+
+try {
+
+    // Check if identityName is available
+    if (identityName != null) {
+
+        log.debug("identityName is not null, fetching Identity object...");
+
+        Identity identity = context.getObjectByName(Identity.class, identityName);
+
+        // Check if identity and applicationName are available
+        if (identity != null &amp;&amp; applicationName != null) {
+           Application appObj = context.getObjectByName(Application.class, applicationName);
+
+            log.debug("Identity found = " + identity.getName());
+            log.debug("Application name is valid = " + applicationName);
+
+            // Create Provisioning Plan
+            ProvisioningPlan plan = new ProvisioningPlan();
+            plan.setIdentity(identity);
+           // plan.setRequesters(requesters);
+
+            log.debug("Provisioning Plan created successfully");
+
+            // Create Account Request
+            AccountRequest accReq = new AccountRequest();
+            accReq.setOperation(AccountRequest.Operation.Modify);
+            accReq.setNativeIdentity(nativeIdentity);
+            accReq.setApplication(applicationName);
+
+            log.debug("Account Request created successfully");
+            log.debug("Account Request Application = " + applicationName);
+            log.debug("Account Request Native Identity = " + identityName);
+            log.debug("Account Request Operation = Modify");
+
+            // Create QueryOptions to fetch IdentityEntitlements
+            QueryOptions queryOptions = new QueryOptions();
+            queryOptions.addFilter(Filter.eq("identity", identity));
+            queryOptions.addFilter(Filter.eq("application", appObj));
+
+            log.debug("QueryOptions created to search IdentityEntitlement objects");
+
+            Iterator&lt;IdentityEntitlement&gt; search = context.search(IdentityEntitlement.class, queryOptions);
+            
+log.debug("Iterator  is = "+Iterator);
+
+            // Check if any entitlements are found
+            if (search != null &amp;&amp; search.hasNext()) {
+
+                log.debug("IdentityEntitlement records found, processing...");
+
+                while (search.hasNext()) {
+
+                    IdentityEntitlement next = search.next();
+
+                    log.debug("--------------------------------------------------");
+                    log.debug("Processing IdentityEntitlement object");
+                    log.debug("Entitlement Name = " + next.getName());
+                    log.debug("Entitlement Value = " + next.getValue());
+
+                    String name = next.getName();
+
+                    if (name != null) {
+
+                        log.debug("Adding REMOVE AttributeRequest for entitlement = " + name);
+
+                        AttributeRequest attrReq = new AttributeRequest();
+                        attrReq.setName(name);
+                        attrReq.setOperation(ProvisioningPlan.Operation.Remove);
+                        attrReq.setValue(next.getValue());
+
+                        accReq.add(attrReq);
+
+                        log.debug("REMOVE AttributeRequest added successfully");
+
+                    } else {
+                        log.debug("Entitlement name is null, skipping...");
+                    }
+                }
+
+                // Add AccountRequest to Plan
+                plan.add(accReq);
+                 workflow.put("plan", plan);
+
+                log.debug("Account Request added to Provisioning Plan successfully");
+                log.debug("Provisioning Plan XML = " + plan.toXml());
+
+            } else {
+                log.debug("No IdentityEntitlement records found for identity = " + identityName);
+            }
+
+        } else {
+            log.error("Identity object is null or applicationName is null");
+        }
+
+    } else {
+        log.error("identityName is null, cannot proceed");
+    }
+
+} catch (Exception e) {
+    log.error("Exception occurred while creating entitlement removal plan", e);
+}
+
+
+log.debug("========== Entitlement Removal Plan Creation Completed ==========");</Source>
+    </Script>
+    <Transition to="Generic Step (1)" />
+  </Step>
+  <Step icon="Default" name="Generic Step (1)" posX="329" posY="22">
+    <Arg name="identityEmailTemplate" />
+    <Arg name="enableRetryRequest" />
+    <Arg name="securityOfficerElectronicSignature" />
+    <Arg name="fallbackApprover" />
+    <Arg name="endOnManualWorkItems" />
+    <Arg name="userEmailTemplate" />
+    <Arg name="policiesToCheck" />
+    <Arg name="project" />
+    <Arg name="workItemComments" />
+    <Arg name="identityRequestId" />
+    <Arg name="approvalSplitPoint" />
+    <Arg name="source" />
+    <Arg name="identityDisplayName" />
+    <Arg name="foregroundProvisioning" />
+    <Arg name="ownerElectronicSignature" />
+    <Arg name="batchRequestItemId" />
+    <Arg name="saveUnmanagedPlan_WithProjectArgument" />
+    <Arg name="splitPlans" />
+    <Arg name="doRefresh" />
+    <Arg name="plan" value="ref:plan" />
+    <Arg name="flow" value="AccountRequest" />
+    <Arg name="identityElectronicSignature" />
+    <Arg name="identityName" value="ref:identityName" />
+    <Arg name="approvalSet" />
+    <Arg name="violationReviewDecision" />
+    <Arg name="filterRejects" />
+    <Arg name="splitProjects" />
+    <Arg name="requireCommentsForDenial" />
+    <Arg name="requesterEmailTemplate" />
+    <Arg name="approvalEmailTemplate" />
+    <Arg name="ticketManagementApplication" />
+    <Arg name="securityOfficerName" />
+    <Arg name="approvingIdentities" />
+    <Arg name="managerEmailTemplate" />
+    <Arg name="ticketId" />
+    <Arg name="approvalScheme" />
+    <Arg name="allowRequestsWithViolations" />
+    <Arg name="workItemPriority" />
+    <Arg name="managerElectronicSignature" />
+    <Arg name="requireViolationReviewComments" />
+    <Arg name="splitApprovalSet" />
+    <Arg name="approvalMode" />
+    <Arg name="trace" />
+    <Arg name="endOnProvisioningForms" />
+    <Arg name="splitWorkItemComments" />
+    <Arg name="requireCommentsForApproval" />
+    <Arg name="notificationScheme" />
+    <Arg name="policyViolations" />
+    <Arg name="policyScheme" />
+    <Arg name="setPreviousApprovalDecisions" />
+    <Arg name="optimisticProvisioning" />
+    <Arg name="securityOfficerEmailTemplate" />
+    <WorkflowRef>
+      <Reference class="sailpoint.object.Workflow" name="LCM Provisioning" />
+    </WorkflowRef>
+    <Transition to="Stop" />
+  </Step>
+</Workflow>

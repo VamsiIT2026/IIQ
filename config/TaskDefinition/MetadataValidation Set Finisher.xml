@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition concurrent="true" executor="sailpoint.task.MetadataValidationSetFinisherExecutor" name="MetadataValidation Set Finisher" progressMode="String" resultAction="RenameNew" subType="task_item_type_metadata_validation" template="true" type="MetadataValidation">
+  <Description>
+      Scheduled pull task for finishing signed metadata validation sets.
+    </Description>
+  <Signature>
+    <Returns>
+      <Argument name="setsFinished" type="int">
+        <Prompt>task_out_metadata_validation_sets_finished</Prompt>
+      </Argument>
+    </Returns>
+  </Signature>
+</TaskDefinition>

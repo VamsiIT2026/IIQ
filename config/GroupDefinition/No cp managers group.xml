@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE GroupDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<GroupDefinition indexed="true" name="No cp managers group" nullGroup="true">
+  <Description>cp managers group</Description>
+  <Factory>
+    <Reference class="sailpoint.object.GroupFactory" name="cp managers group" />
+  </Factory>
+  <GroupFilter>
+    <Filter operation="ISNULL" property="manager" />
+  </GroupFilter>
+  <Index>
+    <Reference class="sailpoint.object.GroupIndex" name="No cp managers group" />
+  </Index>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+</GroupDefinition>

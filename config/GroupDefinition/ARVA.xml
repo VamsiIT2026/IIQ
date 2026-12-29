@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE GroupDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<GroupDefinition indexed="true" name="ARVA">
+  <Description>cp inactive</Description>
+  <Factory>
+    <Reference class="sailpoint.object.GroupFactory" name="cp inactive" />
+  </Factory>
+  <GroupFilter>
+    <Filter operation="EQ" property="manager.name" value="ARVA" />
+  </GroupFilter>
+  <Index>
+    <Reference class="sailpoint.object.GroupIndex" name="ARVA" />
+  </Index>
+</GroupDefinition>

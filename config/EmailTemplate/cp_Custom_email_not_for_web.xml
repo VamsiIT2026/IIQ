@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE EmailTemplate PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<EmailTemplate bcc="kandulavamsi59@gmail.com" cc="sabasagar180@gmail.com" name="cp_Custom_email_not_for_web">
+  <Body>
+Hello,
+
+The following entitlement was processed successfully.
+
+result      : $result
+
+
+Message:
+$customMessage
+
+Thanks,
+IdentityIQ System
+  </Body>
+  <Description>
+    Custom email template used to notify user when entitlement is added successfully.
+  </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="identityName" type="string" />
+      <Argument name="entitlement" type="string" />
+      <Argument name="application" type="string" />
+      <Argument name="customMessage" type="string" />
+    </Inputs>
+  </Signature>
+  <Subject>
+    Entitlement Update for $identityName
+  </Subject>
+</EmailTemplate>

@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE GroupDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<GroupDefinition indexed="true" name="test" private="true">
+  <Description />
+  <GroupFilter>
+    <CompositeFilter operation="AND">
+      <Filter ignoreCase="true" operation="EQ" property="links.application.id" value="c0a81d0c9c8f162d819c8feb66cd004a" />
+      <Filter ignoreCase="true" operation="EQ" property="assignedRoles.id" value="c0a81d0c9f1c16a6819f214ea72c0885" />
+    </CompositeFilter>
+  </GroupFilter>
+  <Index>
+    <Reference class="sailpoint.object.GroupIndex" name="test" />
+  </Index>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+</GroupDefinition>

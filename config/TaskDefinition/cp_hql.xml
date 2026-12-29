@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition name="cp_hql" resultAction="Rename" subType="Extended Reports" type="LiveReport">
+  <Attributes>
+    <Map>
+      <entry key="TaskDefinition.runLengthAverage" value="2" />
+      <entry key="TaskDefinition.runLengthTotal" value="42" />
+      <entry key="TaskDefinition.runs" value="18" />
+      <entry key="TaskSchedule.host" />
+      <entry key="disableDetail" value="false" />
+      <entry key="disableHeader" value="false" />
+      <entry key="disableSummary" value="false" />
+      <entry key="dontEmailEmptyReport">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="enableCsvHeader" value="false" />
+      <entry key="identites">
+        <value>
+          <List>
+            <String>c0a81d0c9c7b1a8c819c7eb6b8d4024e</String>
+            <String>c0a81d0c9c751ab2819c7974be8b049c</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="reportColumnOrder" value="name, entitlment, application" />
+    </Map>
+  </Attributes>
+  <Description>Custom user entilment</Description>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <Parent>
+    <Reference class="sailpoint.object.TaskDefinition" name="cp_report_of_user_entilment_appplication" />
+  </Parent>
+</TaskDefinition>

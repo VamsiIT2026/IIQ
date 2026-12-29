@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition formPath="/analyze/analyzeTabs.jsf" name="new test" resultAction="Rename" subType="Search" type="GridReport">
+  <Attributes>
+    <Map>
+      <entry key="IdentitySearchTaskItem">
+        <value>
+          <SearchItem operation="AND" type="Identity">
+            <IdentityFields>
+              <String>userName</String>
+            </IdentityFields>
+            <InputDefinitions>
+              <SearchInputDefinition description="srch_input_def_detected_role_include_descr" headerKey="srch_input_def_detected_role_include" inputType="Equal" name="roleHierarchy" nullPropertyName="bundleSummary" nullPropertyType="String" propertyName="roleHierarchy" propertyType="None" searchType="Identity">
+                <Value>
+                  <Boolean />
+                </Value>
+              </SearchInputDefinition>
+              <SearchInputDefinition description="srch_input_def_assigned_role_include_descr" headerKey="srch_input_def_assigned_role_include" inputType="Equal" name="assignedRoleHierarchy" nullPropertyName="assignedRoleSummary" nullPropertyType="String" propertyName="assignedRoleHierarchy" propertyType="None" searchType="Identity">
+                <Value>
+                  <Boolean />
+                </Value>
+              </SearchInputDefinition>
+              <SearchInputDefinition description="srch_input_def_workgroup" headerKey="srch_input_def_workgroup" inputType="Equal" name="workgroup" nullPropertyName="workgroups" nullPropertyType="Collection" propertyName="SPT_workgroups.id" propertyType="Collection" searchType="Identity">
+                <Value>
+                  <List>
+                    <String>c0a81d0c9ddd10a2819dde2ea3fa0098</String>
+                  </List>
+                </Value>
+              </SearchInputDefinition>
+            </InputDefinitions>
+            <SearchFilters>
+              <SearchItemFilter booleanOperation="AND" property="srch_input_def_workgroup">
+                <SearchFilter>
+                  <Filter operation="EQ" property="SPT_workgroups.id" value="c0a81d0c9ddd10a2819dde2ea3fa0098" />
+                </SearchFilter>
+                <Value>
+                  <List>
+                    <String>c0a81d0c9ddd10a2819dde2ea3fa0098</String>
+                  </List>
+                </Value>
+              </SearchItemFilter>
+            </SearchFilters>
+          </SearchItem>
+        </value>
+      </entry>
+      <entry key="SearchReportFilters">
+        <value>
+          <CompositeFilter operation="AND">
+            <Filter operation="EQ" property="workgroups.id" value="c0a81d0c9ddd10a2819dde2ea3fa0098" />
+          </CompositeFilter>
+        </value>
+      </entry>
+      <entry key="SearchReportInputDefinitions">
+        <value>
+          <List>
+            <SearchInputDefinition description="srch_input_def_user_name" headerKey="srch_input_def_user_name" ignoreCase="true" inputType="Like" matchMode="START" name="userName" propertyName="name" propertyType="String" searchType="None" />
+          </List>
+        </value>
+      </entry>
+      <entry key="SearchReportOwner">
+        <value>
+          <Reference class="sailpoint.object.Identity" name="spadmin" />
+        </value>
+      </entry>
+      <entry key="SearchReportType" value="Identity" />
+    </Map>
+  </Attributes>
+  <Description />
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <Parent>
+    <Reference class="sailpoint.object.TaskDefinition" name="Search Report" />
+  </Parent>
+</TaskDefinition>

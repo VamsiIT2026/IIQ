@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE QuickLink PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<QuickLink action="viewMetadataValidations" category="Tasks" cssClass="quicklink-metadata-validations" messageKey="quicklink_metadata_validations" name="Metadata Validations">
+  <Attributes>
+    <Map>
+      <entry key="displayText" value="true" />
+      <entry key="textAriaLabel" value="quicklink_metadata_validations_text_aria_label" />
+      <entry key="textScript">
+        <value>
+          <Script>
+            <Source>
+                
+                  import sailpoint.object.QueryOptions;
+                  import sailpoint.object.Filter;
+                  import sailpoint.object.MetadataValidationSet;
+                  import sailpoint.service.metadatavalidation.MetadataValidationSetService;
+
+                  QueryOptions qo = new QueryOptions();
+                  qo.addFilter(MetadataValidationSetService.getMyMetadataReviewsFilter(currentUser));
+
+                  int count = context.countObjects(MetadataValidationSet.class, qo);
+                  return count;
+                
+              </Source>
+          </Script>
+        </value>
+      </entry>
+    </Map>
+  </Attributes>
+  <Description>quicklink_metadata_validations_desc</Description>
+  <QuickLinkOptions allowSelf="true">
+    <DynamicScopeRef>
+      <Reference class="sailpoint.object.DynamicScope" name="Everyone" />
+    </DynamicScopeRef>
+  </QuickLinkOptions>
+</QuickLink>

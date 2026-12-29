@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition name="cp-policyscan" resultAction="Delete" subType="task_item_type_identity" type="Identity">
+  <Attributes>
+    <Map>
+      <entry key="TaskDefinition.runLengthAverage" value="5" />
+      <entry key="TaskDefinition.runLengthTotal" value="10" />
+      <entry key="TaskDefinition.runs" value="2" />
+      <entry key="TaskSchedule.host" />
+      <entry key="checkPolicies" value="false" />
+      <entry key="correlateEntitlements" value="true" />
+      <entry key="filter" value="name == &quot;EMP_5009&quot;" />
+      <entry key="policies" value="cp_account_exist_policy" />
+      <entry key="taskCompletionEmailNotify" value="Disabled" />
+      <entry key="taskCompletionEmailRecipients" />
+      <entry key="taskCompletionEmailTemplate" />
+    </Map>
+  </Attributes>
+  <Description>Template for policy scanning.</Description>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <Parent>
+    <Reference class="sailpoint.object.TaskDefinition" name="Policy Scan" />
+  </Parent>
+</TaskDefinition>

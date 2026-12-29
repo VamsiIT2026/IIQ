@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition name="cp1" resultAction="Rename" subType="Administration Reports" type="LiveReport">
+  <Attributes>
+    <Map>
+      <entry key="TaskDefinition.runLengthAverage" value="2" />
+      <entry key="TaskDefinition.runLengthTotal" value="2" />
+      <entry key="TaskDefinition.runs" value="1" />
+      <entry key="TaskSchedule.host" />
+      <entry key="disableDetail" value="false" />
+      <entry key="disableHeader" value="false" />
+      <entry key="disableSummary" value="false" />
+      <entry key="dontEmailEmptyReport">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="enableCsvHeader" value="false" />
+      <entry key="excludeIndirectCapabilities">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="excludeWorkgroups">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="identities">
+        <value>
+          <List>
+            <String>c0a81d0c9c991f81819c99f022050084</String>
+          </List>
+        </value>
+      </entry>
+      <entry key="includeEmptyCapabilities">
+        <value>
+          <Boolean />
+        </value>
+      </entry>
+      <entry key="reportColumnOrder" value="name, displayName, capabilities" />
+    </Map>
+  </Attributes>
+  <Description>Displays the capabilities associated with an identity.</Description>
+  <Owner>
+    <Reference class="sailpoint.object.Identity" name="spadmin" />
+  </Owner>
+  <Parent>
+    <Reference class="sailpoint.object.TaskDefinition" name="Identity to Capabilities Report" />
+  </Parent>
+</TaskDefinition>

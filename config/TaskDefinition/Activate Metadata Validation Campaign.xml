@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskDefinition PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskDefinition concurrent="true" executor="sailpoint.task.ActivateMetadataValidationCampaignTask" hidden="true" name="Activate Metadata Validation Campaign" progressMode="String" resultAction="RenameNew" subType="task_item_type_metadata_validation" template="true" type="MetadataValidation">
+  <Description>
+      Template task for activating a staged metadata validation campaign.
+    </Description>
+  <Signature>
+    <Inputs>
+      <Argument name="campaignId" required="true" type="String">
+        <Description>
+            The id of the metadata validation campaign to activate.
+          </Description>
+      </Argument>
+    </Inputs>
+    <Returns>
+      <Argument name="setsActivated" type="String">
+        <Prompt>task_out_metadata_validation_sets_activated</Prompt>
+      </Argument>
+    </Returns>
+  </Signature>
+</TaskDefinition>

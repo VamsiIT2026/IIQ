@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE Form PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Form hidden="true" name="Entitlement Metadata Reviews Live Report Form" type="Report">
+  <Section columns="2" label="rept_metav_live_section_title" name="customProperties">
+    <Field hidden="true" name="type" value="ref:type" />
+    <Field columnSpan="1" displayName="rept_metav_live_field_campaign_group" helpKey="rept_metav_live_help_campaign_group" multi="true" name="campaignGroup" type="MetadataValidationCampaign" value="ref:campaignGroup" />
+    <Field columnSpan="1" displayName="rept_metav_live_field_creation_date" helpKey="rept_metav_live_help_creation_date" name="creationDate" type="string" value="ref:creationDate">
+      <Attributes>
+        <Map>
+          <entry key="xtype" value="daterange" />
+        </Map>
+      </Attributes>
+    </Field>
+    <Field columnSpan="1" displayName="rept_metav_live_field_due_date" helpKey="rept_metav_live_help_due_date" name="dueDate" type="string" value="ref:dueDate">
+      <Attributes>
+        <Map>
+          <entry key="xtype" value="daterange" />
+        </Map>
+      </Attributes>
+    </Field>
+    <Field columnSpan="1" displayName="rept_metav_live_field_signed_date" helpKey="rept_metav_live_help_signed_date" name="signedDate" type="string" value="ref:signedDate">
+      <Attributes>
+        <Map>
+          <entry key="xtype" value="daterange" />
+        </Map>
+      </Attributes>
+    </Field>
+    <Field columnSpan="1" defaultValue="null" displayName="rept_metav_live_field_signed_off" helpKey="rept_metav_live_help_signed_off" name="signedOff" type="string" value="ref:signedOff">
+      <Attributes>
+        <Map>
+          <entry key="xtype" value="spBooleanCombo" />
+        </Map>
+      </Attributes>
+    </Field>
+    <Field columnSpan="1" displayName="rept_metav_live_field_property" helpKey="rept_metav_live_help_property" multi="true" name="selectAttribute" type="string" value="ref:selectAttribute">
+      <AllowedValues>
+        <List>
+          <String>Owner</String>
+          <String>Owner</String>
+        </List>
+        <List>
+          <String>Description</String>
+          <String>Description</String>
+        </List>
+      </AllowedValues>
+    </Field>
+    <Field columnSpan="1" displayName="rept_metav_live_field_applications" helpKey="rept_metav_live_help_applications" multi="true" name="applications" type="Application" value="ref:applications" />
+  </Section>
+</Form>

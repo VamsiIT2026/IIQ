@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE TaskSchedule PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<TaskSchedule lastExecution="1796192040000" name="cp_report_accounts_member" nextExecution="1798870440000">
+  <Arguments>
+    <Map>
+      <entry key="TaskSchedule.host" />
+      <entry key="executor" value="cp_report_account_groupmembers" />
+      <entry key="launcher" value="spadmin" />
+      <entry key="nextActualFireTime" value="1798870440000" />
+    </Map>
+  </Arguments>
+  <CronExpressions>
+    <String>0 44 11 2 * ? </String>
+  </CronExpressions>
+  <Description />
+</TaskSchedule>
