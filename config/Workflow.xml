@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE sailpoint PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<sailpoint>
+<GroupFactory factoryAttribute="inactive" name="test active">
+  <Description/>
+</GroupFactory>
+<GroupFactory enabled="true" factoryAttribute="manager" name="cp inactive">
+  <Description/>
+</GroupFactory>
+<GroupFactory enabled="true" factoryAttribute="inactive" name="cp managers group">
+  <Description/>
+  <GroupOwnerRule>
+    <Reference class="sailpoint.object.Rule" name="Example Group Owner Assignment"/>
+  </GroupOwnerRule>
+</GroupFactory>
+<GroupFactory factoryAttribute="department" name="test">
+  <Description/>
+</GroupFactory>
+</sailpoint>
