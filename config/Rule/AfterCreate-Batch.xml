@@ -30,7 +30,7 @@ home directory at the path specified in the request
       </Argument>
       <Argument name="application">
         <Description>
-          The application object that references this before/after script.
+          created for branch
         </Description>
       </Argument>
     </Inputs>
